@@ -56,9 +56,11 @@
             });
             // Hover color.
             var informationhovercolor = informationinfo.getAttribute("data-hovercolor");
-            if (informationhovercolor) {
+            var informationfontcolor = informationinfo.getAttribute("data-fontcolor");
+            if (informationhovercolor && informationfontcolor) {
                 informationinfo.addEventListener("mouseover", function() {
                     document.querySelector('#ltoolinformation-action p').style.background = informationhovercolor;
+                    document.querySelector('#ltoolinformation-action p').style.color = informationfontcolor;
                 });
             }
         }
