@@ -27,4 +27,5 @@
 $string['pluginname'] = "Learning Tools Information";
 $string['information:createinformation'] = "Create the Information tool";
 $string['information:viewinformation'] = "View the Information tool";
+$string['privacy:metadata'] = 'The Information tool only displays existing course data.';
 

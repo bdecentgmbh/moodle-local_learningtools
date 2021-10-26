@@ -45,9 +45,9 @@ class ltool_information_testcase extends advanced_testcase {
     }
 
     /**
-     * Test store_user_access_data
+     * Test access_data
      */
-    public function test_ltool_resumecourse_store_user_access_data() {
+    public function test_ltool_information_access_data() {
 
         $coursesummary = ltool_information_get_coursesummary($this->course);
         $this->assertEquals($coursesummary, $this->course->summary);
