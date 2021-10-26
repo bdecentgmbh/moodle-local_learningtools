@@ -68,7 +68,7 @@ function ltool_information_output_fragment_get_courseinformation($args) {
     $courseimgs = ltool_information_get_courseimage($courseelement);
     $coursename = $courseelement->get_formatted_fullname();
     $content .= html_writer::start_tag("div", array("class" => 'ltool-information-course-info'));
-    if (!empty($summary) || !empty($courseimg)) {
+    if (!empty($summary) || !empty($courseimgs)) {
         if ($summary) {
             $content .= html_writer::start_tag("div", array("class" => 'summary-block'));
                 $content .= html_writer::tag("p", $summary);
