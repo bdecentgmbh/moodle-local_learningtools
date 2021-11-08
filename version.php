@@ -25,5 +25,5 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'ltool_information';
-$plugin->version = 2021102100;
+$plugin->version = 2021110800;
 $plugin->requires = 2020061501;
