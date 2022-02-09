@@ -22,12 +22,12 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined( 'MOODLE_INTERNAL') || die(' No direct access ');
+namespace ltool_information;
 
 /**
  * Informaion subplugin for learningtools phpunit test cases defined.
  */
-class ltool_information_testcase extends advanced_testcase {
+class ltool_information_test extends \advanced_testcase {
 
     /**
      * Create custom page instance and set admin user as loggedin user.

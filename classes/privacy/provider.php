@@ -23,7 +23,6 @@
  */
 namespace ltool_information\privacy;
 
-defined('MOODLE_INTERNAL') || die();
 
 /**
  * The ltool_information sub plugin does not store any data.
