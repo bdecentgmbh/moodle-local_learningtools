@@ -41,7 +41,7 @@ function ltool_information_render_template($templatecontent) {
  *
  * @return void
  */
-function load_information_js_config() {
+function ltool_information_load_js_config() {
     global $PAGE, $SITE;
     $params = [];
     if (!empty($PAGE->course->id) && $PAGE->course->id != $SITE->id) {
@@ -63,8 +63,8 @@ function ltool_information_output_fragment_get_courseinformation($args) {
     global $DB;
     $content = '';
     $course = $DB->get_record('course', array('id' => $args['course']));
-    $summary = ltool_information_get_coursesummary($course);
     $courseelement = new core_course_list_element($course);
+    $summary = ltool_information_get_coursesummary($courseelement);
     $courseimgs = ltool_information_get_courseimage($courseelement);
     $coursename = $courseelement->get_formatted_fullname();
     $content .= html_writer::start_tag("div", array("class" => 'ltool-information-course-info'));
@@ -76,7 +76,7 @@ function ltool_information_output_fragment_get_courseinformation($args) {
         }
         if (!empty($courseimgs)) {
             $content .= html_writer::start_tag("div", array("class" => 'image-block'));
-            $content .= get_courses_images_slider($courseimgs);
+            $content .= ltool_information_get_courses_images_slider($courseimgs);
             $content .= html_writer::end_tag("div");
         }
     } else {
@@ -91,17 +91,19 @@ function ltool_information_output_fragment_get_courseinformation($args) {
  * @param [type] $courseimgs
  * @return void display html carousel
  */
-function get_courses_images_slider($courseimgs) {
+function ltool_information_get_courses_images_slider($courseimgs) {
     $content = '';
     if (!empty($courseimgs)) {
         $content .= html_writer::start_tag('div', array('id' => 'carsouselcourseimg', 'class' => 'carousel slide',
-            'data-ride' => "carousel"));
-        $content .= html_writer::start_tag('ol', array('class' => 'carousel-indicators'));
-        foreach ($courseimgs as $img) {
-            $content .= html_writer::tag('li', '', ['data-target' => "#carsouselcourseimg", 'data-slide-to' => $img['num'],
-                'class' => $img['class']]);
+            'data-ride' => "carousel", "data-interval" => 2000));
+        if (!empty($courseimgs) && count($courseimgs) > 1) {
+            $content .= html_writer::start_tag('ol', array('class' => 'carousel-indicators'));
+            foreach ($courseimgs as $img) {
+                $content .= html_writer::tag('li', '', ['data-target' => "#carsouselcourseimg", 'data-slide-to' => $img['num'],
+                    'class' => $img['class']]);
+            }
+            $content .= html_writer::end_tag("ol");
         }
-        $content .= html_writer::end_tag("ol");
         $content .= html_writer::start_tag('div', array('class' => 'carousel-inner'));
         foreach ($courseimgs as $img) {
             $imgclass = $img['class'];
@@ -121,7 +123,11 @@ function get_courses_images_slider($courseimgs) {
  * @return string course summary
  */
 function ltool_information_get_coursesummary($course) {
-    return $course->summary;
+    global $CFG;
+    require_once($CFG->dirroot.'/course/renderer.php');
+    $renderer = new coursecat_helper();
+    $summary = $renderer->get_course_formatted_summary($course);
+    return $summary;
 }
 
 /**

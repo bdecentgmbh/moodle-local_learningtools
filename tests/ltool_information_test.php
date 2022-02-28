@@ -48,8 +48,9 @@ class ltool_information_test extends \advanced_testcase {
      * Test access_data
      */
     public function test_ltool_information_access_data() {
-
-        $coursesummary = ltool_information_get_coursesummary($this->course);
+        $course = new \core_course_list_element($this->course);
+        $coursesummary = ltool_information_get_coursesummary($course);
+        $coursesummary = format_string($coursesummary);
         $this->assertEquals($coursesummary, $this->course->summary);
     }
 }

@@ -31,5 +31,5 @@ function xmldb_ltool_information_uninstall() {
     global $CFG;
     require_once($CFG->dirroot. '/local/learningtools/lib.php');
     $plugin = 'information';
-    delete_ltool_table($plugin);
+    local_learningtools_delete_ltool_table($plugin);
 }
