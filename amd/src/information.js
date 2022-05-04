@@ -59,8 +59,8 @@
             var informationfontcolor = informationinfo.getAttribute("data-fontcolor");
             if (informationhovercolor && informationfontcolor) {
                 informationinfo.addEventListener("mouseover", function() {
-                    document.querySelector('#ltoolinformation-action p').style.background = informationhovercolor;
-                    document.querySelector('#ltoolinformation-action p').style.color = informationfontcolor;
+                    document.querySelector('#ltoolinformation-info p').style.background = informationhovercolor;
+                    document.querySelector('#ltoolinformation-info p').style.color = informationfontcolor;
                 });
             }
         }
