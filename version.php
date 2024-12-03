@@ -18,12 +18,12 @@
  * tool plugin "Learning Tools Information" - Version file.
  *
  * @package   ltool_information
- * @copyright bdecent GmbH 2022
+ * @copyright bdecent GmbH 2021
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'ltool_information';
-$plugin->version = 2022030200;
+$plugin->version = 2024120300;
 $plugin->requires = 2020061501;
