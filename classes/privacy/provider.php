@@ -23,7 +23,6 @@
  */
 namespace ltool_information\privacy;
 
-
 /**
  * The ltool_information sub plugin does not store any data.
  */
@@ -35,9 +34,8 @@ class provider implements \core_privacy\local\metadata\null_provider {
      *
      * @return  string
      */
-    public static function get_reason() : string {
+    public static function get_reason(): string {
 
         return 'privacy:metadata';
     }
 }
-

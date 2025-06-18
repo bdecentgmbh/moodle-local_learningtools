@@ -27,7 +27,7 @@ namespace ltool_information;
 /**
  * Informaion subplugin for learningtools phpunit test cases defined.
  */
-class ltool_information_test extends \advanced_testcase {
+final class ltool_information_test extends \advanced_testcase {
 
     /**
      * @var string
@@ -64,7 +64,7 @@ class ltool_information_test extends \advanced_testcase {
         $this->setAdminUser();
         $this->summary = "Test course summary";
         $this->courseimg = '';
-        $this->course = $this->getDataGenerator()->create_course(array('summary' => $this->summary));
+        $this->course = $this->getDataGenerator()->create_course(['summary' => $this->summary]);
         $this->user = $this->getDataGenerator()->create_user();
     }
 
@@ -72,7 +72,7 @@ class ltool_information_test extends \advanced_testcase {
      * Test access_data
      * @covers ::ltool_information_get_coursesummary
      */
-    public function test_ltool_information_access_data() {
+    public function test_ltool_information_access_data(): void {
         $course = new \core_course_list_element($this->course);
         $coursesummary = ltool_information_get_coursesummary($course);
         $coursesummary = format_string($coursesummary);

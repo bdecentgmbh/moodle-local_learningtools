@@ -49,7 +49,7 @@ function ltool_information_load_js_config() {
         $params['contextid'] = $PAGE->context->id;
         $courseelement = new core_course_list_element($PAGE->course);
         $params['coursename'] = $courseelement->get_formatted_fullname();
-        $PAGE->requires->js_call_amd('ltool_information/information', 'init', array($params));
+        $PAGE->requires->js_call_amd('ltool_information/information', 'init', [$params]);
     }
 }
 
@@ -62,20 +62,20 @@ function ltool_information_load_js_config() {
 function ltool_information_output_fragment_get_courseinformation($args) {
     global $DB;
     $content = '';
-    $course = $DB->get_record('course', array('id' => $args['course']));
+    $course = $DB->get_record('course', ['id' => $args['course']]);
     $courseelement = new core_course_list_element($course);
     $summary = ltool_information_get_coursesummary($courseelement);
     $courseimgs = ltool_information_get_courseimage($courseelement);
     $coursename = $courseelement->get_formatted_fullname();
-    $content .= html_writer::start_tag("div", array("class" => 'ltool-information-course-info'));
+    $content .= html_writer::start_tag("div", ["class" => 'ltool-information-course-info']);
     if (!empty($summary) || !empty($courseimgs)) {
         if ($summary) {
-            $content .= html_writer::start_tag("div", array("class" => 'summary-block'));
+            $content .= html_writer::start_tag("div", ["class" => 'summary-block']);
                 $content .= html_writer::tag("p", $summary);
             $content .= html_writer::end_tag("div");
         }
         if (!empty($courseimgs)) {
-            $content .= html_writer::start_tag("div", array("class" => 'image-block'));
+            $content .= html_writer::start_tag("div", ["class" => 'image-block']);
             $content .= ltool_information_get_courses_images_slider($courseimgs);
             $content .= html_writer::end_tag("div");
         }
@@ -94,21 +94,21 @@ function ltool_information_output_fragment_get_courseinformation($args) {
 function ltool_information_get_courses_images_slider($courseimgs) {
     $content = '';
     if (!empty($courseimgs)) {
-        $content .= html_writer::start_tag('div', array('id' => 'carsouselcourseimg', 'class' => 'carousel slide',
-            'data-ride' => "carousel", "data-interval" => 2000));
+        $content .= html_writer::start_tag('div', ['id' => 'carsouselcourseimg', 'class' => 'carousel slide',
+            'data-ride' => "carousel", "data-interval" => 2000]);
         if (!empty($courseimgs) && count($courseimgs) > 1) {
-            $content .= html_writer::start_tag('ol', array('class' => 'carousel-indicators'));
+            $content .= html_writer::start_tag('ol', ['class' => 'carousel-indicators']);
             foreach ($courseimgs as $img) {
                 $content .= html_writer::tag('li', '', ['data-target' => "#carsouselcourseimg", 'data-slide-to' => $img['num'],
                     'class' => $img['class']]);
             }
             $content .= html_writer::end_tag("ol");
         }
-        $content .= html_writer::start_tag('div', array('class' => 'carousel-inner'));
+        $content .= html_writer::start_tag('div', ['class' => 'carousel-inner']);
         foreach ($courseimgs as $img) {
             $imgclass = $img['class'];
-            $content .= html_writer::start_tag('div', array('class' => "carousel-item $imgclass"));
-                $content .= html_writer::empty_tag('img', array('class' => "d-block w-100", 'src' => $img['image']));
+            $content .= html_writer::start_tag('div', ['class' => "carousel-item $imgclass"]);
+                $content .= html_writer::empty_tag('img', ['class' => "d-block w-100", 'src' => $img['image']]);
             $content .= html_writer::end_tag('div');
         }
         $content .= html_writer::end_tag('div');
@@ -148,7 +148,7 @@ function ltool_information_get_courseimage($course) {
                 '/'. $file->get_contextid(). '/'. $file->get_component(). '/'.
                 $file->get_filearea(). $file->get_filepath(). $file->get_filename(), !$isimage);
                 $imgclass = ($i == 0) ? 'active' : '';
-                $data[] = array('image' => $imgurl , 'num' => $i, 'class' => $imgclass);
+                $data[] = ['image' => $imgurl , 'num' => $i, 'class' => $imgclass];
                 $i++;
             }
         }
