@@ -33,7 +33,8 @@
 
 /* The launcher replaces the old hover label, which otherwise sat over the buttons. */
 .learningtools-action-info .floating-button .ltlikeinfo > p,
-.learningtools-action-info .floating-button .ltlikeinfo:hover > p {
+.learningtools-action-info .floating-button .ltlikeinfo:hover > p,
+.learningtools-action-info .floating-button .ltlikeinfo:focus-within > p {
     display: none;
 }
 
@@ -117,7 +118,7 @@
     box-shadow: 0 2px 4px rgb(0, 0, 0, 0.2);
 }
 
-[data-bs-theme="dark"] .learningtools-action-info .floating-button .ltlikeinfo .ltlike-group .ltlike-btn {
+[data-bs-theme="dark"] .learningtools-action-info .floating-button .ltlikeinfo .ltlike-group .ltlike-btn:not(.active) {
     box-shadow: 0 0 0 1px var(--bs-border-color, #495057);
 }
 
