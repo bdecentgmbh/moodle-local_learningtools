@@ -183,4 +183,27 @@ final class ltool_note_test extends \advanced_testcase {
         $data['ltnote'] = true;
         return $data;
     }
+
+    /**
+     * Loading the notes config must not need the page course.
+     *
+     * The user profile page sets no course on $PAGE. Asking the theme for its CSS URLs there made
+     * themes such as Boost Union read $PAGE->category, which throws "Attempt to get the course
+     * category for this page before the course was set".
+     *
+     * @covers ::ltool_note_load_js_config
+     */
+    public function test_load_js_config_without_page_course(): void {
+        global $CFG, $PAGE, $USER;
+        require_once($CFG->dirroot . '/local/learningtools/ltool/note/lib.php');
+
+        $PAGE = new \moodle_page();
+        $PAGE->set_context(\context_user::instance($USER->id));
+        $PAGE->set_url(new \moodle_url('/user/profile.php', ['id' => $USER->id]));
+        $PAGE->set_pagelayout('mypublic');
+
+        ltool_note_load_js_config();
+
+        $this->assertStringContainsString('ltool_note_config', $PAGE->requires->get_end_code());
+    }
 }

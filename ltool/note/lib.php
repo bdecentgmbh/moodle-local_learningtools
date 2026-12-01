@@ -468,7 +468,7 @@ function ltool_note_check_view_notes() {
  * @return void
  */
 function ltool_note_load_js_config() {
-    global $COURSE, $PAGE, $USER, $CFG;
+    global $COURSE, $PAGE, $USER;
     // Create config data.
     $config = [
         'course' => $COURSE->id,
@@ -483,15 +483,6 @@ function ltool_note_load_js_config() {
         'sesskey' => sesskey(),
         'noteheading' => get_string('mynotes', 'local_learningtools'),
     ];
-
-    // Add theme URL if needed.
-    if (isset($CFG->theme)) {
-        $themeconfig = theme_config::load($CFG->theme);
-        $themeurls = $themeconfig->css_urls($PAGE);
-        if (!empty($themeurls)) {
-            $config['themeurl'] = $themeurls[0]->out(false);
-        }
-    }
 
     // Set the configuration for the module.
     $PAGE->requires->js_call_amd('ltool_note/learningnote', 'init', [$PAGE->context->id]);
