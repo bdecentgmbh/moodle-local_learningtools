@@ -241,7 +241,7 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
 }
 
 /* Tool labels, see the "Labels of the tools in the drawer" setting: icon and text (default), icon only, text only. */
-.learningtools-drawer-app.lt-labels-icon .lt-drawer-tools > div > p {
+.learningtools-drawer-app.lt-labels-icon .lt-drawer-tools > .lt-drawer-tool > div > p {
     display: none;
 }
 
@@ -254,14 +254,14 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     white-space: nowrap;
 }
 
-.learningtools-drawer-app.lt-labels-icon .lt-drawer-tools > div {
+.learningtools-drawer-app.lt-labels-icon .lt-drawer-tools > .lt-drawer-tool > div {
     min-width: 2.5rem;
     justify-content: center;
     padding-left: 0.625rem;
     padding-right: 0.625rem;
 }
 
-.learningtools-drawer-app.lt-labels-text .lt-drawer-tools > div > button > i,
+.learningtools-drawer-app.lt-labels-text .lt-drawer-tools > .lt-drawer-tool > div > button > i,
 .learningtools-drawer-app.lt-labels-text .lt-drawer-tools .ltlike-pill-main > i {
     display: none;
 }
@@ -343,6 +343,20 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
 }
 
 /*
+ * Each tool sits in a wrapper that carries its colours (classes/helper.php get_tool_colour_style()):
+ * the outline and icon use the tool's background colour where it contrasts enough with the drawer
+ * (light and dark mode separately), otherwise the theme's link colour.
+ */
+.learningtools-drawer-app .lt-drawer-tool {
+    display: contents;
+    --lt-tool-accent: var(--lt-tool-accent-light, var(--bs-link-color, #0f6cbf));
+}
+
+[data-bs-theme="dark"] .learningtools-drawer-app .lt-drawer-tool {
+    --lt-tool-accent: var(--lt-tool-accent-dark, var(--bs-link-color, #8bb3da));
+}
+
+/*
  * Tools as labelled pills. Each tool renders its floating-button markup (a button and a <p> label);
  * here the label shows beside the icon and the button covers the whole pill. Inline colours are the
  * floating button's and are not used in the drawer.
@@ -353,37 +367,37 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     gap: 0.375rem;
 }
 
-.learningtools-drawer-app .lt-drawer-tools > div {
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div {
     position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
     min-height: 2rem;
     padding: 0.125rem 0.75rem 0.125rem 0.625rem;
-    border: 1px solid var(--bs-border-color, #ced4da);
+    border: 1px solid var(--lt-tool-accent);
     border-radius: 1rem;
     background: var(--bs-body-bg, #fff);
     color: var(--bs-body-color, #1d2125);
 }
 
-.learningtools-drawer-app .lt-drawer-tools > div:hover,
-.learningtools-drawer-app .lt-drawer-tools > div:focus-within {
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div:hover,
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div:focus-within {
     border-color: var(--bs-link-color, #0f6cbf);
 }
 
 /* The pill shows the focus of its button (the button covers the pill). */
 @supports selector(:has(*)) {
-    .learningtools-drawer-app .lt-drawer-tools > div:has(> button:focus-visible) {
+    .learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div:has(> button:focus-visible) {
         outline: 2px solid var(--bs-focus-ring-color, #0f6cbf);
         outline-offset: 2px;
     }
 
-    .learningtools-drawer-app .lt-drawer-tools > div:not(.ltlikeinfo) > button:focus-visible {
+    .learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div:not(.ltlikeinfo) > button:focus-visible {
         outline: 0;
     }
 }
 
-.learningtools-drawer-app .lt-drawer-tools > div > button {
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div > button {
     display: inline-flex;
     align-items: center;
     padding: 0;
@@ -394,19 +408,19 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
 }
 
 /* The tool's main button covers the pill, so the label is part of the click target. */
-.learningtools-drawer-app .lt-drawer-tools > div:not(.ltlikeinfo) > button:first-of-type::after {
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div:not(.ltlikeinfo) > button:first-of-type::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: 1rem;
 }
 
-.learningtools-drawer-app .lt-drawer-tools > div > button i {
-    color: var(--bs-link-color, #0f6cbf) !important; /* stylelint-disable-line declaration-no-important */
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div > button i {
+    color: var(--lt-tool-accent) !important; /* stylelint-disable-line declaration-no-important */
     font-size: 1rem;
 }
 
-.learningtools-drawer-app .lt-drawer-tools > div > p {
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div > p {
     margin: 0;
     /* Some tools colour their floating-button label inline; in the drawer the label is plain text. */
     background: transparent !important; /* stylelint-disable-line declaration-no-important */
@@ -416,7 +430,7 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
 }
 
 /* The like launcher only belongs in the floating button; the drawer shows the reactions themselves. */
-.learningtools-drawer-app .lt-drawer-tools > div > button.ltlike-launcher {
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div > button.ltlike-launcher {
     display: none;
 }
 
@@ -424,7 +438,7 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
  * Like in the drawer: one pill like the other tools. A tap likes (or removes the reaction); the chevron,
  * or hovering the pill, opens the reactions as a small picker with their counts.
  */
-.learningtools-drawer-app .lt-drawer-tools > div.ltlikeinfo {
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltlikeinfo {
     padding-right: 0.25rem;
 }
 
@@ -447,7 +461,7 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
 }
 
 .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-main i {
-    color: var(--bs-link-color, #0f6cbf);
+    color: var(--lt-tool-accent);
     font-size: 1rem;
 }
 
@@ -469,14 +483,6 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
 
 .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-more i {
     font-size: 0.75rem;
-}
-
-/* The pill is "on" once the user has reacted. */
-.learningtools-drawer-app .lt-drawer-tools > div.ltlikeinfo:has(.ltlike-pill-main.active) {
-    border-color: var(--bs-link-color, #0f6cbf);
-    background: var(--bs-primary-bg-subtle, #e7f1fa);
-    color: var(--bs-primary-text-emphasis, #0b4f8a);
-    font-weight: 600;
 }
 
 /* The picker. */
@@ -575,7 +581,7 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
 }
 
 /* The like tool shows its reactions with their counts, which explain themselves. */
-.learningtools-drawer-app .lt-drawer-tools > div.ltlikeinfo > p {
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltlikeinfo > p {
     display: none;
 }
 
@@ -585,13 +591,32 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     display: none;
 }
 
-/* On: the page is bookmarked, focus mode is on. */
-.learningtools-drawer-app .lt-drawer-tools > div.ltbookmarksinfo:has(i.marked),
-.learningtools-drawer-app .lt-drawer-tools > div.ltoolfocus-info.enable {
-    border-color: var(--bs-link-color, #0f6cbf);
-    background: var(--bs-primary-bg-subtle, #e7f1fa);
-    color: var(--bs-primary-text-emphasis, #0b4f8a);
+/* On (page bookmarked, focus mode on, reacted): filled like the tool's floating button. */
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltbookmarksinfo:has(i.marked),
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltoolfocus-info.enable,
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltlikeinfo:has(.ltlike-pill-main.active) {
+    border-color: var(--lt-tool-fill, var(--bs-link-color, #0f6cbf));
+    background: var(--lt-tool-fill, var(--bs-primary-bg-subtle, #e7f1fa));
+    color: var(--lt-tool-on, var(--bs-primary-text-emphasis, #0b4f8a));
     font-weight: 600;
+}
+
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltbookmarksinfo:has(i.marked) > button i,
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltoolfocus-info.enable > button i,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-main.active i,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo:has(.ltlike-pill-main.active) .ltlike-pill-total,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo:has(.ltlike-pill-main.active) .ltlike-pill-more {
+    /* stylelint-disable-next-line declaration-no-important */
+    color: var(--lt-tool-on, var(--bs-primary-text-emphasis, #0b4f8a)) !important;
+}
+
+/* Always visible tools in the navbar (moved there from the drawer on wider screens). */
+.learningtools-navbar-alwaysvisible {
+    gap: 0.25rem;
+}
+
+.learningtools-navbar-alwaysvisible:empty {
+    display: none;
 }
 
 /* My notes on this page. */
