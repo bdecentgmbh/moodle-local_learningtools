@@ -363,12 +363,14 @@ define([
      * Initialise the drawer behaviour.
      */
     /**
-     * Always visible tools: on screens from 576px on they show in the navbar, next to the Learning Tools icon;
-     * on phones they stay in the drawer. Each tool is moved, not copied, so it exists once on the page.
+     * Always visible tools: on screens from 576px on they show in the navbar, next to the Learning Tools icon,
+     * while the drawer is closed; on phones, and while the drawer is open (it covers the navbar), they are in
+     * the drawer. Each tool is moved, not copied, so it exists once on the page.
      *
      * @param {HTMLElement} drawerContent The drawer content element.
+     * @param {jQuery} root The drawer root element.
      */
-    var placeAlwaysVisibleTools = function(drawerContent) {
+    var placeAlwaysVisibleTools = function(drawerContent, root) {
         var slot = document.querySelector('[data-region="learningtools-navbar-alwaysvisible"]');
         var wrappers = drawerContent.querySelectorAll('.lt-drawer-tool[data-navbar="1"]');
         if (!slot || !wrappers.length || !window.matchMedia) {
@@ -387,7 +389,8 @@ define([
                     return;
                 }
                 tool.setAttribute('data-home', wrapper.id);
-                if (wide.matches) {
+                var innavbar = wide.matches && !(root.length && Drawer.isVisible(root));
+                if (innavbar) {
                     if (tool.parentNode !== slot) {
                         slot.appendChild(tool);
                     }
@@ -400,6 +403,8 @@ define([
         if (wide.addEventListener) {
             wide.addEventListener('change', place);
         }
+        PubSub.subscribe(DrawerEvents.DRAWER_SHOWN, place);
+        PubSub.subscribe(DrawerEvents.DRAWER_HIDDEN, place);
     };
 
     var init = function() {
@@ -417,8 +422,8 @@ define([
             });
         }
         autosave = drawerContent.getAttribute('data-autosave') === '1';
-        placeAlwaysVisibleTools(drawerContent);
         var root = Drawer.getDrawerRoot($(drawerContent));
+        placeAlwaysVisibleTools(drawerContent, root);
         var toggle = $(SELECTORS.toggle);
         if (root.length && toggle.length) {
             Drawer.registerToggles(root, toggle);
