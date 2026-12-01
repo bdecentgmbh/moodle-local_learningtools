@@ -398,10 +398,21 @@ define([
                         holder.setAttribute('style', wrapper.getAttribute('style') || '');
                         holder.appendChild(tool);
                         slot.appendChild(holder);
+                        // Icon only in the navbar: the name shows as a tooltip.
+                        var button = tool.querySelector(':scope > button');
+                        if (button && !button.title) {
+                            button.title = button.getAttribute('aria-label') || '';
+                            button.setAttribute('data-lt-navbartitle', '1');
+                        }
                     }
                 } else if (tool.parentNode !== wrapper) {
                     var oldholder = tool.parentNode;
                     wrapper.appendChild(tool);
+                    var titled = tool.querySelector(':scope > button[data-lt-navbartitle]');
+                    if (titled && !drawerContent.classList.contains('lt-labels-icon')) {
+                        titled.removeAttribute('title');
+                        titled.removeAttribute('data-lt-navbartitle');
+                    }
                     if (oldholder && oldholder.classList.contains('lt-navbar-tool')) {
                         oldholder.remove();
                     }

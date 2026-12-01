@@ -629,30 +629,52 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     --lt-tool-accent: var(--lt-tool-accent-dark, currentColor);
 }
 
-html body .learningtools-navbar-alwaysvisible [class$="info"] > button {
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div {
+    position: relative;
+    margin: 0;
+}
+
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: none;
     background: transparent !important; /* stylelint-disable-line declaration-no-important */
 }
 
-html body .learningtools-navbar-alwaysvisible [class$="info"] > button i {
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button i {
     color: var(--lt-tool-accent) !important; /* stylelint-disable-line declaration-no-important */
 }
 
-html body .learningtools-navbar-alwaysvisible [class$="info"] > button:hover {
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button:hover {
     background: var(--bs-tertiary-bg, rgba(0, 0, 0, 0.05)) !important; /* stylelint-disable-line declaration-no-important */
 }
 
-html body .learningtools-navbar-alwaysvisible .ltbookmarksinfo:has(i.marked) > button,
-html body .learningtools-navbar-alwaysvisible .ltoolfocus-info.enable > button {
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > .ltbookmarksinfo:has(i.marked) > button,
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > .ltoolfocus-info.enable > button {
     background: var(--lt-tool-fill, var(--bs-primary-bg-subtle, #e7f1fa)) !important; /* stylelint-disable-line declaration-no-important */
 }
 
-html body .learningtools-navbar-alwaysvisible .ltbookmarksinfo:has(i.marked) > button i,
-html body .learningtools-navbar-alwaysvisible .ltoolfocus-info.enable > button i {
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > .ltbookmarksinfo:has(i.marked) > button i,
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > .ltoolfocus-info.enable > button i {
     color: var(--lt-tool-on, var(--bs-primary-text-emphasis, #0b4f8a)) !important; /* stylelint-disable-line declaration-no-important */
 }
 
-/* The floating button's badges (bookmarked tick, note count) are replaced by the filled state. */
-.learningtools-navbar-alwaysvisible [class$="info"] > button i + span,
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button i {
+    font-size: 1.1rem;
+}
+
+/*
+ * Labels show as tooltips; the floating button's badges (bookmarked tick, note count)
+ * are replaced by the filled state.
+ */
+.learningtools-navbar-alwaysvisible .lt-navbar-tool > div > p,
+.learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button i + span,
 .learningtools-navbar-alwaysvisible .ltnoteinfo button span {
     display: none;
 }
