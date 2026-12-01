@@ -41,13 +41,15 @@ Feature: Configure the Learning Tools button position
     And "#learningtools-drawer" "css_element" should not be visible
 
   @javascript
-  Scenario: The drawer shows the notes editor and the other tools as buttons
+  Scenario: The drawer shows the tools as buttons and opens the notes editor on demand
     Given the following config values are set as admin:
       | buttonposition | drawer | local_learningtools |
     And I log in as "student1"
     When I open the learning tools drawer
     And I wait until ".ltoolusernotes" "css_element" exists
-    Then ".ltoolusernotes" "css_element" should be visible
+    Then ".ltoolusernotes" "css_element" should not be visible
+    And I press "Write a note…"
+    And ".ltoolusernotes" "css_element" should be visible
     And "#learningtools-drawer #ltbookmarksinfo" "css_element" should exist
     And "#learningtools-drawer #ltoolfocus-info" "css_element" should exist
     And "#learningtools-drawer #ltnoteinfo" "css_element" should not exist
@@ -58,9 +60,13 @@ Feature: Configure the Learning Tools button position
       | buttonposition | drawer | local_learningtools |
     And I log in as "student1"
     When I open the learning tools drawer
+    And I press "Write a note…"
     And I set the field "ltnoteeditor" to "Drawer note one"
     And I press "Save changes"
     Then I should see "Notes added successfully"
+    And I should see "Drawer note one" in the "#learningtools-drawer [data-region=\"lt-drawer-timeline\"]" "css_element"
+    And I should see "· 1" in the "#learningtools-drawer [data-region=\"lt-drawer-notecount\"]" "css_element"
+    And ".ltoolusernotes" "css_element" should not be visible
 
   @javascript
   Scenario: Focus mode works from the drawer
@@ -98,6 +104,7 @@ Feature: Configure the Learning Tools button position
     And I log in as "student1"
     When I open the learning tools drawer
     And "[data-action=\"lt-drawer-save-note\"]" "css_element" should not exist
+    And I press "Write a note…"
     And I set the field "ltnoteeditor" to "Auto note one"
     And I click on ".modal-backdrop" "css_element"
     Then I should see "Notes added successfully"

@@ -197,9 +197,7 @@ function ltool_note_load_context_notes($args) {
 function ltool_note_get_contextuser_notes($args) {
     global $DB, $OUTPUT, $USER;
     $context = context_system::instance();
-    $reports = [];
     $template = [];
-    $listrecords = [];
     $sql = "SELECT * FROM {ltool_note_data}
     WHERE userid = ? AND
     contextid = ? AND ";
@@ -219,50 +217,74 @@ function ltool_note_get_contextuser_notes($args) {
     $sql .= $DB->sql_compare_text('pageurl', 255) . " = " . $DB->sql_compare_text('?', 255) .
     " ORDER BY timecreated DESC";
     $records = $DB->get_records_sql($sql, $params);
-    $cnt = 1;
-    if (!empty($records)) {
-        foreach ($records as $record) {
-            $time = floor($record->timecreated / DAYSECS);
-            if (isset($listrecords[$time])) {
-                $listrecords[$time]['notesgroup'][] = $record->id;
-            } else {
-                $listrecords[$time]['notesgroup'] = [$record->id];
+
+    // Group the notes by day, in the user's timezone, newest first.
+    $days = [];
+    foreach ($records as $record) {
+        $days[usergetmidnight($record->timecreated)][] = $record;
+    }
+    $canmanage = has_capability('ltool/note:manageownnote', $context);
+    $returnparams = ['returnurl' => $args['pageurl']];
+    $today = usergetmidnight(time());
+    $reports = [];
+    $shown = 0;
+    $older = 0;
+    foreach (array_values(array_keys($days)) as $index => $day) {
+        $notes = [];
+        foreach ($days[$day] as $note) {
+            $notetime = !empty($note->timemodified) ? $note->timemodified : $note->timecreated;
+            $item = [
+                'note' => ltool_note_format_note($note),
+                'time' => userdate($notetime, get_string('strftimetime', 'langconfig')),
+            ];
+            if ($canmanage) {
+                $item['delete'] = ltool_note_delete_note_record($note, $returnparams);
+                $item['edit'] = ltool_note_edit_note_record($note, $returnparams);
             }
+            $notes[] = $item;
         }
-        foreach ($listrecords as $time => $listrecord) {
-            $res = [];
-            $notes = [];
-            if (isset($listrecord['notesgroup'])) {
-                [$dbsql, $dbparam] = $DB->get_in_or_equal($listrecord['notesgroup'], SQL_PARAMS_NAMED);
-                $notesrecords = $DB->get_records_sql("SELECT * FROM {ltool_note_data}
-                    WHERE id $dbsql ORDER BY timecreated desc", $dbparam);
-                if (!empty($notesrecords)) {
-                    foreach ($notesrecords as $note) {
-                        $list['note'] = ltool_note_format_note($note);
-                        $notetime = !empty($note->timemodified) ? $note->timemodified : $note->timecreated;
-                        $list['time'] = userdate(($notetime), get_string("baseformat", "local_learningtools"), '', false);
-                        if (has_capability('ltool/note:manageownnote', $context)) {
-                            $returnparams = ['returnurl' => $args['pageurl']];
-                            $list['delete'] = ltool_note_delete_note_record($note, $returnparams);
-                            $list['edit'] = ltool_note_edit_note_record($note, $returnparams);
-                        }
-                        $notes[] = $list;
-                    }
-                }
-                $res['notes'] = $notes;
-                $res['title'] = userdate(($time * DAYSECS), get_string('strftimemonthdateyear', 'local_learningtools'), '', false);
-                $res['range'] = $cnt . '-block';
-                $res['active'] = ($cnt == 1) ? true : false;
-            }
-            $reports[] = $res;
-            $cnt++;
+        // The newest two days are open, or more days until five notes show; older days sit behind one link.
+        $open = $index < 2 || $shown < 5;
+        if ($open) {
+            $shown += count($notes);
+        } else {
+            $older += count($notes);
         }
+        $reports[] = [
+            'title' => ltool_note_day_label($day, $today),
+            'count' => count($notes),
+            'older' => !$open,
+            'notes' => $notes,
+        ];
     }
     $template['records'] = $reports;
     $template['usernotes'] = true;
-    // Only group notes under collapsible date headings when they span more than one day.
-    $template['grouped'] = count($listrecords) > 1;
+    // Only show day headings when the notes span more than one day.
+    $template['grouped'] = count($days) > 1;
+    $template['hasolder'] = $older > 0;
+    $template['olderscount'] = $older;
     return $OUTPUT->render_from_template('ltool_note/usernotes', $template);
+}
+
+/**
+ * The heading of a day of notes: Today, Yesterday, the weekday within a week, else the date.
+ *
+ * @param int $day Midnight of the day, in the user's timezone.
+ * @param int $today Midnight of today, in the user's timezone.
+ * @return string
+ */
+function ltool_note_day_label(int $day, int $today): string {
+    $daysago = (int) round(($today - $day) / DAYSECS);
+    if ($daysago <= 0) {
+        return get_string('today', 'calendar');
+    }
+    if ($daysago == 1) {
+        return get_string('yesterday', 'calendar');
+    }
+    if ($daysago < 7) {
+        return userdate($day, '%A');
+    }
+    return userdate($day, get_string('strftimedaydate', 'langconfig'));
 }
 
 /**

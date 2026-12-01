@@ -208,36 +208,6 @@
     margin-bottom: 20px;
 }
 
-.learningtool-note .modal .modal-body .list-context-existnotes .usernotes-mainbody .card {
-    margin-bottom: 5px;
-    border: 1px solid #ccc;
-}
-
-.learningtool-note .modal .modal-body .list-context-existnotes .usernotes-mainbody .card .card-header {
-    padding: 0;
-    border-bottom: 0;
-    background: #efefef;
-}
-
-.learningtool-note .modal .modal-body .list-context-existnotes .usernotes-mainbody .card .card-header h5 button {
-    width: 100%;
-    color: #000;
-    font-weight: bold;
-    text-align: left;
-    text-decoration: none;
-}
-
-.learningtool-note .modal .modal-body .list-context-existnotes .usernotes-mainbody .card .card-header h5 button:after {
-    content: '\f102';
-    font-family: var(--fa-style-family, "Font Awesome 6 Free", "Font Awesome 6 Brands", fontawesome);
-    font-weight: 700;
-    float: right;
-}
-
-.learningtool-note .modal .modal-body .list-context-existnotes .usernotes-mainbody .card .card-header h5 button.collapsed:after {
-    content: '\f103';
-}
-
 /* Note item layout is shared by the modal and the drawer via .list-context-existnotes
    in local_learningtools/styles.css. Here we only hide stray empty paragraphs. */
 .list-context-existnotes .content-block .desc-block p:empty {

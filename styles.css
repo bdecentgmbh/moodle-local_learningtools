@@ -173,44 +173,208 @@ body:has(.learningtools-action-info:not(.floating-button-left)) #page-footer .bt
     transition: 0.2s;
 }
 
-/* Learning Tools drawer launcher. */
+/*
+ * Learning Tools drawer: a header bar, the page the tools apply to, the tools as labelled buttons
+ * that show their state, then the user's notes on this page with a compose box that opens on demand.
+ */
 .learningtools-drawer-app {
     display: flex;
     flex-direction: column;
     height: 100%;
 }
 
+.learningtools-drawer-app .lt-drawer-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+}
+
 .learningtools-drawer-app .lt-drawer-heading {
-    font-size: 1.25rem;
-    font-weight: bold;
-    margin-bottom: 1rem;
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.learningtools-drawer-app .lt-drawer-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.75rem 1rem 1rem;
+}
+
+/* The page the tools apply to. */
+.learningtools-drawer-app .lt-drawer-context {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.learningtools-drawer-app .lt-drawer-context-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.375rem;
+    background: #f1f3f5;
+}
+
+.learningtools-drawer-app .lt-drawer-context-icon .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+}
+
+.learningtools-drawer-app .lt-drawer-context-title {
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.learningtools-drawer-app .lt-drawer-context-subtitle {
+    color: #6a737b;
+    font-size: 0.8125rem;
 }
 
 /*
- * Messaging-style layout: the recent notes scroll in the middle while the editor and
- * its save action stay pinned to the bottom as a compact compose box.
+ * Tools as labelled pills. Each tool renders its floating-button markup (a button and a <p> label);
+ * here the label shows beside the icon and the button covers the whole pill. Inline colours are the
+ * floating button's and are not used in the drawer.
  */
-.learningtools-drawer-app .lt-drawer-notes {
-    flex: 1 1 auto;
-    min-height: 0;
+.learningtools-drawer-app .lt-drawer-tools {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 0.375rem;
 }
 
-.learningtools-drawer-app .lt-drawer-notes .list-context-existnotes {
-    order: 1;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
+.learningtools-drawer-app .lt-drawer-tools > div {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2rem;
+    padding: 0.125rem 0.75rem 0.125rem 0.625rem;
+    border: 1px solid #ced4da;
+    border-radius: 1rem;
+    background: #fff;
 }
 
-.learningtools-drawer-app .lt-drawer-notes .ltoolusernotes {
-    order: 2;
-    flex: 0 0 auto;
-    margin-top: 0.5rem;
+.learningtools-drawer-app .lt-drawer-tools > div:hover,
+.learningtools-drawer-app .lt-drawer-tools > div:focus-within {
+    border-color: #0f6cbf;
 }
 
-/* The editor spans the full drawer width (the drawer padding provides the small even gutter). */
+.learningtools-drawer-app .lt-drawer-tools > div > button {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent !important; /* stylelint-disable-line declaration-no-important */
+    box-shadow: none;
+    color: inherit;
+}
+
+/* The tool's main button covers the pill, so the label is part of the click target. */
+.learningtools-drawer-app .lt-drawer-tools > div:not(.ltlikeinfo) > button:first-of-type::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools > div > button i {
+    color: #0f6cbf !important; /* stylelint-disable-line declaration-no-important */
+    font-size: 1rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools > div > p {
+    margin: 0;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+/* The like tool shows its reactions with their counts, which explain themselves. */
+.learningtools-drawer-app .lt-drawer-tools > div.ltlikeinfo > p {
+    display: none;
+}
+
+/* Badges of the floating button are replaced by the "on" state of the pill. */
+.learningtools-drawer-app .lt-drawer-tools div.ltbookmarksinfo button i + span,
+.learningtools-drawer-app .lt-drawer-tools div.ltnoteinfo button span {
+    display: none;
+}
+
+/* On: the page is bookmarked, focus mode is on. */
+.learningtools-drawer-app .lt-drawer-tools > div.ltbookmarksinfo:has(i.marked),
+.learningtools-drawer-app .lt-drawer-tools > div.ltoolfocus-info.enable {
+    border-color: #0f6cbf;
+    background: #e7f1fa;
+    color: #0b4f8a;
+    font-weight: 600;
+}
+
+/* My notes on this page. */
+.learningtools-drawer-app .lt-drawer-section {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.learningtools-drawer-app .lt-drawer-section-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.learningtools-drawer-app .lt-drawer-notecount {
+    color: #6a737b;
+    font-weight: 400;
+}
+
+.learningtools-drawer-app .lt-drawer-section a {
+    font-size: 0.875rem;
+}
+
+/* The compose box: a placeholder that opens the editor. */
+.learningtools-drawer-app .lt-drawer-compose-placeholder {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    background: #fff;
+    color: #6a737b;
+    text-align: left;
+}
+
+.learningtools-drawer-app .lt-drawer-compose-placeholder:hover {
+    border-color: #0f6cbf;
+}
+
+.learningtools-drawer-app.lt-composing .lt-drawer-compose-placeholder {
+    display: none;
+}
+
+/* Collapsed with height, not display: none, so the editor can initialise while it is closed. */
+.learningtools-drawer-app .lt-drawer-composer {
+    height: 0;
+    overflow: hidden;
+}
+
+.learningtools-drawer-app.lt-composing .lt-drawer-composer {
+    height: auto;
+    overflow: visible;
+}
+
 .learningtools-drawer-app .lt-drawer-notes .ltoolusernotes,
 .learningtools-drawer-app .lt-drawer-notes .ltoolusernotes form,
 .learningtools-drawer-app .lt-drawer-notes .ltoolusernotes .tox-tinymce {
@@ -219,15 +383,21 @@ body:has(.learningtools-action-info:not(.floating-button-left)) #page-footer .bt
     margin-right: 0;
 }
 
-/* Hide the TinyMCE menu bar and status bar so the compact editor leaves room to type. */
+/* A compact editor: no menu bar or status bar. */
 .learningtools-drawer-app .lt-drawer-notes .tox-menubar,
 .learningtools-drawer-app .lt-drawer-notes .tox-statusbar {
     display: none;
 }
 
-.learningtools-drawer-app .lt-drawer-notes .tox-sidebar-wrap,
-.learningtools-drawer-app .lt-drawer-notes .tox-edit-area {
-    min-height: 110px;
+.learningtools-drawer-app .lt-drawer-note-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+}
+
+.learningtools-drawer-app .lt-drawer-notes-loading {
+    color: #6c757d;
 }
 
 /*
@@ -265,66 +435,53 @@ body:has(.learningtools-action-info:not(.floating-button-left)) #page-footer .bt
     margin-bottom: 0;
 }
 
-.learningtools-drawer-app .lt-drawer-note-actions {
-    flex: 0 0 auto;
-    background: #fff;
+/* Notes of several days: a heading per day with its count, as a divider. */
+.lt-notes-timeline .lt-notes-day + .lt-notes-day {
+    margin-top: 1rem;
 }
 
-.learningtools-drawer-app .lt-drawer-tools {
+.lt-notes-timeline .lt-notes-daylabel {
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 1.5rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    color: #495057;
+    font-size: 0.8125rem;
+    font-weight: 700;
 }
 
-.learningtools-drawer-app .lt-drawer-tools > div {
-    position: relative;
+.lt-notes-timeline .lt-notes-daylabel::after {
+    content: "";
+    flex: 1 1 auto;
+    border-top: 1px solid #dee2e6;
 }
 
-/* Colours come from each tool's own settings via inline styles; only the shape is set here. */
-.learningtools-drawer-app .lt-drawer-tools button {
-    position: relative;
-    width: 44px;
-    height: 44px;
-    border: 0;
-    border-radius: 8px;
-    box-shadow: 2px 5px 5px rgb(0 0 0 / 10%);
+.lt-notes-timeline .lt-notes-daycount {
+    color: #6a737b;
+    font-weight: 400;
 }
 
-.learningtools-drawer-app .lt-drawer-tools button i {
-    font-size: 20px;
+.lt-notes-timeline .lt-note {
+    padding-left: 0.625rem;
+    border-left: 2px solid #dbe6f1;
 }
 
-/* Hover labels are not used inside the drawer. */
-.learningtools-drawer-app .lt-drawer-tools p {
-    display: none;
+/* Edit and delete show on hover and keyboard focus; always on touch screens. */
+@media (hover: hover) {
+    .lt-notes-timeline .lt-note .action-block {
+        opacity: 0;
+    }
+
+    .lt-notes-timeline .lt-note:hover .action-block,
+    .lt-notes-timeline .lt-note:focus-within .action-block {
+        opacity: 1;
+    }
 }
 
-/* Reflect tool state on the buttons, like the floating button does: the bookmark badge
-   only shows once the page is bookmarked, and the note count once notes exist. */
-.learningtools-drawer-app .lt-drawer-tools div.ltbookmarksinfo button i + span,
-.learningtools-drawer-app .lt-drawer-tools div.ltnoteinfo button span {
-    display: none;
-}
-
-.learningtools-drawer-app .lt-drawer-tools div.ltbookmarksinfo button i.marked + span,
-.learningtools-drawer-app .lt-drawer-tools div.ltnoteinfo button span.ticked {
-    position: absolute;
-    top: -4px;
-    right: -4px;
-    display: block;
-    min-width: 16px;
-    height: 16px;
-    line-height: 16px;
-    font-size: 9px;
-    text-align: center;
-    color: #fff;
-    background: #2e9f7f;
-    border-radius: 50%;
-}
-
-.learningtools-drawer-app .lt-drawer-notes-loading {
-    color: #6c757d;
+.lt-notes-timeline .lt-notes-showolder {
+    margin-top: 0.75rem;
+    padding: 0;
+    font-weight: 600;
 }
 
 .ltool-navigation.tertiary-navigation.full-width-bottom-border {

@@ -49,4 +49,5 @@ $string['privacy:metadata:note:userid'] = 'The ID of the user';
 $string['privacy:metadata:notemetadata'] = 'List of data stored in note subplugin';
 $string['privacynote'] = 'Learning Tools - Notes';
 $string['returntonotes'] = 'Return to Notes';
+$string['showoldernotes'] = 'Show older notes ({$a})';
 $string['toolname'] = "Notes";
