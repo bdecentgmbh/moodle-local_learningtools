@@ -52,4 +52,11 @@ if ($hassiteconfig) {
     $description = get_string('notespage_desc', 'ltool_note');
     $setting = new admin_setting_configcheckbox($name, $title, $description, 1);
     $page->add($setting);
+
+    // Long notes are cut after this many lines, with "Show more" (0: always the full text).
+    $name = "ltool_note/notelines";
+    $title = get_string('notelines', 'ltool_note');
+    $description = get_string('notelines_desc', 'ltool_note');
+    $setting = new admin_setting_configtext($name, $title, $description, 4, PARAM_INT, 4);
+    $page->add($setting);
 }

@@ -23,6 +23,7 @@
     Example context (json):
     {
         "usernotes": true,
+        "notelines": 4,
         "grouped": true,
         "hasolder": true,
         "olderscount": 1,
@@ -50,7 +51,7 @@
         {{#notes}}
         <div class="card-body lt-note">
             <div class="content-block">
-                <div class="desc-block">
+                <div class="desc-block lt-clamp" data-lines="{{notelines}}" style="--lt-clamp-lines: {{notelines}};">
                     {{{note}}}
                 </div>
                 <div class="title-block">
@@ -71,8 +72,9 @@
     {{/hasolder}}
 </div>
 {{#js}}
-require(['ltool_note/timeline'], function(Timeline) {
+require(['ltool_note/timeline', 'local_learningtools/clamp'], function(Timeline, Clamp) {
     Timeline.init();
+    Clamp.init();
 });
 {{/js}}
 {{/usernotes}}

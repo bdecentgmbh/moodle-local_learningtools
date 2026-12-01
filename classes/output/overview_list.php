@@ -389,6 +389,8 @@ abstract class overview_list implements \renderable, \templatable {
         $baseurl->remove_params('page');
         return [
             'tool' => $this->get_tool(),
+            // Long notes are cut after this many lines on screen (with "Show more"); 0 means never.
+            'notelines' => $this->get_tool() === 'note' ? $this->get_note_lines() : 0,
             'heading' => static::get_title($this->scope),
             // On course pages the course is the page heading, so the list gets its own; elsewhere the list
             // title already is the page heading.
@@ -402,5 +404,15 @@ abstract class overview_list implements \renderable, \templatable {
             'emptyhint' => $hasfilters ? $strings['notfound'] : $strings['emptyhint'],
             'pagingbar' => $this->print ? '' : $OUTPUT->paging_bar($total, $this->page, $this->perpage, $baseurl),
         ];
+    }
+
+    /**
+     * After how many lines long notes are cut on screen ("notelines" setting of the notes tool, default 4).
+     *
+     * @return int number of lines, 0 to always show the full text
+     */
+    protected function get_note_lines(): int {
+        $lines = get_config('ltool_note', 'notelines');
+        return ($lines === false) ? 4 : max(0, (int) $lines);
     }
 }

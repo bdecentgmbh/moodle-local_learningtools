@@ -26,6 +26,7 @@
         "showheading": false,
         "countline": "2 notes in 1 course",
         "print": false,
+        "notelines": 4,
         "toolbar": {
             "formid": "ltool-overview-filter1",
             "action": "https://example.com/local/learningtools/ltool/note/list.php",
@@ -172,7 +173,8 @@
                                 </div>
                                 <div class="ltool-overview-item-meta">{{metatext}}</div>
                                 {{#hascontent}}
-                                    <div class="ltool-overview-item-content">{{{content}}}</div>
+                                    <div class="ltool-overview-item-content{{^print}} lt-clamp{{/print}}" data-lines="{{notelines}}"
+                                        style="--lt-clamp-lines: {{notelines}};">{{{content}}}</div>
                                 {{/hascontent}}
                             </div>
                             {{^print}}
@@ -206,8 +208,9 @@
 </div>
 {{^print}}
 {{#js}}
-require(['local_learningtools/overview'], function(Overview) {
+require(['local_learningtools/overview', 'local_learningtools/clamp'], function(Overview, Clamp) {
     Overview.init('{{toolbar.formid}}');
+    Clamp.init();
 });
 {{/js}}
 {{/print}}

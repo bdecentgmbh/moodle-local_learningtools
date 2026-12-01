@@ -282,6 +282,7 @@ function ltool_note_get_contextuser_notes($args) {
     }
     $template['records'] = $reports;
     $template['usernotes'] = true;
+    $template['notelines'] = ltool_note_get_note_lines();
     // Only show day headings when the notes span more than one day.
     $template['grouped'] = count($days) > 1;
     $template['hasolder'] = $older > 0;
@@ -685,4 +686,14 @@ function ltool_note_output_fragment_get_notes_list($args) {
     $renderer = $PAGE->get_renderer('local_learningtools');
 
     return $renderer->render($noteslist);
+}
+
+/**
+ * After how many lines long notes are cut (with "Show more"), from the "notelines" setting.
+ *
+ * @return int number of lines, 0 to always show the full text
+ */
+function ltool_note_get_note_lines(): int {
+    $lines = get_config('ltool_note', 'notelines');
+    return ($lines === false) ? 4 : max(0, (int) $lines);
 }

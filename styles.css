@@ -695,6 +695,30 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     margin-bottom: 0;
 }
 
+/* Long notes cut after a number of lines (setting of the notes tool), with "Show more". */
+.lt-clamp {
+    position: relative;
+    max-height: calc(var(--lt-clamp-lines, 4) * 1.5em);
+    overflow: hidden;
+    line-height: 1.5;
+}
+
+.lt-clamp.lt-clamp-open {
+    max-height: none;
+    overflow: visible;
+}
+
+/* The last line fades out to show that the text goes on; a mask works on any background (cards, drawer, dark). */
+.lt-clamp.lt-clamp-cut:not(.lt-clamp-open) {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent);
+}
+
+.lt-clamp-toggle {
+    padding: 0;
+    font-size: 0.8125rem;
+}
+
 /* Notes of several days: a heading per day with its count, as a divider. */
 .lt-notes-timeline .lt-notes-day + .lt-notes-day {
     margin-top: 1rem;
