@@ -53,20 +53,22 @@ class external extends \external_api {
      * @return array|string result, or '' when the request is rejected
      */
     public static function submit_report($contextid, $formdata) {
-        global $CFG, $USER;
-        require_login();
+        global $CFG;
         require_once($CFG->dirroot . '/local/learningtools/ltool/report/lib.php');
-        $context = \context_system::instance();
-        require_capability('ltool/report:createreport', $context);
         $params = self::validate_parameters(
             self::submit_report_parameters(),
             ['contextid' => $contextid, 'formdata' => $formdata]
         );
-        $data = (array) json_decode($params['formdata']);
-        if ($USER->id == $data['user']) {
-            return ltool_report_user_submit_report($params['contextid'], $data);
+        // Recipients are resolved from the page context, so the user must have access to it.
+        $context = \context::instance_by_id($params['contextid']);
+        self::validate_context($context);
+        require_capability('ltool/report:createreport', $context);
+        if (!ltool_report_is_report_status()) {
+            throw new \moodle_exception('invalidaccess');
         }
-        return '';
+        // The report is always submitted by the current user.
+        $data = (array) json_decode($params['formdata']);
+        return ltool_report_user_submit_report($context->id, $data);
     }
 
     /**

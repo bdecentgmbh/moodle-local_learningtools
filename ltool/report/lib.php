@@ -149,19 +149,17 @@ function ltool_report_user_submit_report($contextid, $data) {
         throw new moodle_exception('nodescription', 'ltool_report');
     }
 
+    // Course, context level and course module come from the context, not from the client.
+    $location = local_learningtools_get_context_location($context);
     $record = new stdClass();
     $record->userid = $USER->id;
-    $record->course = $data['course'];
-    $record->contextlevel = $data['contextlevel'];
-    $record->contextid = $contextid;
-    if ($record->contextlevel == CONTEXT_MODULE) {
-        $record->coursemodule = local_learningtools_get_coursemodule_id($record);
-    } else {
-        $record->coursemodule = 0;
-    }
-    $record->pagetype = $data['pagetype'];
-    $record->pagetitle = $data['pagetitle'];
-    $record->pageurl = $data['pageurl'];
+    $record->course = $location->course;
+    $record->contextlevel = $location->contextlevel;
+    $record->contextid = $context->id;
+    $record->coursemodule = $location->coursemodule;
+    $record->pagetype = clean_param($data['pagetype'] ?? '', PARAM_ALPHANUMEXT);
+    $record->pagetitle = clean_param($data['pagetitle'] ?? '', PARAM_TEXT);
+    $record->pageurl = local_learningtools_require_pageurl($data['pageurl'] ?? '');
     $record->issuetype = $issuetype;
     $record->description = $description;
     $record->timecreated = time();
@@ -169,7 +167,7 @@ function ltool_report_user_submit_report($contextid, $data) {
 
     \ltool_report\event\ltreport_submitted::create([
         'objectid' => $record->id,
-        'courseid' => local_learningtools_get_eventlevel_courseid($context, $data['course']),
+        'courseid' => local_learningtools_get_eventlevel_courseid($context, $location->course),
         'context' => $context,
         'userid' => $USER->id,
         'other' => ['issuetype' => $issuetype],
@@ -207,7 +205,9 @@ function ltool_report_send_report_notifications($recipients, $record, $reporter,
     $subject = get_string('messagesubject', 'ltool_report', $a);
     $smallmessage = get_string('messagesmall', 'ltool_report', $a);
     $fullmessage = get_string('messagebody', 'ltool_report', $a);
-    $fullmessagehtml = get_string('messagebodyhtml', 'ltool_report', $a);
+    // The html body must not carry the user's input as markup.
+    $ahtml = (object) array_map('s', (array) $a);
+    $fullmessagehtml = get_string('messagebodyhtml', 'ltool_report', $ahtml);
 
     foreach ($recipients as $recipient) {
         $message = new \core\message\message();
@@ -269,8 +269,8 @@ function ltool_report_load_report_js_config($data) {
  */
 function ltool_report_output_fragment_get_report_form($args) {
     global $OUTPUT;
-    $contextid = clean_param($args['contextid'], PARAM_INT);
-    $context = context::instance_by_id($contextid, MUST_EXIST);
+    // Use the context the fragment API validated, not the client's contextid.
+    $context = $args['context'];
     require_capability('ltool/report:createreport', $context);
 
     $issuetypes = [];

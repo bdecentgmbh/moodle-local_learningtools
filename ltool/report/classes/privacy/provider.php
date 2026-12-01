@@ -61,6 +61,8 @@ class provider implements
             'timecreated' => 'privacy:metadata:report:timecreated',
         ];
         $collection->add_database_table('ltool_report_data', $metadata, 'privacy:metadata:reportmetadata');
+        // Reports are sent to the recipients as notifications.
+        $collection->add_subsystem_link('core_message', [], 'privacy:metadata:core_message');
         return $collection;
     }
 

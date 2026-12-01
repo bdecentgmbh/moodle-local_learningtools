@@ -220,7 +220,7 @@ final class ltool_like_test extends \advanced_testcase {
         role_assign($managerrole, $manager->id, $this->context->id);
         $this->setUser($manager);
         $html = ltool_like_output_fragment_get_like_users(
-            ['contextid' => $this->context->id, 'pageurl' => $this->page->url->out(false)]
+            ['context' => $this->context, 'pageurl' => $this->page->url->out(false)]
         );
         $this->assertStringContainsString(fullname($student), $html);
 
@@ -228,8 +228,25 @@ final class ltool_like_test extends \advanced_testcase {
         $this->setUser($student);
         $this->expectException(\required_capability_exception::class);
         ltool_like_output_fragment_get_like_users(
-            ['contextid' => $this->context->id, 'pageurl' => $this->page->url->out(false)]
+            ['context' => $this->context, 'pageurl' => $this->page->url->out(false)]
         );
+    }
+
+    /**
+     * Reacting to a page of a course the user can not access fails.
+     *
+     * @covers \ltool_like\external::save_userlike
+     */
+    public function test_external_save_into_inaccessible_course_fails(): void {
+        global $DB;
+        $user = $this->getDataGenerator()->create_user();
+        $this->setUser($user);
+        try {
+            \ltool_like\external::save_userlike($this->context->id, json_encode($this->get_like_info('like', $user->id)));
+            $this->fail('Reacting in a course the user is not enrolled in must fail');
+        } catch (\require_login_exception $e) {
+            $this->assertEquals(0, $DB->count_records('ltool_like_data'));
+        }
     }
 
     /**

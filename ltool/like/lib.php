@@ -136,19 +136,17 @@ function ltool_like_reaction_message($reaction) {
  */
 function ltool_like_build_record($contextid, $data, $reaction) {
     global $USER;
+    // Course, context level and course module come from the context, not from the client.
+    $location = local_learningtools_get_context_location(context::instance_by_id($contextid, MUST_EXIST));
     $record = new stdClass();
     $record->userid = $USER->id;
-    $record->course = $data['course'];
-    $record->contextlevel = $data['contextlevel'];
-    $record->contextid = $contextid;
-    if ($record->contextlevel == CONTEXT_MODULE) {
-        $record->coursemodule = local_learningtools_get_coursemodule_id($record);
-    } else {
-        $record->coursemodule = 0;
-    }
-    $record->pagetype = $data['pagetype'];
-    $record->pagetitle = $data['pagetitle'];
-    $record->pageurl = $data['pageurl'];
+    $record->course = $location->course;
+    $record->contextlevel = $location->contextlevel;
+    $record->contextid = $location->contextid;
+    $record->coursemodule = $location->coursemodule;
+    $record->pagetype = clean_param($data['pagetype'] ?? '', PARAM_ALPHANUMEXT);
+    $record->pagetitle = clean_param($data['pagetitle'] ?? '', PARAM_TEXT);
+    $record->pageurl = local_learningtools_require_pageurl($data['pageurl'] ?? '');
     $record->reaction = $reaction;
     return $record;
 }
@@ -161,7 +159,7 @@ function ltool_like_build_record($contextid, $data, $reaction) {
  * @return array result with the user's reaction, message, notification type and (when permitted) counts
  */
 function ltool_like_user_save_like($contextid, $data) {
-    global $DB, $PAGE;
+    global $DB, $PAGE, $USER;
     $context = context::instance_by_id($contextid, MUST_EXIST);
     $PAGE->set_context($context);
     if (!PHPUNIT_TEST) {
@@ -174,20 +172,23 @@ function ltool_like_user_save_like($contextid, $data) {
     if ($new !== '' && !in_array($new, ltool_like_get_enabled_reactions(), true)) {
         throw new moodle_exception('invalidreaction', 'ltool_like');
     }
-    $pageurl = $data['pageurl'];
+    $pageurl = local_learningtools_require_pageurl($data['pageurl'] ?? '');
+    $data['pageurl'] = $pageurl;
+    $data['pagetype'] = clean_param($data['pagetype'] ?? '', PARAM_ALPHANUMEXT);
 
     $sql = "SELECT *
               FROM {ltool_like_data}
              WHERE " . $DB->sql_compare_text('pageurl', 255) . " = " . $DB->sql_compare_text('?', 255) . "
                AND contextid = ?
                AND userid = ?";
-    $existing = $DB->get_record_sql($sql, [$pageurl, $contextid, $data['user']]);
+    $existing = $DB->get_record_sql($sql, [$pageurl, $contextid, $USER->id]);
 
-    $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $data['course']);
+    $location = local_learningtools_get_context_location($context);
+    $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $location->course);
     $eventparams = [
         'courseid' => $eventcourseid,
         'context' => $context,
-        'userid' => $data['user'],
+        'userid' => $USER->id,
         'other' => ['pagetype' => $data['pagetype'], 'reaction' => $new],
     ];
 
@@ -345,9 +346,10 @@ function ltool_like_delete_module_likes($module) {
  */
 function ltool_like_output_fragment_get_like_users($args) {
     global $OUTPUT;
-    $contextid = clean_param($args['contextid'], PARAM_INT);
+    // Use the context the fragment API validated, not the client's contextid.
+    $context = $args['context'];
+    $contextid = $context->id;
     $pageurl = isset($args['pageurl']) ? $args['pageurl'] : '';
-    $context = context::instance_by_id($contextid, MUST_EXIST);
     require_capability('ltool/like:viewlikes', $context);
 
     $groups = [];

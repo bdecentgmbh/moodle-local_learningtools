@@ -65,6 +65,7 @@ $string['messagesmall'] = '{$a->user} reported a {$a->issuetype} on “{$a->page
 $string['messagesubject'] = 'New report ({$a->issuetype}): {$a->pagetitle}';
 $string['nodescription'] = 'Please describe the issue.';
 $string['pluginname'] = 'Learning Tools Report';
+$string['privacy:metadata:core_message'] = 'Issue reports are sent as notifications to the configured recipients and a copy to the reporter.';
 $string['privacy:metadata:report:contextid'] = 'The context id of the page.';
 $string['privacy:metadata:report:contextlevel'] = 'The context level of the page.';
 $string['privacy:metadata:report:course'] = 'The course the page belonged to.';

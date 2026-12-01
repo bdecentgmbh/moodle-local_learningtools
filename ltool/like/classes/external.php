@@ -53,20 +53,22 @@ class external extends \external_api {
      * @return array|string result, or '' when the request is rejected
      */
     public static function save_userlike($contextid, $formdata) {
-        global $CFG, $USER;
-        require_login();
+        global $CFG;
         require_once($CFG->dirroot . '/local/learningtools/ltool/like/lib.php');
-        $context = \context_system::instance();
-        require_capability('ltool/like:createlike', $context);
         $params = self::validate_parameters(
             self::save_userlike_parameters(),
             ['contextid' => $contextid, 'formdata' => $formdata]
         );
-        $data = (array) json_decode($params['formdata']);
-        if ($USER->id == $data['user']) {
-            return ltool_like_user_save_like($params['contextid'], $data);
+        // The reaction is saved in the page context, so the user must have access to it.
+        $context = \context::instance_by_id($params['contextid']);
+        self::validate_context($context);
+        require_capability('ltool/like:createlike', $context);
+        if (!ltool_like_is_like_status()) {
+            throw new \moodle_exception('invalidaccess');
         }
-        return '';
+        // The reaction is always saved for the current user.
+        $data = (array) json_decode($params['formdata']);
+        return ltool_like_user_save_like($context->id, $data);
     }
 
     /**
