@@ -98,7 +98,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And "Delete" "button" should exist in the "Confirm" "dialogue"
     When I click on "Delete" "button" in the "Confirm" "dialogue"
     And I wait until the page is ready
-    Then I should see "Deleted successfully"
+    Then I should see "Note deleted"
     And I should not see "Module Test note 1 is edited"
     # View the notes on the listing page.
     And I click on ".note-card:nth-child(1) .note-actions button" "css_element"

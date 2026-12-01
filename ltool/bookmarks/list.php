@@ -106,7 +106,7 @@ if ($delete) {
         \ltool_bookmarks\event\ltbookmarks_deleted::create($deleteeventparams)->trigger();
         redirect(
             $pageurl,
-            get_string('successdeletemessage', 'local_learningtools'),
+            get_string('bookmarkdeleted', 'ltool_bookmarks'),
             null,
             \core\output\notification::NOTIFY_SUCCESS
         );

@@ -50,7 +50,7 @@ Feature: The bookmarks overview page lists a learner's bookmarks
     When I click on "Remove bookmark: Dashboard" "link"
     Then I should see "Are you sure you want to permanently delete this bookmark?"
     And I press "Delete"
-    And I should see "Deleted successfully"
+    And I should see "Bookmark deleted"
     And I should see "2 bookmarks in 2 courses"
 
   Scenario: An empty bookmarks page explains how to add bookmarks

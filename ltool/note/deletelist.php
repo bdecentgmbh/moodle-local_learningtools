@@ -90,7 +90,7 @@ if ($delete && confirm_sesskey()) {
             \core\session\manager::gc(); // Remove stale sessions.
             redirect(
                 $returnurl,
-                get_string('successdeletemessage', 'local_learningtools'),
+                get_string('notedeleted', 'ltool_note'),
                 null,
                 \core\output\notification::NOTIFY_SUCCESS
             );

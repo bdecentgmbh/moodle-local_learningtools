@@ -25,6 +25,7 @@
 defined("MOODLE_INTERNAL") || die();
 
 $string['bookmarkadded'] = 'This page has been bookmarked.';
+$string['bookmarkdeleted'] = 'Bookmark deleted';
 $string['bookmarked'] = 'Bookmarked';
 $string['bookmarkremoved'] = 'The bookmark for this page has been removed.';
 $string['bookmarks'] = "Bookmarks";

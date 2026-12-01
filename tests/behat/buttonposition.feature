@@ -160,7 +160,7 @@ Feature: Configure the Learning Tools button position
     And I choose "Delete" in the open action menu
     And I should see "Are you sure you want to permanently delete this note?"
     And I press "Delete"
-    And I should see "Deleted successfully"
+    And I should see "Note deleted"
     And I open the learning tools drawer
     And I should not see "Drawer note edited"
 

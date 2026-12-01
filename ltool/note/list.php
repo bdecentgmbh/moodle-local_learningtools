@@ -114,7 +114,7 @@ if ($delete) {
         \ltool_note\event\ltnote_deleted::create($deleteeventparams)->trigger();
         redirect(
             $pageurl,
-            get_string('successdeletemessage', 'local_learningtools'),
+            get_string('notedeleted', 'ltool_note'),
             null,
             \core\output\notification::NOTIFY_SUCCESS
         );

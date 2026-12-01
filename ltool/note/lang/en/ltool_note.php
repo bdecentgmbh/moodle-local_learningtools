@@ -37,6 +37,7 @@ $string['note:viewnote'] = "View other users' notes";
 $string['note:viewownnote'] = "View own notes";
 $string['noteactions'] = 'Actions for the note on {$a}';
 $string['noteactionstime'] = 'Actions for the note of {$a}';
+$string['notedeleted'] = 'Note deleted';
 $string['notelines'] = 'Lines of note text shown';
 $string['notelines_desc'] = 'Long notes are cut after this many lines in the drawer, the Take notes dialog and the notes page, with a "Show more" button. The print layout always shows the full text. 0 shows the full text everywhere.';
 $string['notes'] = "Notes";

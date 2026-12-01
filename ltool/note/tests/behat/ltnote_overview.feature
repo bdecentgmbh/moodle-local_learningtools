@@ -102,7 +102,7 @@ Feature: The notes overview page lists a learner's notes
     And I choose "Delete" in the open action menu
     And I should see "Are you sure you want to permanently delete this note?"
     And I press "Delete"
-    Then I should see "Deleted successfully"
+    Then I should see "Note deleted"
     And I should not see "Chlorophyll absorbs red and blue light"
     And I should see "2 notes in 2 courses"
 
