@@ -31,8 +31,14 @@
     function learningToolsActionHandler(loggedin) {
         // Add fab button.
         if (loggedin) {
-            var pagewrapper = document.querySelector("footer");
-            pagewrapper.insertAdjacentHTML("beforebegin", JSON.parse(fabbuttonhtml));
+            // Before the page footer of the theme, never inside page content: a <footer> in content (for
+            // example of a blockquote) must not receive the button, or editors save it with the content.
+            var pagefooter = document.getElementById("page-footer");
+            if (pagefooter) {
+                pagefooter.insertAdjacentHTML("beforebegin", JSON.parse(fabbuttonhtml));
+            } else {
+                document.body.insertAdjacentHTML("beforeend", JSON.parse(fabbuttonhtml));
+            }
             var listtools = document.querySelectorAll(".floating-button .list-learningtools")[0];
             var stickytools = document.querySelectorAll(".floating-button .sticky-tools-list")[0];
             var enablesticky = false;

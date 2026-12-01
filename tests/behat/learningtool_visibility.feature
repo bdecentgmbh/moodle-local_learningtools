@@ -92,3 +92,12 @@ Feature: Check the learning tools features and manage sub plugins.
     And I am on "Course 1" course homepage with editing mode on
     And I click on "#tool-action-button" "css_element"
     And "#ltbookmarksinfo" "css_element" should appear before "#ltoolfocus-info" "css_element"
+
+  @javascript
+  Scenario: The floating button is never placed inside page content (GitHub issue #23)
+    Given the following "activities" exist:
+      | activity | name        | course | content                                                             |
+      | page     | Quote page  | C1     | <blockquote><p>Words can be like X-rays.</p><footer>Huxley</footer></blockquote> |
+    When I am on the "Quote page" "page activity" page logged in as student1
+    Then the FAB button should exist
+    And ".floating-button" "css_element" should not exist in the "blockquote" "css_element"
