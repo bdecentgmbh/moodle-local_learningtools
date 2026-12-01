@@ -416,6 +416,8 @@ body:has(.learningtools-action-info:not(.floating-button-left)) #page-footer .bt
     background: var(--bs-body-bg, #fff);
     box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
     font-weight: 400;
+    flex-wrap: nowrap;
+    width: max-content;
 }
 
 .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo.ltlike-open:not(.ltlike-dismissed) .ltlike-group {
@@ -457,8 +459,30 @@ body:has(.learningtools-action-info:not(.floating-button-left)) #page-footer .bt
     color: #2e7d32;
 }
 
-.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike .ltlike-thumb {
-    color: var(--bs-body-color, #2f3a4a);
+/* Super like as one star: the floating button's composite icon is drawn for a 44px button. */
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-thumb,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-star-2,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-star-3 {
+    display: none;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-star-1 {
+    position: static;
+    display: inline-block;
+    width: auto;
+    height: auto;
+    margin: 0;
+    transform: none;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-star-1 {
+    color: #b8860b;
+    font-size: 1rem;
+}
+
+[data-bs-theme="dark"] .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-star-1 {
+    color: #ffc107;
 }
 
 .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-btn.active {
