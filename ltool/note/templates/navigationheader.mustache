@@ -45,7 +45,7 @@
         <select id="section-filter" class="{{selectclass}}" data-action="local_learningtools-select-navigate">
             <option value="{{{viewpageurl}}}">{{#str}}allsections, local_learningtools{{/str}}</option>
             {{#sections}}
-                <option value="{{{filterurl}}}" {{selected}}>{{sectionname}}</option>
+                <option value="{{{filterurl}}}" {{selected}}>{{{sectionname}}}</option>
             {{/sections}}
         </select>
     </div>
@@ -56,7 +56,7 @@
         <select id="activity-filter" class="{{selectclass}}" data-action="local_learningtools-select-navigate">
             <option value="{{viewpageurl}}">{{#str}}allactiviies, local_learningtools{{/str}}</option>
             {{#activities}}
-                <option value="{{filterurl}}" {{selected}}>{{mod}}</option>
+                <option value="{{filterurl}}" {{selected}}>{{{mod}}}</option>
             {{/activities}}
         </select>
     </div>

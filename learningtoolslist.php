@@ -24,6 +24,7 @@
 
 require_once(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/tablelib.php');
+require_once($CFG->dirroot . '/local/learningtools/lib.php');
 require_login();
 $context = context_system::instance();
 $PAGE->set_context($context);
@@ -54,17 +55,10 @@ if (!empty($action) && !empty($tool)) {
         $DB->set_field('local_learningtools_products', 'status', 0, ['shortname' => $tool]);
     } else if ($action == 'enable') {
         $DB->set_field('local_learningtools_products', 'status', 1, ['shortname' => $tool]);
-    } else if ($action == 'up') {
-        $curtool = $DB->get_record('local_learningtools_products', ['shortname' => $tool]);
-        $prevtool = $DB->get_record('local_learningtools_products', ['sort' => $curtool->sort - 1]);
-        $DB->set_field('local_learningtools_products', 'sort', $prevtool->sort, ['shortname' => $curtool->shortname]);
-        $DB->set_field('local_learningtools_products', 'sort', $curtool->sort, ['shortname' => $prevtool->shortname]);
-    } else if ($action = "down") {
-        $basetool = $DB->get_record('local_learningtools_products', ['shortname' => $tool]);
-        $nexttool = $DB->get_record('local_learningtools_products', ['sort' => $basetool->sort + 1]);
-        $DB->set_field('local_learningtools_products', 'sort', $nexttool->sort, ['shortname' => $basetool->shortname]);
-        $DB->set_field('local_learningtools_products', 'sort', $basetool->sort, ['shortname' => $nexttool->shortname]);
+    } else if ($action === 'up' || $action === 'down') {
+        local_learningtools_move_tool($tool, $action);
     }
+    local_learningtools_reset_enabled_tools_cache();
     redirect($pageurl);
 }
 echo $OUTPUT->header();

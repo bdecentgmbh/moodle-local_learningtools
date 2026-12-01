@@ -135,7 +135,7 @@ class overview {
      * @return bool
      */
     public static function can_view(stdClass $scope): bool {
-        return has_capability($scope->viewcap, $scope->context);
+        return has_capability($scope->viewcap, $scope->context) && self::learner_allowed($scope, $scope->viewcap);
     }
 
     /**
@@ -145,7 +145,48 @@ class overview {
      * @return bool
      */
     public static function can_manage(stdClass $scope): bool {
-        return has_capability($scope->managecap, $scope->context);
+        return has_capability($scope->managecap, $scope->context) && self::learner_allowed($scope, $scope->managecap);
+    }
+
+    /**
+     * Require the capability to view the list of a scope.
+     *
+     * @param stdClass $scope from get_scope()
+     * @return void
+     */
+    public static function require_view(stdClass $scope): void {
+        require_capability($scope->viewcap, $scope->context);
+        if (!self::learner_allowed($scope, $scope->viewcap)) {
+            throw new \required_capability_exception($scope->context, $scope->viewcap, 'nopermissions', '');
+        }
+    }
+
+    /**
+     * Require the capability to edit and delete the records of a scope.
+     *
+     * @param stdClass $scope from get_scope()
+     * @return void
+     */
+    public static function require_manage(stdClass $scope): void {
+        require_capability($scope->managecap, $scope->context);
+        if (!self::learner_allowed($scope, $scope->managecap)) {
+            throw new \required_capability_exception($scope->context, $scope->managecap, 'nopermissions', '');
+        }
+    }
+
+    /**
+     * In the teacher's view of a user in a course, the user must be a learner of the course
+     * (unless the capability is given above the course, as for managers).
+     *
+     * @param stdClass $scope from get_scope()
+     * @param string $capability view or manage capability
+     * @return bool
+     */
+    protected static function learner_allowed(stdClass $scope, string $capability): bool {
+        if ($scope->own || !$scope->teacher || !$scope->userid || !$scope->courseid) {
+            return true;
+        }
+        return local_learningtools_can_access_learner($capability, (int) $scope->userid, (int) $scope->courseid);
     }
 
     /**
@@ -156,19 +197,14 @@ class overview {
      * @return array sql and params
      */
     public static function scope_sql(stdClass $scope, string $alias): array {
-        global $DB;
         $params = [];
         if ($scope->userid) {
             $sql = "$alias.userid = :scopeuserid";
             $params['scopeuserid'] = $scope->userid;
         } else {
-            $students = local_learningtools_get_students_incourse($scope->courseid);
-            if ($students) {
-                [$insql, $params] = $DB->get_in_or_equal($students, SQL_PARAMS_NAMED, 'scopeuser');
-                $sql = "$alias.userid $insql";
-            } else {
-                $sql = '1 = 0';
-            }
+            // The learners of the course, joined as SQL (no IN list of all ids for large courses).
+            [$studentsql, $params] = local_learningtools_get_students_sql($scope->courseid);
+            $sql = "$alias.userid IN ($studentsql)";
         }
         if ($scope->courseid) {
             $sql .= " AND $alias.course = :scopecourse";

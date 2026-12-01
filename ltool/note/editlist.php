@@ -42,7 +42,10 @@ $view = optional_param('view', 0, PARAM_INT);
 
 $editedrecord = $DB->get_record('ltool_note_data', ['id' => $edit]);
 // The capability checks below are in the course or user context of the list, so the note must belong to it.
-if (empty($editedrecord) || !local_learningtools_record_in_list_scope($editedrecord, $courseid, $childid, $teacher)) {
+if (
+    empty($editedrecord)
+    || !local_learningtools_record_in_list_scope($editedrecord, $courseid, $childid, $teacher, 'ltool/note:managenote')
+) {
     redirect(new moodle_url('/'));
 }
 $urlparams = [];

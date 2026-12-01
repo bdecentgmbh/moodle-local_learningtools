@@ -662,30 +662,6 @@ function local_learningtools_get_chapter_name($data, $record) {
 }
 
 /**
- * Get the notes content for the nots listing page.
- * @param object $args
- * @return string
- */
-function ltool_note_output_fragment_get_notes_contents($args) {
-    global $PAGE;
-
-    $pageurl = new \moodle_url($args['pageurl']);
-    ;
-    $courseid = $pageurl->get_param('id');
-    $filter = $pageurl->get_param('filter');
-
-    if ($filter == 'section') {
-        $sectionid = $pageurl->get_param('sectionid');
-    } else if ($filter == 'activity') {
-        $activity = $pageurl->get_param('activity');
-    }
-
-    $output = $PAGE->get_renderer('local_learningtools');
-    $noteslist = new \ltool_note\output\notes_list($courseid, $sectionid, $activity, '', $filter, true);
-    return $output->render($noteslist);
-}
-
-/**
  * Fragment output for notes list with search functionality.
  * @param array $args
  * @return string

@@ -71,15 +71,23 @@ if ($scope->own && !overview::page_enabled('note')) {
     die;
 }
 
-require_capability($scope->viewcap, $scope->context);
+overview::require_view($scope);
 
 if ($delete) {
     $deleterecord = $DB->get_record('ltool_note_data', ['id' => $delete]);
     // The capability checks are in the course or user context of the list, so the note must belong to it.
-    if (empty($deleterecord) || !local_learningtools_record_in_list_scope($deleterecord, $courseid, $childid, $teacher)) {
+    if (
+        empty($deleterecord) || !local_learningtools_record_in_list_scope(
+            $deleterecord,
+            $courseid,
+            $childid,
+            $teacher,
+            $scope->managecap
+        )
+    ) {
         redirect(new moodle_url('/'));
     }
-    require_capability($scope->managecap, $scope->context);
+    overview::require_manage($scope);
     require_sesskey();
     if ($confirm != md5($delete)) {
         echo $OUTPUT->header();

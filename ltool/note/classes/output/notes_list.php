@@ -243,7 +243,7 @@ class notes_list implements renderable, templatable {
                 $module = new stdclass();
                 $module->coursemodule = $note->cmid;
                 $module->courseid = $note->course;
-                $list['name'] = local_learningtools_get_module_name($module);
+                $list['name'] = format_string(local_learningtools_get_module_name($module), true, ['context' => $coursecontext]);
                 $cmid = $note->cmid;
                 $url = new \moodle_url('/mod/' . $note->modulename . '/view.php', ['id' => $cmid]);
                 $list['contexturl'] = $url->out(false);
@@ -255,15 +255,10 @@ class notes_list implements renderable, templatable {
                 if ($note->pagetype == 'course-view-section-' . $courseformat && $pageurl !== '') {
                     $sectionurl = new \moodle_url($pageurl);
                     $sectionid = $sectionurl->get_param('id');
-                    $section = $DB->get_record('course_sections', ['course' => $this->courseid, 'id' => $sectionid]);
-                    $sectionname = $section->name;
-                    if (!$sectionname) {
-                        $sectionname = ($section->section == 0) ? get_string('general') :
-                            get_string('section', 'local_learningtools') . ' ' . $section->section;
-                    }
+                    $section = get_fast_modinfo($course)->get_section_info_by_id((int) $sectionid);
+                    $sectionname = $section ? get_section_name($course, $section) : '';
                     $list['contexturl'] = $sectionurl->out();
-                    $list['contextname'] = get_string('section:', 'local_learningtools') .
-                        format_string($sectionname, true, ['context' => $coursecontext]);
+                    $list['contextname'] = get_string('section:', 'local_learningtools') . $sectionname;
                     $list['name'] = $sectionname;
                 } else {
                     $list['contexturl'] = new \moodle_url('/course/view.php', ['id' => $this->courseid]);

@@ -195,7 +195,11 @@ function local_learningtools_get_context_location(context $context) {
  */
 function local_learningtools_get_chapter_title($chapterid, $cmid) {
     global $DB;
-    if (empty($chapterid) || empty($cmid) || !$DB->get_manager()->table_exists('cdelement_chapter')) {
+    if (empty($chapterid) || empty($cmid)) {
+        return '';
+    }
+    // The chapter element of Content Designer is a separate plugin: only query its table when it is installed.
+    if (!core_component::get_component_directory('cdelement_chapter') || !get_config('cdelement_chapter', 'version')) {
         return '';
     }
     $sql = "SELECT ch.title
@@ -242,21 +246,53 @@ function local_learningtools_require_pageurl($url) {
  * @param int $courseid course id of the list (0 when none)
  * @param int $childid user id whose records are listed (0 for the current user)
  * @param bool $teacher whether the list is the teacher's view of a student in the course
+ * @param string $capability the manage capability: in the course lists the record must then belong to a learner
+ *                           of the course, unless the user has it above the course (see local_learningtools_can_access_learner)
  * @return bool
  */
-function local_learningtools_record_in_list_scope($record, $courseid, $childid, $teacher) {
+function local_learningtools_record_in_list_scope($record, $courseid, $childid, $teacher, string $capability = '') {
     global $USER;
     if ($courseid && !$childid) {
-        return $record->course == $courseid;
+        if ($record->course != $courseid) {
+            return false;
+        }
+        return !$capability || local_learningtools_can_access_learner($capability, (int) $record->userid, (int) $courseid);
     }
     if ($childid) {
         if ($teacher && $record->course != $courseid) {
+            return false;
+        }
+        if ($teacher && $capability && !local_learningtools_can_access_learner($capability, (int) $childid, (int) $courseid)) {
             return false;
         }
         return $record->userid == $childid;
     }
     return $record->userid == $USER->id;
 }
+
+/**
+ * Whether the current user may access the notes or bookmarks of a user through a course.
+ *
+ * With the capability in the course only (teachers), the user must be a learner of the course
+ * (as in local_learningtools_get_students_incourse()). With the capability above the course
+ * (category or site: managers, admins), any user of the course.
+ *
+ * @param string $capability the view or manage capability of the tool
+ * @param int $userid the user whose records are accessed
+ * @param int $courseid the course
+ * @return bool
+ */
+function local_learningtools_can_access_learner(string $capability, int $userid, int $courseid): bool {
+    $coursecontext = context_course::instance($courseid);
+    if (!has_capability($capability, $coursecontext)) {
+        return false;
+    }
+    if (has_capability($capability, $coursecontext->get_parent_context())) {
+        return true;
+    }
+    return local_learningtools_is_student_incourse($userid, $courseid);
+}
+
 /**
  * Get the courses name.
  * @param array $courses courseids
@@ -403,19 +439,72 @@ function local_learningtools_get_mod_section($courseid, $modid) {
  * @return array $plugins List of available subplugins.
  */
 function local_learningtools_get_subplugins() {
-    global $DB, $PAGE, $SITE;
-    $learningtools = $DB->get_records('local_learningtools_products', ['status' => 1], 'sort');
-    if (!empty($learningtools)) {
-        foreach ($learningtools as $tool) {
-            $plugin = 'ltool_' . $tool->shortname;
-            $classname = "\\$plugin\\$tool->shortname";
-            if (class_exists($classname)) {
-                $plugins[$tool->shortname] = new $classname();
-            }
+    $plugins = [];
+    foreach (local_learningtools_get_enabled_tools() as $tool) {
+        $classname = "\\ltool_{$tool->shortname}\\{$tool->shortname}";
+        if (class_exists($classname)) {
+            $plugins[$tool->shortname] = new $classname();
         }
-        return isset($plugins) ? $plugins : [];
     }
-    return [];
+    return $plugins;
+}
+
+/**
+ * The enabled tools in their sort order, read once per request.
+ *
+ * @return stdClass[] records of local_learningtools_products
+ */
+function local_learningtools_get_enabled_tools(): array {
+    global $DB;
+    $cache = cache::make_from_params(cache_store::MODE_REQUEST, 'local_learningtools', 'enabledtools');
+    $tools = $cache->get('tools');
+    if ($tools === false) {
+        $tools = $DB->get_records('local_learningtools_products', ['status' => 1], 'sort');
+        $cache->set('tools', $tools);
+    }
+    return $tools;
+}
+
+/**
+ * Move a tool one place up or down in the order of the tools.
+ *
+ * Nothing happens when the tool is already the first (up) or the last (down) one.
+ *
+ * @param string $shortname tool short name
+ * @param string $direction 'up' or 'down'
+ * @return bool whether the tool was moved
+ */
+function local_learningtools_move_tool(string $shortname, string $direction): bool {
+    global $DB;
+    $tool = $DB->get_record('local_learningtools_products', ['shortname' => $shortname]);
+    if (!$tool || !in_array($direction, ['up', 'down'], true)) {
+        return false;
+    }
+    if ($direction === 'up') {
+        $select = 'sort < :sort';
+        $order = 'sort DESC';
+    } else {
+        $select = 'sort > :sort';
+        $order = 'sort ASC';
+    }
+    $others = $DB->get_records_select('local_learningtools_products', $select, ['sort' => $tool->sort], $order, '*', 0, 1);
+    $other = reset($others);
+    if (!$other) {
+        return false;
+    }
+    $DB->set_field('local_learningtools_products', 'sort', $other->sort, ['id' => $tool->id]);
+    $DB->set_field('local_learningtools_products', 'sort', $tool->sort, ['id' => $other->id]);
+    local_learningtools_reset_enabled_tools_cache();
+    return true;
+}
+
+/**
+ * Reset the per-request cache of the enabled tools (after enabling, disabling or reordering tools).
+ *
+ * @return void
+ */
+function local_learningtools_reset_enabled_tools_cache(): void {
+    cache::make_from_params(cache_store::MODE_REQUEST, 'local_learningtools', 'enabledtools')->purge();
 }
 
 /**
@@ -612,8 +701,8 @@ function local_learningtools_get_learningtools_info() {
                         $stickytools .= $toolobj->render_template();
                     } else if (get_config('local_learningtools', 'showactive')) {
                         if (method_exists($toolobj, 'tool_active_condition')) {
-                            if ($toolobj->tool_active_condition()) {
-                                $stickytools .= $toolobj->tool_active_condition();
+                            if ($activecondition = $toolobj->tool_active_condition()) {
+                                $stickytools .= $activecondition;
                             } else {
                                 $contentinner .= $toolobj->render_template();
                             }
@@ -628,8 +717,8 @@ function local_learningtools_get_learningtools_info() {
                 } else if (get_config('local_learningtools', 'showactive')) {
                     $activetool = $toolobj->render_template();
                     if (method_exists($toolobj, 'tool_active_condition')) {
-                        if ($toolobj->tool_active_condition()) {
-                            $stickytools .= $toolobj->tool_active_condition();
+                        if ($activecondition = $toolobj->tool_active_condition()) {
+                            $stickytools .= $activecondition;
                             $activetool = '';
                         }
                     }
@@ -712,15 +801,37 @@ function local_learningtools_get_stickytool_status() {
 }
 
 /**
+ * SQL returning the ids of the learners (students) of a course: users enrolled with
+ * local/learningtools:studentcontroller.
+ *
+ * @param int $courseid course id
+ * @return array [sql selecting the column id, params]
+ */
+function local_learningtools_get_students_sql(int $courseid): array {
+    $coursecontext = context_course::instance($courseid);
+    return get_enrolled_sql($coursecontext, 'local/learningtools:studentcontroller');
+}
+
+/**
  * Get the students in course.
  * @param int $courseid course id
- * @return array students user ids.
+ * @return int[] students user ids.
  */
 function local_learningtools_get_students_incourse($courseid) {
     global $DB;
-    $coursecontext = context_course::instance($courseid);
-    $studentids = array_keys(get_enrolled_users($coursecontext, 'local/learningtools:studentcontroller'));
-    return $studentids;
+    [$sql, $params] = local_learningtools_get_students_sql((int) $courseid);
+    return array_map('intval', $DB->get_fieldset_sql($sql, $params));
+}
+
+/**
+ * Whether a user is a learner (student) of a course, as in local_learningtools_get_students_incourse().
+ *
+ * @param int $userid user id
+ * @param int $courseid course id
+ * @return bool
+ */
+function local_learningtools_is_student_incourse(int $userid, int $courseid): bool {
+    return is_enrolled(context_course::instance($courseid), $userid, 'local/learningtools:studentcontroller');
 }
 
 /**
@@ -822,6 +933,7 @@ function local_learningtools_add_learningtools_plugin($plugin) {
         $record->sort = $sortval;
         $record->timecreated = time();
         $DB->insert_record('local_learningtools_products', $record);
+        local_learningtools_reset_enabled_tools_cache();
     }
 }
 
@@ -834,6 +946,7 @@ function local_learningtools_delete_ltool_table($plugin) {
     global $DB;
     if ($DB->record_exists('local_learningtools_products', ['shortname' => $plugin])) {
         $DB->delete_records('local_learningtools_products', ['shortname' => $plugin]);
+        local_learningtools_reset_enabled_tools_cache();
     }
 }
 
@@ -859,21 +972,6 @@ function local_learningtools_clean_mod_assign_userlistid($pageurl, $cm) {
     } else {
         return $pageurl;
     }
-}
-
-/**
- * Is the event visible?
- *
- * This is used to determine global visibility of an event in all places throughout Moodle.
- *
- * @param calendar_event $event
- * @param int $requestinguserid User id to use for all capability checks, etc. Set to 0 for current user (default).
- * @return bool Returns true if the event is visible to the current user, false otherwise.
- */
-function local_learningtools_core_calendar_is_event_visible($event, $requestinguserid) {
-    global $DB;
-    $userid = $DB->get_field('event', 'userid', ['id' => $event->id]);
-    return ($userid == $requestinguserid) ? true : false;
 }
 
 /**

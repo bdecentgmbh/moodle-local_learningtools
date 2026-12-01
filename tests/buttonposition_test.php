@@ -209,6 +209,7 @@ final class buttonposition_test extends \advanced_testcase {
 
         // Disable the note tool: its editor region and save button disappear from the drawer.
         $DB->set_field('local_learningtools_products', 'status', 0, ['shortname' => 'note']);
+        local_learningtools_reset_enabled_tools_cache();
         $html = helper::render_drawer();
         $this->assertStringNotContainsString('data-region="lt-drawer-notes"', $html);
         $this->assertStringNotContainsString('lt-drawer-save-note', $html);
@@ -244,6 +245,7 @@ final class buttonposition_test extends \advanced_testcase {
 
         // Leave only the bookmarks tool enabled.
         $DB->set_field_select('local_learningtools_products', 'status', 0, 'shortname <> ?', ['bookmarks']);
+        local_learningtools_reset_enabled_tools_cache();
 
         $output = local_learningtools_render_navbar_output($PAGE->get_renderer('core'));
         $this->assertStringContainsString('learningtools-navbar-single', $output);

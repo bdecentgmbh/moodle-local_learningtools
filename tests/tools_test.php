@@ -40,6 +40,8 @@ final class tools_test extends \advanced_testcase {
         $this->setUser($this->getDataGenerator()->create_user());
 
         $DB->set_field('local_learningtools_products', 'status', 1);
+        local_learningtools_reset_enabled_tools_cache();
+
         $tools = \local_learningtools_get_subplugins();
         $this->assertNotEmpty($tools);
         foreach ($tools as $shortname => $tool) {
