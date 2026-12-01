@@ -296,7 +296,7 @@ class overview {
         }
         if ($location['name'] === '') {
             $location['name'] = self::clean_pagetitle((string) $record->pagetitle);
-            $location['icon'] = $OUTPUT->pix_icon('i/navigationitem', '');
+            $location['icon'] = $OUTPUT->pix_icon(strpos((string) $record->pagetype, 'my-') === 0 ? 'i/dashboard' : 'i/home', '');
             $location['url'] = $pageurl;
         }
         return $location;
