@@ -71,66 +71,81 @@
     {{^print}}
         {{{tabs}}}
         <div class="ltool-overview-header">
-            <h2 class="ltool-overview-heading">{{heading}}</h2>
-            <p class="ltool-overview-count">{{countline}}</p>
+            <div class="ltool-overview-title">
+                <h2 class="ltool-overview-heading">{{heading}}</h2>
+                <p class="ltool-overview-count">{{countline}}</p>
+            </div>
+            {{#toolbar}}{{#printurl}}
+                <a href="{{printurl}}" class="btn btn-outline-secondary ltool-overview-print-button" target="_blank"
+                    title="{{#str}}printlayout, local_learningtools{{/str}}">
+                    {{#pix}}t/print, core{{/pix}}<span class="ltool-overview-print-label">{{#str}}printlayout, local_learningtools{{/str}}</span>
+                </a>
+            {{/printurl}}{{/toolbar}}
         </div>
         {{#toolbar}}
         <form id="{{formid}}" class="ltool-overview-toolbar" method="get" action="{{action}}" role="search">
             {{#hidden}}
                 <input type="hidden" name="{{name}}" value="{{value}}">
             {{/hidden}}
-            <div class="ltool-overview-field ltool-overview-search">
-                <label for="{{formid}}-search" class="sr-only visually-hidden">{{searchlabel}}</label>
-                <div class="input-group">
-                    <input type="search" id="{{formid}}-search" name="search" value="{{search}}" class="form-control"
-                        placeholder="{{searchlabel}}">
-                    <button type="submit" class="btn btn-outline-secondary" aria-label="{{#cleanstr}}search{{/cleanstr}}"
-                        title="{{#cleanstr}}search{{/cleanstr}}">
-                        {{#pix}}a/search, core{{/pix}}
-                    </button>
+            <div class="ltool-overview-searchrow">
+                <div class="ltool-overview-field ltool-overview-search">
+                    <label for="{{formid}}-search" class="sr-only visually-hidden">{{searchlabel}}</label>
+                    <div class="input-group">
+                        <input type="search" id="{{formid}}-search" name="search" value="{{search}}" class="form-control"
+                            placeholder="{{searchlabel}}">
+                        <button type="submit" class="btn btn-outline-secondary" aria-label="{{#cleanstr}}search{{/cleanstr}}"
+                            title="{{#cleanstr}}search{{/cleanstr}}">
+                            {{#pix}}a/search, core{{/pix}}
+                        </button>
+                    </div>
                 </div>
-            </div>
-            {{#hascourses}}
-            <div class="ltool-overview-field">
-                <label for="{{formid}}-course" class="sr-only visually-hidden">{{#str}}course{{/str}}</label>
-                <select id="{{formid}}-course" name="selectcourse" class="{{selectclass}}">
-                    <option value="0">{{#str}}allcourses, local_learningtools{{/str}}</option>
-                    {{#courses}}
-                        <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
-                    {{/courses}}
-                </select>
-            </div>
-            {{/hascourses}}
-            <div class="ltool-overview-field">
-                <label for="{{formid}}-sort" class="ltool-overview-label">{{#str}}sortby, local_learningtools{{/str}}</label>
-                <select id="{{formid}}-sort" name="sort" class="{{selectclass}}">
-                    {{#sortoptions}}
-                        <option value="{{value}}" {{#selected}}selected{{/selected}}>{{name}}</option>
-                    {{/sortoptions}}
-                </select>
-            </div>
-            {{#hasgroups}}
-            <div class="ltool-overview-field">
-                <label for="{{formid}}-group" class="ltool-overview-label">{{#str}}groupby, local_learningtools{{/str}}</label>
-                <select id="{{formid}}-group" name="group" class="{{selectclass}}">
-                    {{#groupoptions}}
-                        <option value="{{value}}" {{#selected}}selected{{/selected}}>{{name}}</option>
-                    {{/groupoptions}}
-                </select>
-            </div>
-            {{/hasgroups}}
-            <div class="ltool-overview-field ltool-overview-buttons">
-                <button type="submit" class="btn btn-secondary" data-region="ltool-overview-apply">
-                    {{#str}}applyfilters, local_learningtools{{/str}}
+                {{! On phones the filters are behind this toggle; from tablet width on they always show. }}
+                <button type="button" class="btn btn-outline-secondary ltool-overview-filtertoggle{{^hasfilters}} collapsed{{/hasfilters}}"
+                    data-toggle="collapse" data-bs-toggle="collapse" data-target="#{{formid}}-filters" data-bs-target="#{{formid}}-filters"
+                    aria-controls="{{formid}}-filters" aria-expanded="{{#hasfilters}}true{{/hasfilters}}{{^hasfilters}}false{{/hasfilters}}"
+                    title="{{#str}}filterandsort, local_learningtools{{/str}}">
+                    {{#pix}}i/filter, core{{/pix}}<span class="sr-only visually-hidden">{{#str}}filterandsort, local_learningtools{{/str}}</span>
+                    {{#hasfilters}}<span class="ltool-overview-filterdot" aria-hidden="true"></span>{{/hasfilters}}
                 </button>
-                {{#hasfilters}}
-                    <a href="{{clearurl}}" class="btn btn-link">{{#str}}clearfilters, local_learningtools{{/str}}</a>
-                {{/hasfilters}}
-                {{#printurl}}
-                    <a href="{{printurl}}" class="btn btn-outline-secondary ltool-overview-print-button" target="_blank">
-                        {{#pix}}t/print, core{{/pix}}{{#str}}printlayout, local_learningtools{{/str}}
-                    </a>
-                {{/printurl}}
+            </div>
+            <div class="ltool-overview-filters collapse{{#hasfilters}} show{{/hasfilters}}" id="{{formid}}-filters">
+                {{#hascourses}}
+                <div class="ltool-overview-field">
+                    <label for="{{formid}}-course" class="sr-only visually-hidden">{{#str}}course{{/str}}</label>
+                    <select id="{{formid}}-course" name="selectcourse" class="{{selectclass}}">
+                        <option value="0">{{#str}}allcourses, local_learningtools{{/str}}</option>
+                        {{#courses}}
+                            <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                        {{/courses}}
+                    </select>
+                </div>
+                {{/hascourses}}
+                <div class="ltool-overview-field">
+                    <label for="{{formid}}-sort" class="ltool-overview-label">{{#str}}sortby, local_learningtools{{/str}}</label>
+                    <select id="{{formid}}-sort" name="sort" class="{{selectclass}}">
+                        {{#sortoptions}}
+                            <option value="{{value}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                        {{/sortoptions}}
+                    </select>
+                </div>
+                {{#hasgroups}}
+                <div class="ltool-overview-field">
+                    <label for="{{formid}}-group" class="ltool-overview-label">{{#str}}groupby, local_learningtools{{/str}}</label>
+                    <select id="{{formid}}-group" name="group" class="{{selectclass}}">
+                        {{#groupoptions}}
+                            <option value="{{value}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                        {{/groupoptions}}
+                    </select>
+                </div>
+                {{/hasgroups}}
+                <div class="ltool-overview-field ltool-overview-buttons">
+                    <button type="submit" class="btn btn-secondary" data-region="ltool-overview-apply">
+                        {{#str}}applyfilters, local_learningtools{{/str}}
+                    </button>
+                    {{#hasfilters}}
+                        <a href="{{clearurl}}" class="btn btn-link">{{#str}}clearfilters, local_learningtools{{/str}}</a>
+                    {{/hasfilters}}
+                </div>
             </div>
         </form>
         {{/toolbar}}

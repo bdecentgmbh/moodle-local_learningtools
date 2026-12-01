@@ -88,6 +88,7 @@ $string['everywhere'] = "Everywhere";
 $string['fabbuttonvisible_desc'] = 'Choose where Learning Tools are available.';
 $string['fabiconbackcolor'] = "Learning Tools icon background colour";
 $string['fabiconcolor'] = "Learning Tools icon colour";
+$string['filterandsort'] = 'Filter and sort';
 $string['focus'] = "Focus";
 $string['focusmode'] = "Focus mode";
 $string['focusmodecss'] = "Customise focus mode";

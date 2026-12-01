@@ -852,6 +852,13 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     margin-bottom: 1.25rem;
 }
 
+.ltool-overview-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
 .ltool-overview-heading {
     margin-bottom: 0.25rem;
 }
@@ -861,27 +868,74 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     margin-bottom: 1rem;
 }
 
+.ltool-overview-print-button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.ltool-overview-print-button .icon {
+    margin-right: 0.375rem;
+}
+
 .ltool-overview-toolbar {
     display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.ltool-overview-searchrow {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.ltool-overview-search {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ltool-overview-search .input-group {
+    flex-wrap: nowrap;
+}
+
+.ltool-overview-filtertoggle {
+    position: relative;
+    display: none;
+}
+
+.ltool-overview-filtertoggle .icon {
+    margin: 0;
+}
+
+/* A dot on the filter button tells that filters are active. */
+.ltool-overview-filterdot {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--bs-primary, #0f6cbf);
+}
+
+.ltool-overview-filters {
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 0.75rem;
-    margin-bottom: 1.5rem;
+}
+
+/* From tablet width on, the filters always show and the toggle is not needed. */
+@media (min-width: 768px) {
+    .ltool-overview-filters,
+    .ltool-overview-filters.collapse:not(.show) {
+        display: flex;
+    }
 }
 
 .ltool-overview-field {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-}
-
-.ltool-overview-search {
-    flex: 1 1 16rem;
-    min-width: 12rem;
-}
-
-.ltool-overview-search .input-group {
-    flex-wrap: nowrap;
 }
 
 .ltool-overview-label {
@@ -897,10 +951,6 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
 
 .ltool-overview-buttons {
     margin-left: auto;
-}
-
-.ltool-overview-print-button .icon {
-    margin-right: 0.375rem;
 }
 
 .ltool-overview-group + .ltool-overview-group {
@@ -1041,17 +1091,49 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     margin-top: 1rem;
 }
 
-@media (max-width: 575.98px) {
-    .ltool-overview-toolbar select {
-        max-width: 100%;
+/* Phones: search and the filter toggle in one row, filters below when opened, print as an icon. */
+@media (max-width: 767.98px) {
+    .ltool-overview-filtertoggle {
+        display: inline-flex;
+        align-items: center;
     }
 
-    .ltool-overview-field:not(.ltool-overview-search) {
+    .ltool-overview-filters.show,
+    .ltool-overview-filters.collapsing {
+        display: flex;
+        padding: 0.75rem;
+        border: 1px solid var(--bs-border-color, #dee2e6);
+        border-radius: 0.5rem;
+    }
+
+    .ltool-overview-filters .ltool-overview-field {
         flex: 1 1 100%;
+    }
+
+    .ltool-overview-filters .ltool-overview-label {
+        min-width: 5.5rem;
+    }
+
+    .ltool-overview-toolbar select {
+        flex: 1 1 auto;
+        max-width: 100%;
     }
 
     .ltool-overview-buttons {
         margin-left: 0;
+    }
+
+    .ltool-overview-print-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .ltool-overview-print-button .icon {
+        margin-right: 0;
     }
 }
 
