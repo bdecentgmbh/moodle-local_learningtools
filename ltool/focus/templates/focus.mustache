@@ -15,23 +15,26 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template ltool_focus/Focus tools info template.
+    @template ltool_focus/focus
+
+    The focus mode button of the Learning Tools.
 
     Example context (json):
     {
-        "reactionurl_dislike" : "http://moodleurl/local/learningtools//focus/lib.php",
         "ltoolfocus" : 1,
         "focushovername" : "Focus",
         "iconbackcolor" : "black",
-        "iconcolor": "red"
+        "iconcolor": "red",
+        "icon": "fa fa-bullseye",
+        "focusmode": false
     }
 }}
 {{#ltoolfocus}}
-    <div class="ltoolfocus-info {{#focusmode}}enable{{/focusmode}}" id="ltoolfocus-info" data-tool="focus"
-    data-focuscssurl="{{focuscssurl}}">
-        <button type="submit" id="ltoolfocus-action" data-hovercolor="{{iconbackcolor}}"
-        data-fontcolor="{{iconcolor}}" style="background:{{iconbackcolor}};">
-            <i class="{{icon}}" style="color:{{iconcolor}}"></i>
+    <div class="ltoolfocus-info {{#focusmode}}enable{{/focusmode}}" id="ltoolfocus-info" data-tool="focus">
+        <button type="button" id="ltoolfocus-action" data-hovercolor="{{iconbackcolor}}"
+        data-fontcolor="{{iconcolor}}" style="background:{{iconbackcolor}};"
+        aria-pressed="{{#focusmode}}true{{/focusmode}}{{^focusmode}}false{{/focusmode}}" aria-label="{{focushovername}}">
+            <i class="{{icon}}" style="color:{{iconcolor}}" aria-hidden="true"></i>
         </button>
         <p>{{focushovername}} </p>
     </div>

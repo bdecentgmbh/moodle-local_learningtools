@@ -36,25 +36,8 @@ function ltool_focus_render_template($templatecontent) {
 }
 
 /**
- * Load focus configuration.
- * @return void
- */
-function ltool_focus_load_focus_config() {
-    global $PAGE;
-    $disableclass = 'disable-focus d-none';
-    $focuscsshtml = '<link id="ltool-focuscss" rel="stylesheet" type="text/css" href="">';
-    $PAGE->add_header_action($focuscsshtml);
-    $focusdisable = html_writer::start_tag('div', ['id' => 'disable-focusmode', 'class' => $disableclass]);
-    $focusdisable .= html_writer::start_tag('button', ['class' => 'btn btn-primary']);
-    $focusdisable .= html_writer::tag('i', '', ['class' => 'fa fa-close']);
-    $focusdisable .= html_writer::end_tag('button');
-    $focusdisable .= html_writer::end_tag('div');
-    $PAGE->add_header_action($focusdisable);
-}
-
-/**
- * Get the focus tool implemented css file url.
- * @return string file url.
+ * Get the URL of the admin's additional focus mode CSS.
+ * @return moodle_url|string The URL, or '' when there is no additional CSS.
  */
 function ltool_focus_get_focus_css_url() {
     $url = '';
@@ -73,7 +56,6 @@ function ltool_focus_get_focus_css_url() {
             $filename = $file->get_filename();
         }
     }
-    // Todo: FILE EXISTS CHECK.
     if (
         $fs->file_exists(
             $fileinfo['contextid'],
@@ -98,22 +80,9 @@ function ltool_focus_get_focus_css_url() {
 }
 
 /**
- * Implemented the focus tool js files.
+ * Store the admin's additional focus mode CSS as a file, served by ltool_focus_pluginfile().
  *
- * @return void
- */
-function ltool_focus_load_js_config() {
-    global $PAGE, $SESSION;
-    if (isset($SESSION->focusmode)) {
-        $focusmode = $SESSION->focusmode;
-        $PAGE->requires->js_call_amd('ltool_focus/focus', 'init', ['focusmode' => $focusmode]);
-    }
-}
-
-/**
- * Import the focus styles into the file.
- *
- * @return stored_file
+ * @return stored_file|null The file, or null when there is no additional CSS.
  */
 function ltool_focus_create_focus_temp_cssfile() {
     $fs = get_file_storage();
@@ -132,6 +101,9 @@ function ltool_focus_create_focus_temp_cssfile() {
                 $file->delete();
             }
         }
+    }
+    if (trim((string) $focusmodecss) === '') {
+        return null;
     }
     return $fs->create_file_from_string($fileinfo, $focusmodecss);
 }
@@ -186,41 +158,4 @@ function ltool_focus_pluginfile($course, $cm, $context, $filearea, $args, $force
     }
 
     send_stored_file($file, null, 0, $forcedownload, $options);
-}
-
-/**
- * Load the user page notes form
- * @param array $args page arguments
- * @return string Display the html note editor form.
- */
-function ltool_focus_output_fragment_load_focus_mode($args) {
-    global $SESSION;
-    $status = $args['status'];
-    $SESSION->focusmode = $status;
-    if ($status) {
-        $SESSION->focussesskey = sesskey();
-    } else {
-        unset($SESSION->focussesskey);
-    }
-    return $status;
-}
-
-/**
- * Implemented the focus mode.
- *
- * @return void
- */
-function ltool_focus_focusmode_actions() {
-    global $SESSION;
-    if (!isset($SESSION->focusmode)) {
-        $SESSION->focusmode = 0;
-    } else if ($SESSION->focusmode) {
-        // Reset focus if the stored sesskey no longer matches — this means a new login occurred
-        // and the session was regenerated, so focus should start disabled.
-        $currentsesskey = sesskey();
-        if (!isset($SESSION->focussesskey) || $SESSION->focussesskey !== $currentsesskey) {
-            $SESSION->focusmode = 0;
-        }
-    }
-    ltool_focus_load_focus_config();
 }

@@ -39,38 +39,11 @@ if ($hassiteconfig) {
     $setting = new admin_setting_configcolourpicker($name, $title, '', $default);
     $page->add($setting);
 
-    // Define the Focus mode css.
+    // Additional focus mode CSS. The focus mode styles themselves are in styles.css.
     $name = "ltool_focus/focusmodecss";
-    $title = get_string('focusmodecss', 'local_learningtools');
-    $default = '#page-footer, .navbar, #page.drawers {
-        display: none;
-    }
-    .header-maxwidth, .secondary-navigation {
-    max-width: none;
-    }
-    #page.drawers {
-        margin-top: 0;
-    }
-    .pagelayout-standard #page.drawers .main-inner, body.limitedwidth #page.drawers .main-inner {
-        max-width: none;
-    }
-    #page {
-        margin-top: 0px;
-        transition: margin-top .5s;
-    }
-    #region-main-settings-menu.has-blocks, #region-main.has-blocks {
-        width: 100%;
-        margin: auto;
-        transition: width .5s;
-    }
-    @media (min-width: 768px ) {
-        body.drawer-open-left {
-            transition: margin-left .5s;
-            margin-left: 0;
-        }
-    }';
-    $setting = new admin_setting_configtextarea($name, $title, '', $default);
-    $setting->set_updatedcallback('theme_reset_all_caches');
+    $title = get_string('focusmodecssextra', 'ltool_focus');
+    $description = get_string('focusmodecssextra_desc', 'ltool_focus');
+    $setting = new admin_setting_configtextarea($name, $title, $description, '');
     $page->add($setting);
 
     // Define Sticky.
