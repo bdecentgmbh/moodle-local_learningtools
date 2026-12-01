@@ -267,7 +267,7 @@ define([
                     var chosen = btn.classList.contains('active') ? '' : btn.getAttribute('data-reaction');
                     var btninfo = btn.closest(SELECTORS.root);
                     // In the drawer the reactions are a picker: close it once one is chosen.
-                    if (btninfo.querySelector(SELECTORS.pillMore)) {
+                    if (btninfo.closest('.learningtools-drawer-app')) {
                         setFlyout(btninfo, false);
                     }
                     saveLike(btninfo, contextid, params, chosen);
