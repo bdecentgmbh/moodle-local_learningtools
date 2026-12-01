@@ -5,13 +5,14 @@
  * Admins can add CSS for other themes in the "Additional focus mode CSS" setting.
  */
 
-/* Hide the navigation bar, Boost's drawers and their toggles, the page header and the footer. */
+/* Hide the navigation bar, Boost's drawers and their toggles, the breadcrumb, secondary navigation and footer.
+   The page header stays: on Moodle 5.x it holds the activity name. */
 body.ltool-focusmode .navbar.fixed-top,
 body.ltool-focusmode #theme_boost-drawers-primary,
 body.ltool-focusmode #theme_boost-drawers-courseindex,
 body.ltool-focusmode #theme_boost-drawers-blocks,
 body.ltool-focusmode .drawer-toggles,
-body.ltool-focusmode #page-header,
+body.ltool-focusmode #page-header .breadcrumb,
 body.ltool-focusmode .secondary-navigation,
 body.ltool-focusmode #page-footer,
 body.ltool-focusmode .btn-footer-popover,
@@ -20,12 +21,19 @@ body.ltool-focusmode .footer-popover {
     display: none !important; /* stylelint-disable-line declaration-no-important */
 }
 
-/* Without the navbar and drawers the page starts at the top and takes the whole width... */
-body.ltool-focusmode #page,
-body.ltool-focusmode #page.drawers {
+/* Without the navbar and drawers the page starts at the top and takes the whole width, also where Boost
+   reserves room for an open drawer (the drawer state classes stay on #page while the drawers are hidden).
+   "html" outranks Boost's rules of the same specificity (body.limitedwidth #page.drawers.show-drawer-left),
+   which load after the plugin styles. */
+html body.ltool-focusmode #page,
+html body.ltool-focusmode #page.drawers,
+html body.ltool-focusmode #page.drawers.show-drawer-left,
+html body.ltool-focusmode #page.drawers.show-drawer-right {
     margin-top: 0;
     margin-left: 0;
     margin-right: 0;
+    padding-left: 1rem;
+    padding-right: 1rem;
 }
 
 body.ltool-focusmode #page.drawers {
@@ -33,8 +41,9 @@ body.ltool-focusmode #page.drawers {
 }
 
 /* ...and the content is a centred column of comfortable reading width. */
-body.ltool-focusmode #page.drawers .main-inner,
-body.ltool-focusmode #page .main-inner {
+html body.ltool-focusmode #page.drawers .main-inner,
+html body.ltool-focusmode #page .main-inner,
+html body.ltool-focusmode #page .header-maxwidth {
     max-width: 960px;
     margin-left: auto;
     margin-right: auto;

@@ -40,3 +40,32 @@ Feature: Check the focus ltool workflow.
     Then I log out
     And I log in as "student1"
     And I check focus mode disable
+
+  @javascript
+  Scenario: Focus mode hides the page chrome, survives a reload and ends with the exit button
+    Given I am on the "Course 1" course page logged in as student1
+    And I click on FAB button
+    And I click on "#ltoolfocus-info" "css_element"
+    And I check focus mode enable
+    Then ".navbar.fixed-top" "css_element" should not be visible
+    And "Exit focus mode" "button" should be visible
+    And I reload the page
+    And I check focus mode enable
+    And ".navbar.fixed-top" "css_element" should not be visible
+    And I press "Exit focus mode"
+    And I check focus mode disable
+    And ".navbar.fixed-top" "css_element" should be visible
+    And "Exit focus mode" "button" should not be visible
+
+  @javascript
+  Scenario: Focus mode works from the drawer and ends with Escape
+    Given the following config values are set as admin:
+      | buttonposition | drawer | local_learningtools |
+    And I am on the "Course 1" course page logged in as student1
+    When I open the learning tools drawer
+    And I click on "#learningtools-drawer #ltoolfocus-action" "css_element"
+    Then I check focus mode enable
+    And ".navbar.fixed-top" "css_element" should not be visible
+    And I press the escape key
+    And I check focus mode disable
+    And ".navbar.fixed-top" "css_element" should be visible
