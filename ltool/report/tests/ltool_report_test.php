@@ -231,6 +231,59 @@ final class ltool_report_test extends \advanced_testcase {
     }
 
     /**
+     * Over the hourly limit the report is refused with a message, nothing is stored or sent.
+     *
+     * @covers ::ltool_report_user_submit_report
+     * @covers ::ltool_report_rate_limit_reached
+     */
+    public function test_submit_rate_limit(): void {
+        global $DB;
+        $student = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        $other = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        set_config('ratelimit', 2, 'ltool_report');
+        $this->setUser($student);
+        $messagesink = $this->redirectMessages();
+
+        // An old report does not count.
+        $DB->insert_record('ltool_report_data', ['userid' => $student->id, 'contextid' => $this->context->id,
+            'issuetype' => 'technical', 'description' => 'Old', 'timecreated' => time() - HOURSECS - 10]);
+        for ($i = 1; $i <= 2; $i++) {
+            $result = ltool_report_user_submit_report(
+                $this->context->id,
+                $this->get_report_info('technical', "Report $i", $student->id)
+            );
+            $this->assertTrue($result['success']);
+        }
+        $messagesink->clear();
+        $result = ltool_report_user_submit_report(
+            $this->context->id,
+            $this->get_report_info('technical', 'Report 3', $student->id)
+        );
+        $this->assertFalse($result['success']);
+        $this->assertEquals(get_string('ratelimitreached', 'ltool_report', 2), $result['message']);
+        $this->assertEquals('error', $result['notificationtype']);
+        $this->assertEquals(3, $DB->count_records('ltool_report_data', ['userid' => $student->id]));
+        $this->assertCount(0, $messagesink->get_messages());
+
+        // Other users have their own limit.
+        $this->setUser($other);
+        $result = ltool_report_user_submit_report(
+            $this->context->id,
+            $this->get_report_info('technical', 'Report', $other->id)
+        );
+        $this->assertTrue($result['success']);
+
+        // 0 = unlimited.
+        set_config('ratelimit', 0, 'ltool_report');
+        $this->setUser($student);
+        $result = ltool_report_user_submit_report(
+            $this->context->id,
+            $this->get_report_info('technical', 'Report 4', $student->id)
+        );
+        $this->assertTrue($result['success']);
+    }
+
+    /**
      * The reporter always receives a confirmation copy, even with no configured roles.
      *
      * @covers ::ltool_report_user_submit_report

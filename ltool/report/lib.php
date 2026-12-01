@@ -149,6 +149,15 @@ function ltool_report_user_submit_report($contextid, $data) {
         throw new moodle_exception('nodescription', 'ltool_report');
     }
 
+    // Rate limit: refuse with a message instead of sending further reports.
+    if (ltool_report_rate_limit_reached((int) $USER->id)) {
+        return [
+            'success' => false,
+            'message' => get_string('ratelimitreached', 'ltool_report', ltool_report_get_rate_limit()),
+            'notificationtype' => 'error',
+        ];
+    }
+
     // Course, context level and course module come from the context, not from the client.
     $location = local_learningtools_get_context_location($context);
     $record = new stdClass();
@@ -183,6 +192,36 @@ function ltool_report_user_submit_report($contextid, $data) {
         'message' => get_string('reportsubmittedmessage', 'ltool_report'),
         'notificationtype' => 'success',
     ];
+}
+
+/**
+ * The number of reports a user may send per hour (0 = unlimited).
+ *
+ * @return int
+ */
+function ltool_report_get_rate_limit(): int {
+    $limit = get_config('ltool_report', 'ratelimit');
+    return ($limit === false || $limit === '') ? 5 : max(0, (int) $limit);
+}
+
+/**
+ * Whether a user has sent as many reports within the last hour as allowed.
+ *
+ * @param int $userid
+ * @return bool
+ */
+function ltool_report_rate_limit_reached(int $userid): bool {
+    global $DB;
+    $limit = ltool_report_get_rate_limit();
+    if (!$limit) {
+        return false;
+    }
+    $count = $DB->count_records_select(
+        'ltool_report_data',
+        'userid = :userid AND timecreated > :since',
+        ['userid' => $userid, 'since' => time() - HOURSECS]
+    );
+    return $count >= $limit;
 }
 
 /**

@@ -77,6 +77,15 @@ if ($hassiteconfig) {
         'ltool/report:receivereport'
     ));
 
+    // Rate limit per user.
+    $page->add(new admin_setting_configtext(
+        'ltool_report/ratelimit',
+        get_string('ratelimit', 'ltool_report'),
+        get_string('ratelimit_desc', 'ltool_report'),
+        5,
+        PARAM_INT
+    ));
+
     // Define icon background colour.
     $page->add(new admin_setting_configcolourpicker(
         "ltool_report/reporticonbackcolor",
