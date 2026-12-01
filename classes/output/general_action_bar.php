@@ -176,7 +176,7 @@ class general_action_bar {
         }
 
         $selectmenu = new select_menu('learningtoolsselect', $menus, $this->activeurl->out(false));
-        $selectmenu->set_label(get_string('learningtools', 'local_learningtools'), ['class' => 'sr-only']);
+        $selectmenu->set_label(get_string('learningtools', 'local_learningtools'), ['class' => 'sr-only visually-hidden']);
 
         return $selectmenu;
     }
