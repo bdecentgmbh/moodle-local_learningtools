@@ -315,13 +315,19 @@ function local_learningtools_get_course_name($courseid) {
 
 /**
  * Get the course category name.
+ *
+ * A course can be visible in a category the user may not see (a hidden category): then the name is
+ * empty instead of an exception (GitHub issue #34).
+ *
  * @param int $courseid course id.
- * @return string category name.
+ * @return string category name, or '' when the user may not see the category.
  */
 function local_learningtools_get_course_categoryname($courseid) {
-
     $course = get_course($courseid);
-    $category = \core_course_category::get($course->category);
+    $category = \core_course_category::get($course->category, IGNORE_MISSING, true);
+    if (!$category || !$category->is_uservisible()) {
+        return '';
+    }
     return $category->get_formatted_name();
 }
 

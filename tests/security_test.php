@@ -118,4 +118,24 @@ final class security_test extends \advanced_testcase {
         $this->assertEquals(SITEID, $location->course);
         $this->assertEquals(0, $location->coursemodule);
     }
+
+    /**
+     * A course in a hidden category: its category name is empty for students, no exception (issue #34).
+     *
+     * @covers ::local_learningtools_get_course_categoryname
+     */
+    public function test_course_categoryname_hidden_category(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/local/learningtools/lib.php');
+        $this->resetAfterTest();
+        $category = $this->getDataGenerator()->create_category(['name' => 'Secret', 'visible' => 0]);
+        $course = $this->getDataGenerator()->create_course(['category' => $category->id, 'visible' => 1]);
+        $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+
+        $this->setUser($student);
+        $this->assertSame('', \local_learningtools_get_course_categoryname($course->id));
+
+        $this->setAdminUser();
+        $this->assertSame('Secret', \local_learningtools_get_course_categoryname($course->id));
+    }
 }
