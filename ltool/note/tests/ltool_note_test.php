@@ -197,6 +197,11 @@ final class ltool_note_test extends \advanced_testcase {
         global $CFG, $PAGE, $USER;
         require_once($CFG->dirroot . '/local/learningtools/ltool/note/lib.php');
 
+        // Boost Union is the theme that reported the error; use it when it is installed.
+        if (\core_component::get_component_directory('theme_boost_union')) {
+            $CFG->theme = 'boost_union';
+        }
+
         $PAGE = new \moodle_page();
         $PAGE->set_context(\context_user::instance($USER->id));
         $PAGE->set_url(new \moodle_url('/user/profile.php', ['id' => $USER->id]));
