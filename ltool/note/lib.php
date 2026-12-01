@@ -146,6 +146,12 @@ function ltool_note_output_fragment_get_note_form($args) {
     // The editor height follows the textarea rows; callers (e.g. the drawer) can request a
     // more compact editor by passing a smaller "rows" value.
     $rows = isset($args['rows']) ? (int) $args['rows'] : 20;
+    $editorhtml .= \html_writer::label(
+        get_string('newnote', 'local_learningtools'),
+        $editorid,
+        false,
+        ['class' => 'sr-only visually-hidden']
+    );
     $editorhtml .= \html_writer::tag(
         'textarea',
         '',

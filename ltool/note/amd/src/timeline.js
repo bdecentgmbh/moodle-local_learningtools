@@ -54,7 +54,7 @@ export const init = () => {
         });
         button.remove();
         // Keep the keyboard focus in the list: on the first day that was hidden.
-        const first = older[0]?.querySelector('h4');
+        const first = older[0]?.querySelector('.lt-notes-daylabel');
         if (first) {
             first.tabIndex = -1;
             first.focus();
