@@ -43,7 +43,8 @@ $context = context_system::instance();
 
 if ($delete) {
     $deleterecord = $DB->get_record('ltool_bookmarks_data', ['id' => $delete]);
-    if (empty($deleterecord)) {
+    // The capability checks below are in the course or user context of the list, so the bookmark must belong to it.
+    if (empty($deleterecord) || !local_learningtools_record_in_list_scope($deleterecord, $courseid, $childid, $teacher)) {
         redirect(new moodle_url('/'));
     }
 }
@@ -122,22 +123,14 @@ if ($courseid && !$childid) {
         } else {
             require_capability('ltool/bookmarks:viewownbookmarks', $context);
             if ($delete) {
-                if ($deleterecord->userid == $USER->id) {
-                    require_capability('ltool/bookmarks:manageownbookmarks', $context);
-                } else {
-                    require_capability('ltool/bookmarks:managebookmarks', $context);
-                }
+                require_capability('ltool/bookmarks:manageownbookmarks', $context);
             }
         }
     }
 } else {
     require_capability('ltool/bookmarks:viewownbookmarks', $context);
     if ($delete) {
-        if ($deleterecord->userid == $USER->id) {
-            require_capability('ltool/bookmarks:manageownbookmarks', $context);
-        } else {
-            require_capability('ltool/bookmarks:managebookmarks', $context);
-        }
+        require_capability('ltool/bookmarks:manageownbookmarks', $context);
     }
 }
 

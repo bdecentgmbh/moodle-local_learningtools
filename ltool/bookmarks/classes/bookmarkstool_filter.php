@@ -217,17 +217,15 @@ class bookmarkstool_filter {
             WHERE $sqlconditions", $sqlparams);
         $pageingbar = $OUTPUT->paging_bar($totalbookmarks, $page, $perpage, $this->baseurl);
 
-        $dbman = $DB->get_manager();
         $res = [];
         $reports = [];
         if (!empty($records)) {
             foreach ($records as $row) {
                 $list = [];
                 $chaptertitle = '';
-                if ($row->itemtype == 'chapter' && $dbman->table_exists('cdelement_chapter')) {
-                    if ($chapter = $DB->get_record('cdelement_chapter', ['id' => $row->itemid])) {
-                        $chaptertitle = (!empty($chapter->title) ? " | " . $chapter->title : '');
-                    }
+                if ($row->itemtype == 'chapter') {
+                    $title = local_learningtools_get_chapter_title($row->itemid, $row->coursemodule);
+                    $chaptertitle = ($title !== '') ? " | " . $title : '';
                 }
                 $data = local_learningtools_check_instanceof_block($row);
                 $list['instance'] = $row->pagetitle . $chaptertitle;

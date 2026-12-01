@@ -54,21 +54,22 @@ class external extends \external_api {
      * @return array Bookmarks save info details.
      */
     public static function save_userbookmarks($contextid, $formdata) {
-        global $CFG, $USER;
-        require_login();
+        global $CFG;
         require_once($CFG->dirroot . '/local/learningtools/ltool/bookmarks/lib.php');
-        $context = \context_system::instance();
-        require_capability('ltool/bookmarks:createbookmarks', $context);
         $params = self::validate_parameters(
             self::save_userbookmarks_parameters(),
             ['contextid' => $contextid, 'formdata' => $formdata]
         );
-        // Parse serialize form data.
-        $data = json_decode($params['formdata']);
-        $data = (array) $data;
-        if ($USER->id == $data['user']) {
-            return ltool_bookmarks_user_save_bookmarks($params['contextid'], $data);
+        // The bookmark is saved in the page context, so the user must have access to it.
+        $context = \context::instance_by_id($params['contextid']);
+        self::validate_context($context);
+        require_capability('ltool/bookmarks:createbookmarks', $context);
+        if (!ltool_bookmarks_is_bookmarks_status()) {
+            throw new \moodle_exception('invalidaccess');
         }
+        // Parse serialize form data. The bookmark is always saved for the current user.
+        $data = (array) json_decode($params['formdata']);
+        return ltool_bookmarks_user_save_bookmarks($context->id, $data);
     }
 
     /**

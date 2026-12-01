@@ -25,5 +25,5 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'ltool_bookmarks';
-$plugin->version = 2025041701;
+$plugin->version = 2026120100;
 $plugin->requires = 2024100700; // Moodle 4.5.

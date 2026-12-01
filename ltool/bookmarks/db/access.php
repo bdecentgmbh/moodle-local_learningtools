@@ -43,7 +43,7 @@ $capabilities = [
     ],
     'ltool/bookmarks:manageownbookmarks' => [
         'riskbitmask' => RISK_SPAM,
-        'captype'      => 'read',
+        'captype'      => 'write',
         'contextlevel' => CONTEXT_SYSTEM,
         'archetypes'   => [
             'user' => CAP_ALLOW,
@@ -51,7 +51,7 @@ $capabilities = [
     ],
 
     'ltool/bookmarks:viewbookmarks' => [
-        'riskbitmask' => RISK_SPAM,
+        'riskbitmask' => RISK_SPAM | RISK_PERSONAL,
         'captype'      => 'read',
         'contextlevel' => CONTEXT_COURSE,
         'archetypes'   => [
@@ -60,8 +60,8 @@ $capabilities = [
     ],
 
     'ltool/bookmarks:managebookmarks' => [
-        'riskbitmask' => RISK_SPAM,
-        'captype'      => 'read',
+        'riskbitmask' => RISK_SPAM | RISK_PERSONAL | RISK_DATALOSS,
+        'captype'      => 'write',
         'contextlevel' => CONTEXT_COURSE,
     ],
     // Add more capabilities here ...

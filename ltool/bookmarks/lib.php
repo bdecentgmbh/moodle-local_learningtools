@@ -120,22 +120,23 @@ function ltool_bookmarks_user_save_bookmarks($contextid, $data) {
         }
     }
 
-    $itemtype = isset($data['itemtype']) ? $data['itemtype'] : '';
-    $itemid = isset($data['itemid']) ? $data['itemid'] : 0;
+    // Course, context level and course module come from the context, not from the client.
+    $location = local_learningtools_get_context_location($context);
+    $pageurl = local_learningtools_require_pageurl($data['pageurl'] ?? '');
+    $pagetype = clean_param($data['pagetype'] ?? '', PARAM_ALPHANUMEXT);
+    $itemtype = clean_param($data['itemtype'] ?? '', PARAM_ALPHANUMEXT);
+    $itemid = clean_param($data['itemid'] ?? 0, PARAM_INT);
 
     $sql = "SELECT *
         FROM {ltool_bookmarks_data}
         WHERE " . $DB->sql_compare_text('pageurl', 255) . " = " . $DB->sql_compare_text('?', 255) . "
         AND contextid = ?
         AND userid = ?";
-    $params = [$data['pageurl'], $contextid, $data['user']];
+    $params = [$pageurl, $context->id, $USER->id];
     if ($itemtype == 'chapter') {
         $sql .= " AND itemtype = ? AND itemid = ?";
         $params = array_merge($params, [$itemtype, $itemid]);
-        $chaptertitle = '';
-        if ($chapter = $DB->get_record('cdelement_chapter', ['id' => $itemid])) {
-            $chaptertitle = (!empty($chapter->title) ? $chapter->title : '');
-        }
+        $chaptertitle = local_learningtools_get_chapter_title($itemid, $location->coursemodule);
     } else {
         $sql .= " AND itemtype = ''";
         $chaptertitle = '';
@@ -145,31 +146,26 @@ function ltool_bookmarks_user_save_bookmarks($contextid, $data) {
     if (empty($bookrecord)) {
         $record = new stdclass();
         $record->userid = $USER->id;
-        $record->course = $data['course'];
-        $record->coursemodule = $data['coursemodule'];
-        $record->contextlevel = $data['contextlevel'];
-        $record->contextid = $contextid;
-        if ($record->contextlevel == CONTEXT_MODULE) {
-            $record->coursemodule = local_learningtools_get_coursemodule_id($record);
-        } else {
-            $record->coursemodule = 0;
-        }
-        $record->pagetype = $data['pagetype'];
-        $record->pagetitle = $data['pagetitle'] . " | " . $chaptertitle;
-        $record->pageurl = $data['pageurl'];
+        $record->course = $location->course;
+        $record->coursemodule = $location->coursemodule;
+        $record->contextlevel = $location->contextlevel;
+        $record->contextid = $context->id;
+        $record->pagetype = $pagetype;
+        $record->pagetitle = clean_param($data['pagetitle'] ?? '', PARAM_TEXT) . " | " . $chaptertitle;
+        $record->pageurl = $pageurl;
         $record->timecreated = time();
         $record->itemtype = $itemtype;
         $record->itemid = $itemid;
         $bookmarksrecord = $DB->insert_record('ltool_bookmarks_data', $record);
-        $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $data['course']);
+        $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $location->course);
         // Add event to user create the bookmark.
         $event = \ltool_bookmarks\event\ltbookmarks_created::create([
             'objectid' => $bookmarksrecord,
-            'userid' => $data['user'],
+            'userid' => $USER->id,
             'courseid' => $eventcourseid,
             'context' => $context,
             'other' => [
-                'pagetype' => $data['pagetype'],
+                'pagetype' => $pagetype,
             ],
         ]);
         $event->trigger();
@@ -183,7 +179,7 @@ function ltool_bookmarks_user_save_bookmarks($contextid, $data) {
     } else {
         $selectdelete = $DB->sql_compare_text('pageurl', 255) . " = " . $DB->sql_compare_text('?', 255) .
             " AND contextid = ? AND userid = ?";
-        $deletedparams = [$data['pageurl'], $contextid, $data['user']];
+        $deletedparams = [$pageurl, $context->id, $USER->id];
         if ($itemtype == 'chapter') {
             $selectdelete .= " AND itemtype = ? AND itemid = ?";
             $deletedparams = array_merge($deletedparams, [$itemtype, $itemid]);
@@ -194,15 +190,15 @@ function ltool_bookmarks_user_save_bookmarks($contextid, $data) {
 
         // Add event to user delete the bookmark.
         $relateduserid = ($bookrecord->userid != $USER->id) ? $USER->id : 0;
-        $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $data['course']);
+        $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $location->course);
         $event = \ltool_bookmarks\event\ltbookmarks_deleted::create([
             'objectid' => $bookrecord->id,
-            'userid' => $data['user'],
+            'userid' => $USER->id,
             'courseid' => $eventcourseid,
             'context' => $context,
             'relateduserid' => $relateduserid,
             'other' => [
-                'pagetype' => $data['pagetype'],
+                'pagetype' => $pagetype,
             ],
         ]);
 
