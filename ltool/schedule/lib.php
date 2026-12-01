@@ -130,24 +130,25 @@ function ltool_schedule_is_schedule_status() {
 }
 
 /**
- * Create a user calendar event from the submitted schedule form.
+ * Create a user calendar event from the submitted schedule form (web service ltool_schedule_create_event).
  *
- * @param array $args fragment arguments: context (validated by the fragment API) and formdata
- * @return void
+ * @param context $context the page context, already validated by the caller
+ * @param string $formdata the serialised schedule form
+ * @return bool whether the event was created (false when the form is invalid)
  */
-function ltool_schedule_output_fragment_set_calendar_event($args) {
+function ltool_schedule_create_event(context $context, string $formdata): bool {
     global $CFG, $USER;
     require_once($CFG->dirroot . '/calendar/lib.php');
 
     // The schedule tool is a course tool: check it is enabled and allowed in the page's course.
-    $coursecontext = $args['context']->get_course_context(false);
+    $coursecontext = $context->get_course_context(false);
     if (!ltool_schedule_is_schedule_status() || !$coursecontext || $coursecontext->instanceid == SITEID) {
         throw new moodle_exception('invalidaccess');
     }
     require_capability('ltool/schedule:createschedule', $coursecontext);
 
     // Read the data through the form, so its sesskey check and parameter cleaning apply.
-    parse_str($args['formdata'] ?? '', $formdata);
+    parse_str($formdata, $formvalues);
     $customdata = [
         'user' => $USER->id,
         'course' => $coursecontext->instanceid,
@@ -155,10 +156,10 @@ function ltool_schedule_output_fragment_set_calendar_event($args) {
         'pagetitle' => '',
         'cm' => 0,
     ];
-    $mform = new ltool_schedule_editbox(null, $customdata, 'post', '', null, true, $formdata);
+    $mform = new ltool_schedule_editbox(null, $customdata, 'post', '', null, true, $formvalues);
     $data = $mform->get_data();
     if (!$data || trim($data->schedulename) === '') {
-        return;
+        return false;
     }
 
     $scheduledesc = '';
@@ -182,4 +183,5 @@ function ltool_schedule_output_fragment_set_calendar_event($args) {
     $event->timeduration = !empty($data->scheduleduration) ? max(0, $data->scheduleduration) * MINSECS : 0;
     $event->visible = 1;
     calendar_event::create($event);
+    return true;
 }

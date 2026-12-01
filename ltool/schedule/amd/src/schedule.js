@@ -20,9 +20,9 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
- define(['jquery', 'core/fragment', 'core/modal_save_cancel', 'core/str', 'core/modal_events', 'core/notification',
-    'local_learningtools/notify'],
- function($, Fragment, ModalSaveCancel, String, ModalEvents, Notification, Notify) {
+ define(['jquery', 'core/ajax', 'core/fragment', 'core/modal_save_cancel', 'core/str', 'core/modal_events',
+    'core/notification', 'local_learningtools/notify'],
+ function($, Ajax, Fragment, ModalSaveCancel, String, ModalEvents, Notification, Notify) {
 
     /**
      * Controls Schedule tool action.
@@ -75,8 +75,13 @@
                     e.preventDefault();
                     var schedulenameinfo = document.querySelectorAll("#ltoolschedule-editorbox input[name='schedulename']")[0];
                     if (schedulenameinfo.value) {
-                        self.submitFormData(params.contextid);
-                        Notify.show(String.get_string('successtoolschedule', 'local_learningtools'), 'success');
+                        // The confirmation is shown only once the event was created.
+                        self.submitFormData(params.contextid).then(function(result) {
+                            if (result.success) {
+                                Notify.show(result.message, 'success');
+                            }
+                            return result;
+                        }).catch(Notification.exception);
                     }
                     modal.hide();
                 });
@@ -94,8 +99,10 @@
     LearningToolSchedule.prototype.submitFormData = function(contextid) {
         var modalform = document.querySelectorAll('#ltoolschedule-editorbox form')[0];
         var formData = new URLSearchParams(new FormData(modalform)).toString();
-        Fragment.loadFragment('ltool_schedule', 'set_calendar_event', contextid, {'formdata': formData});
-        return true;
+        return Ajax.call([{
+            methodname: 'ltool_schedule_create_event',
+            args: {contextid: contextid, formdata: formData},
+        }])[0];
     };
 
     LearningToolSchedule.prototype.getScheduleAction = function(params) {
