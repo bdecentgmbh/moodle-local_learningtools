@@ -868,8 +868,10 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     margin-bottom: 1rem;
 }
 
-.ltool-overview-print-button {
+.ltool-overview .ltool-overview-print-button {
+    display: inline-flex;
     flex: 0 0 auto;
+    align-items: center;
     white-space: nowrap;
 }
 
@@ -898,9 +900,11 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     flex-wrap: nowrap;
 }
 
-.ltool-overview-filtertoggle {
+/* Scoped to .ltool-overview so Bootstrap's .btn (loaded after the plugin styles) does not override it. */
+.ltool-overview .ltool-overview-filtertoggle {
     position: relative;
     display: none;
+    flex: 0 0 auto;
 }
 
 .ltool-overview-filtertoggle .icon {
@@ -1093,7 +1097,7 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
 
 /* Phones: search and the filter toggle in one row, filters below when opened, print as an icon. */
 @media (max-width: 767.98px) {
-    .ltool-overview-filtertoggle {
+    .ltool-overview .ltool-overview-filtertoggle {
         display: inline-flex;
         align-items: center;
     }
