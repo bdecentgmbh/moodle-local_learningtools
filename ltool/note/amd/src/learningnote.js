@@ -102,8 +102,14 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
         }
 
         // Show loading indicator
-        notesContainer.innerHTML =
-            '<div class="text-center p-4"><i class="fa fa-spinner fa-spin fa-2x"></i><p class="mt-2">Searching notes...</p></div>';
+        var loading = document.createElement('div');
+        loading.className = 'text-center p-4';
+        loading.innerHTML = '<i class="fa fa-spinner fa-spin fa-2x" aria-hidden="true"></i><p class="mt-2"></p>';
+        notesContainer.replaceChildren(loading);
+        String.get_string('searchingnotes', 'ltool_note').then(function(text) {
+            loading.querySelector('p').textContent = text;
+            return text;
+        }).catch(notification.exception);
 
         // Prepare fragment parameters
         var fragmentParams = {
@@ -126,9 +132,15 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
                 return html;
             })
             .catch(() => {
-                notesContainer.innerHTML =
-                    '<div class="alert alert-danger">Error loading search results. Please try again.</div>';
-            });
+                return String.get_string('searchnoteserror', 'ltool_note').then(function(text) {
+                    var alert = document.createElement('div');
+                    alert.className = 'alert alert-danger';
+                    alert.textContent = text;
+                    notesContainer.replaceChildren(alert);
+                    return text;
+                });
+            })
+            .catch(notification.exception);
     }
 
     /**
@@ -156,8 +168,11 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
      * @param {boolean} contentDesigner whether the note is for a Content Designer chapter
      */
     function modalshowHandler(contextid, params, contentDesigner = false) {
-        var newnote = String.get_string('newnote', 'local_learningtools');
-        $.when(newnote).done(function(localizedEditString) {
+        String.get_strings([
+            {key: 'newnote', component: 'local_learningtools'},
+            {key: 'popout', component: 'ltool_note'},
+        ]).then(function(strings) {
+            var localizedEditString = strings[0];
             // Add class.
             var ltoolnotebody = document.getElementsByTagName('body')[0];
             if (!ltoolnotebody.classList.contains('learningtool-note')) {
@@ -165,7 +180,7 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
             }
 
             ModalSaveCancel.create({
-                title: localizedEditString + getPopoutAction(),
+                title: getModalTitle(localizedEditString, strings[1]),
                 body: getnoteaction(contextid, params),
                 large: true
             }).then(function(modal) {
@@ -202,7 +217,8 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
                 });
                 return modal;
             }).catch(notification.exception);
-        });
+            return strings;
+        }).catch(notification.exception);
     }
 
     /**
@@ -252,13 +268,26 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
     }
 
     /**
-     * Popout url action html.
-     * @return {string} popout html
+     * The title of the notes dialog with the pop out button.
+     * @param {string} titleText dialog title
+     * @param {string} popoutText label of the pop out button
+     * @return {jQuery} title nodes
      */
-    function getPopoutAction() {
-        var popouthtml = "<div class='popout-block'><button type='button' id='popout-action'"
-            + "name='popoutsubmit'>Pop out</button> <i class='fa fa-window-restore' aria-hidden='true'></i></div>";
-        return popouthtml;
+    function getModalTitle(titleText, popoutText) {
+        var title = document.createElement('span');
+        title.textContent = titleText;
+        var block = document.createElement('div');
+        block.className = 'popout-block';
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'popout-action';
+        button.name = 'popoutsubmit';
+        button.textContent = popoutText;
+        var icon = document.createElement('i');
+        icon.className = 'fa fa-window-restore';
+        icon.setAttribute('aria-hidden', 'true');
+        block.append(button, ' ', icon);
+        return $([title, block]);
     }
 
     /**
