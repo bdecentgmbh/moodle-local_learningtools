@@ -25,5 +25,5 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['information:createinformation'] = "Create the Information tool";
-$string['pluginname'] = "Learning Tools Information";
+$string['pluginname'] = 'Information';
 $string['privacy:metadata'] = 'The Information tool only displays existing course data.';

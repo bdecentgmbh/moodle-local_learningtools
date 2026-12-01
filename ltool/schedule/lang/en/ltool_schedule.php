@@ -24,6 +24,6 @@
 
 defined("MOODLE_INTERNAL") || die();
 
-$string['pluginname'] = "Learning Tools Schedule";
+$string['pluginname'] = 'Schedule';
 $string['privacy:metadata'] = 'The schedule tool does not store any personal data.';
 $string['schedule:createschedule'] = "Use the schedule tool";
