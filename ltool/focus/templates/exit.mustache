@@ -17,14 +17,16 @@
 {{!
     @template ltool_focus/exit
 
-    The button that ends focus mode. Only visible while focus mode is on (body.ltool-focusmode).
+    The button that ends focus mode. Only visible while focus mode is on (body.ltool-focusmode). Labelled
+    like the tools in the drawer (setting "Labels of the tools in the drawer"): icon and text, icon only or text only.
 
     Example context (json):
-    {}
+    {"labelstyle": "icontext", "icononly": false, "textonly": false}
 }}
-<div id="disable-focusmode" class="ltool-focus-exit">
-    <button type="button" class="btn btn-primary" data-action="ltool-focus-exit">
-        <i class="icon fa fa-compress fa-fw" aria-hidden="true"></i>
-        <span>{{#str}}exitfocusmode, ltool_focus{{/str}}</span>
+<div id="disable-focusmode" class="ltool-focus-exit ltool-focus-exit-{{labelstyle}}">
+    <button type="button" class="btn btn-primary" data-action="ltool-focus-exit"
+        {{#icononly}}title="{{#str}}exitfocusmode, ltool_focus{{/str}}" aria-label="{{#str}}exitfocusmode, ltool_focus{{/str}}"{{/icononly}}>
+        {{^textonly}}<i class="icon fa fa-compress fa-fw" aria-hidden="true"></i>{{/textonly}}
+        {{^icononly}}<span>{{#str}}exitfocusmode, ltool_focus{{/str}}</span>{{/icononly}}
     </button>
 </div>

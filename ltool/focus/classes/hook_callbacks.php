@@ -79,7 +79,12 @@ class hook_callbacks {
         if (!focus::applies_to_page() || !focus::user_can_use()) {
             return;
         }
-        $hook->add_html($OUTPUT->render_from_template('ltool_focus/exit', []));
+        $labelstyle = \local_learningtools\helper::get_label_style();
+        $hook->add_html($OUTPUT->render_from_template('ltool_focus/exit', [
+            'labelstyle' => $labelstyle,
+            'icononly' => $labelstyle === 'icon',
+            'textonly' => $labelstyle === 'text',
+        ]));
         $PAGE->requires->js_call_amd('ltool_focus/focus', 'init');
     }
 }
