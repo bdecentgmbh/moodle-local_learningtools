@@ -86,6 +86,8 @@ const setFocusMode = (enabled) => {
     document.querySelectorAll(SELECTORS.TOGGLE).forEach((button) => {
         button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
     });
+    // Let the Learning Tools launchers react: the drawer closes and the floating button's list folds away.
+    document.dispatchEvent(new CustomEvent('ltool_focus:changed', {detail: {enabled: enabled}}));
     if (enabled) {
         // Focus mode hides the navbar and the drawers, so move the keyboard focus into the page.
         const exit = document.querySelector(SELECTORS.EXIT);

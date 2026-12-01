@@ -74,6 +74,13 @@
                 toollist.classList.toggle('show', open);
                 toolaction.setAttribute('aria-expanded', open ? 'true' : 'false');
             });
+            // Turning focus mode on folds the list away (unless it is always open: one tool, no toggle).
+            document.addEventListener('ltool_focus:changed', function(e) {
+                if (e.detail && e.detail.enabled && toolaction.style.display !== 'none') {
+                    toollist.classList.remove('show');
+                    toolaction.setAttribute('aria-expanded', 'false');
+                }
+            });
             // Escape closes the list and returns to the toggle. Listening on the window lets the
             // tools inside the list (e.g. the like flyout) handle Escape first and prevent this.
             window.addEventListener("keydown", function(e) {

@@ -115,8 +115,9 @@ define([
      * Used by the close button, the backdrop and Escape (the toggle itself is handled by core/drawer).
      *
      * @param {jQuery} root The drawer root element.
+     * @param {Boolean} [returnfocus=true] Whether to move the keyboard focus back to the toggle.
      */
-    var closeDrawer = function(root) {
+    var closeDrawer = function(root, returnfocus) {
         if (!root.length || !Drawer.isVisible(root)) {
             return;
         }
@@ -124,7 +125,9 @@ define([
         var toggle = document.querySelector(SELECTORS.toggle);
         if (toggle) {
             toggle.setAttribute('aria-expanded', 'false');
-            toggle.focus();
+            if (returnfocus !== false) {
+                toggle.focus();
+            }
         }
     };
 
@@ -386,6 +389,12 @@ define([
         $(drawerContent).on('click', SELECTORS.closeButton, function(e) {
             e.preventDefault();
             closeDrawer(root);
+        });
+        // Turning focus mode on closes the drawer (focus mode moves the keyboard focus to its exit button).
+        document.addEventListener('ltool_focus:changed', function(e) {
+            if (e.detail && e.detail.enabled) {
+                closeDrawer(root, false);
+            }
         });
         if (root.length) {
             root[0].addEventListener('keydown', function(e) {
