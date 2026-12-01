@@ -340,6 +340,9 @@ function ltool_bookmarks_get_bookmarks_module_coursesection($data) {
  * @return string
  */
 function ltool_bookmarks_saved_message(bool $chapter, bool $added): string {
+    // Strings used: successbookmarkmessage, successchapterbookmarkmessage, removebookmarkmessage,
+    // removechapterbookmarkmessage (local_learningtools); bookmarkadded, bookmarkremoved, chapterbookmarkadded,
+    // chapterbookmarkremoved (ltool_bookmarks).
     if (\local_learningtools\overview::page_enabled('bookmarks')) {
         $identifier = ($added ? 'success' : 'remove') . ($chapter ? 'chapter' : '') . 'bookmarkmessage';
         return get_string($identifier, 'local_learningtools');
