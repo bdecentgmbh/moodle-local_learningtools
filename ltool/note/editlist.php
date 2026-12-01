@@ -37,14 +37,13 @@ $edit = optional_param('edit', 0, PARAM_INT);
 $courseid = optional_param('courseid', 0, PARAM_INT);
 $childid = optional_param('userid', 0, PARAM_INT);
 $teacher = optional_param('teacher', 0, PARAM_INT);
-$returnurl = optional_param('returnurl', '', PARAM_URL);
+$returnurl = optional_param('returnurl', '', PARAM_LOCALURL);
 $view = optional_param('view', 0, PARAM_INT);
 
-if ($edit) {
-    $editedrecord = $DB->get_record('ltool_note_data', ['id' => $edit]);
-    if (empty($editedrecord)) {
-        redirect(new moodle_url('/'));
-    }
+$editedrecord = $DB->get_record('ltool_note_data', ['id' => $edit]);
+// The capability checks below are in the course or user context of the list, so the note must belong to it.
+if (empty($editedrecord) || !local_learningtools_record_in_list_scope($editedrecord, $courseid, $childid, $teacher)) {
+    redirect(new moodle_url('/'));
 }
 $urlparams = [];
 if ($courseid && !$childid) {
@@ -63,11 +62,7 @@ if ($courseid && !$childid) {
         require_capability('ltool/note:managenote', $usercontext, $USER->id);
     }
 } else {
-    if ($USER->id == $editedrecord->userid) {
-        require_capability('ltool/note:manageownnote', $context);
-    } else {
-        redirect(new moodle_url('/'));
-    }
+    require_capability('ltool/note:manageownnote', $context);
 }
 
 $baseurl = new moodle_url('/local/learningtools/ltool/note/list.php', $urlparams);

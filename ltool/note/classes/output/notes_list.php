@@ -92,7 +92,8 @@ class notes_list implements renderable, templatable {
      * @return array Data for template
      */
     public function export_for_template(renderer_base $output) {
-        global $DB, $USER;
+        global $CFG, $DB, $USER;
+        require_once($CFG->dirroot . '/local/learningtools/ltool/note/lib.php');
 
         $params = ['courseid' => $this->courseid, 'userid' => $USER->id];
         $searchconditions = [];
@@ -179,9 +180,9 @@ class notes_list implements renderable, templatable {
         if (!empty($this->filter)) {
             // Filter by section.
             if ($this->filter === 'section' && $this->sectionid) {
-                $searchconditions[] = 'n.pagetype = :pagetype AND n.pageurl LIKE :pageurl';
+                $searchconditions[] = 'n.pagetype = :pagetype AND ' . $DB->sql_like('n.pageurl', ':pageurl');
                 $params['pagetype'] = 'course-view-section-' . get_course($this->courseid)->format;
-                $params['pageurl'] = '%id=' . $this->sectionid . '%';
+                $params['pageurl'] = '%id=' . (int) $this->sectionid . '%';
             } else if ($this->filter === 'activity' && $this->activity) {
                 $searchconditions[] = 'n.coursemodule = :cmid';
                 $params['cmid'] = $this->activity;
@@ -215,6 +216,7 @@ class notes_list implements renderable, templatable {
         $notes = $DB->get_records_sql($sql, $params);
 
         $course = get_course($this->courseid);
+        $coursecontext = \context_course::instance($course->id);
 
         // Process notes for template.
         $notedata = [];
@@ -223,7 +225,7 @@ class notes_list implements renderable, templatable {
                 ' (' . get_string('edited', 'local_learningtools') . ' ' . $this->get_relative_time($note->timemodified) . ')' : '';
             $list = [
                 'id' => $note->id,
-                'content' => $note->note,
+                'content' => ltool_note_format_note($note),
                 'timecreated' => userdate($note->timecreated),
                 'editurl' => new \moodle_url('/local/learningtools/ltool/note/editlist.php', ['edit' => $note->id,
                     'sesskey' => sesskey(), 'view' => $this->courseid]),
@@ -231,9 +233,9 @@ class notes_list implements renderable, templatable {
                     'sesskey' => sesskey(), 'view' => $this->courseid]),
                 'time' => $this->get_relative_time($note->timecreated) . $editstr,
                 'hideurl' => new \moodle_url('/local/learningtools/ltool/note/view.php', ['id' => $this->courseid,
-                    'action' => 'hide', 'noteid' => $note->id]),
+                    'action' => 'hide', 'noteid' => $note->id, 'sesskey' => sesskey()]),
                 'showurl' => new \moodle_url('/local/learningtools/ltool/note/view.php', ['id' => $this->courseid,
-                    'action' => 'show', 'noteid' => $note->id]),
+                    'action' => 'show', 'noteid' => $note->id, 'sesskey' => sesskey()]),
                 'printstatus' => $note->printstatus ? true : false,
             ];
 
@@ -245,26 +247,28 @@ class notes_list implements renderable, templatable {
                 $cmid = $note->cmid;
                 $url = new \moodle_url('/mod/' . $note->modulename . '/view.php', ['id' => $cmid]);
                 $list['contexturl'] = $url->out(false);
-                $list['contextname'] = get_string('module:', 'local_learningtools') . get_string('modulename', $note->modulename);
+                $list['contextname'] = s(get_string('module:', 'local_learningtools') .
+                    get_string('modulename', $note->modulename));
             } else {
                 $courseformat = $course->format;
-                if ($note->pagetype == 'course-view-section-' . $courseformat) {
-                    $sectionurl = new \moodle_url($note->pageurl);
+                $pageurl = local_learningtools_clean_pageurl($note->pageurl);
+                if ($note->pagetype == 'course-view-section-' . $courseformat && $pageurl !== '') {
+                    $sectionurl = new \moodle_url($pageurl);
                     $sectionid = $sectionurl->get_param('id');
                     $section = $DB->get_record('course_sections', ['course' => $this->courseid, 'id' => $sectionid]);
                     $sectionname = $section->name;
                     if (!$sectionname) {
                         $sectionname = ($section->section == 0) ? get_string('general') :
                             get_string('section', 'local_learningtools') . ' ' . $section->section;
-                    } else {
-                        $sectionname = $section->name;
                     }
-                    $list['contexturl'] = $note->pageurl;
-                    $list['contextname'] = get_string('section:', 'local_learningtools')  . $sectionname;
+                    $list['contexturl'] = $sectionurl->out();
+                    $list['contextname'] = get_string('section:', 'local_learningtools') .
+                        format_string($sectionname, true, ['context' => $coursecontext]);
                     $list['name'] = $sectionname;
                 } else {
                     $list['contexturl'] = new \moodle_url('/course/view.php', ['id' => $this->courseid]);
-                    $list['contextname'] = get_string('course:', 'local_learningtools')  . format_string($course->fullname);
+                    $list['contextname'] = get_string('course:', 'local_learningtools') .
+                        format_string($course->fullname, true, ['context' => $coursecontext]);
                 }
             }
             $notedata[] = $list;

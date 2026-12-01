@@ -53,20 +53,22 @@ class external extends \external_api {
      * @return int page user notes details.
      */
     public static function save_usernote($contextid, $formdata) {
-        global $CFG, $USER;
+        global $CFG;
         require_once($CFG->dirroot . '/local/learningtools/ltool/note/lib.php');
-        require_login();
         $validparams = self::validate_parameters(
             self::save_usernote_parameters(),
             ['contextid' => $contextid, 'formdata' => $formdata]
         );
-        $context = \context_system::instance();
-        require_capability("ltool/note:createnote", $context);
-        // Parse serialize form data.
-        parse_str($validparams['formdata'], $data);
-        if ($USER->id == $data['user']) {
-            return ltool_note_user_save_notes($validparams['contextid'], $data);
+        // The note is saved in the page context, so the user must have access to it.
+        $context = \context::instance_by_id($validparams['contextid']);
+        self::validate_context($context);
+        require_capability('ltool/note:createnote', $context);
+        if (!ltool_note_is_note_status()) {
+            throw new \moodle_exception('invalidaccess');
         }
+        // Parse serialize form data. The note is always saved for the current user.
+        parse_str($validparams['formdata'], $data);
+        return ltool_note_user_save_notes($context->id, $data);
     }
 
     /**

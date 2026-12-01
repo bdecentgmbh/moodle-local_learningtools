@@ -113,7 +113,19 @@ function ltool_note_myprofile_navigation(tree $tree, $user, $iscurrentuser, $cou
  */
 function ltool_note_output_fragment_get_note_form($args) {
 
-    global $PAGE, $COURSE, $USER, $CFG;
+    global $PAGE, $USER, $CFG;
+
+    // The fragment API has validated the user's access to this context. Everything the form and
+    // the note list use comes from it or from the current user, never from the client arguments.
+    $context = $args['context'];
+    $location = local_learningtools_get_context_location($context);
+    $args['contextid'] = $context->id;
+    $args['user'] = $USER->id;
+    $args['pageurl'] = local_learningtools_clean_pageurl($args['pageurl'] ?? '');
+    $args['pagetype'] = clean_param($args['pagetype'] ?? '', PARAM_ALPHANUMEXT);
+    $args['pagetitle'] = clean_param($args['pagetitle'] ?? '', PARAM_TEXT);
+    $args['itemtype'] = clean_param($args['itemtype'] ?? '', PARAM_ALPHANUMEXT);
+    $args['itemid'] = clean_param($args['itemid'] ?? 0, PARAM_INT);
 
     $PAGE->set_url(new moodle_url('/'));
 
@@ -140,59 +152,20 @@ function ltool_note_output_fragment_get_note_form($args) {
         ['id' => $editorid, 'name' => 'ltnoteeditor', 'class' => 'form-group', 'rows' => $rows, 'cols' => 100]
     );
 
-    $editorhtml .= \html_writer::tag('input', '', [
-        'type' => 'hidden',
-        'name' => 'course',
-        'value' => $args['course'],
-    ]);
-
-    $editorhtml .= \html_writer::tag('input', '', [
-        'type' => 'hidden',
-        'name' => 'itemtype',
-        'value' => isset($args['itemtype']) ? $args['itemtype'] : '',
-    ]);
-
-    $editorhtml .= \html_writer::tag('input', '', [
-        'type' => 'hidden',
-        'name' => 'itemid',
-        'value' => isset($args['itemid']) ? $args['itemid'] : 0,
-    ]);
-
-    $editorhtml .= \html_writer::tag('input', '', [
-        'type' => 'hidden',
-        'name' => 'contextid',
-        'value' => $args['contextid'],
-    ]);
-
-    $editorhtml .= \html_writer::tag('input', '', [
-        'type' => 'hidden',
-        'name' => 'contextlevel',
-        'value' => $args['contextlevel'],
-    ]);
-
-    $editorhtml .= \html_writer::tag('input', '', [
-        'type' => 'hidden',
-        'name' => 'pagetype',
-        'value' => $args['pagetype'],
-    ]);
-
-    $editorhtml .= \html_writer::tag('input', '', [
-        'type' => 'hidden',
-        'name' => 'pagetitle',
-        'value' => $args['pagetitle'],
-    ]);
-
-    $editorhtml .= \html_writer::tag('input', '', [
-        'type' => 'hidden',
-        'name' => 'pageurl',
-        'value' => $args['pageurl'],
-    ]);
-
-    $editorhtml .= \html_writer::tag('input', '', [
-        'type' => 'hidden',
-        'name' => 'user',
-        'value' => $args['user'],
-    ]);
+    $hiddenfields = [
+        'course' => $location->course,
+        'itemtype' => $args['itemtype'],
+        'itemid' => $args['itemid'],
+        'contextid' => $context->id,
+        'contextlevel' => $location->contextlevel,
+        'pagetype' => $args['pagetype'],
+        'pagetitle' => $args['pagetitle'],
+        'pageurl' => $args['pageurl'],
+        'user' => $USER->id,
+    ];
+    foreach ($hiddenfields as $name => $value) {
+        $editorhtml .= \html_writer::tag('input', '', ['type' => 'hidden', 'name' => $name, 'value' => $value]);
+    }
 
     $editorhtml .= \html_writer::end_tag('form');
     $editorhtml .= \html_writer::end_tag('div');
@@ -222,7 +195,7 @@ function ltool_note_load_context_notes($args) {
  * @return string return to html the user notes.
  */
 function ltool_note_get_contextuser_notes($args) {
-    global $DB, $OUTPUT;
+    global $DB, $OUTPUT, $USER;
     $context = context_system::instance();
     $reports = [];
     $template = [];
@@ -230,8 +203,9 @@ function ltool_note_get_contextuser_notes($args) {
     $sql = "SELECT * FROM {ltool_note_data}
     WHERE userid = ? AND
     contextid = ? AND ";
+    // Only ever list the current user's own notes, whatever user the caller passes.
     $params = [
-        $args['user'],
+        $USER->id,
         $args['contextid'],
     ];
     if (isset($args['itemtype']) && !empty($args['itemtype'])) {
@@ -264,7 +238,7 @@ function ltool_note_get_contextuser_notes($args) {
                     WHERE id $dbsql ORDER BY timecreated desc", $dbparam);
                 if (!empty($notesrecords)) {
                     foreach ($notesrecords as $note) {
-                        $list['note'] = !empty($note->note) ? $note->note : '';
+                        $list['note'] = ltool_note_format_note($note);
                         $notetime = !empty($note->timemodified) ? $note->timemodified : $note->timecreated;
                         $list['time'] = userdate(($notetime), get_string("baseformat", "local_learningtools"), '', false);
                         if (has_capability('ltool/note:manageownnote', $context)) {
@@ -306,35 +280,34 @@ function ltool_note_user_save_notes($contextid, $data) {
             return '';
         }
     }
+    // Course, context level and course module come from the context, not from the client.
+    $location = local_learningtools_get_context_location($context);
     $record = new stdclass();
     $record->userid = $USER->id;
-    $record->course = $data['course'];
-    $record->contextlevel = $data['contextlevel'];
-    $record->contextid = $contextid;
-    if ($record->contextlevel == CONTEXT_MODULE) {
-        $record->coursemodule = local_learningtools_get_coursemodule_id($record);
-    } else {
-        $record->coursemodule = 0;
-    }
-    $record->pagetitle = $data['pagetitle'];
-    $record->pagetype = $data['pagetype'];
-    $record->pageurl = $data['pageurl'];
-    $itemtype = isset($data['itemtype']) ? $data['itemtype'] : '';
-    $itemid = isset($data['itemid']) ? $data['itemid'] : 0;
+    $record->course = $location->course;
+    $record->contextlevel = $location->contextlevel;
+    $record->contextid = $context->id;
+    $record->coursemodule = $location->coursemodule;
+    $record->pagetitle = clean_param($data['pagetitle'] ?? '', PARAM_TEXT);
+    $record->pagetype = clean_param($data['pagetype'] ?? '', PARAM_ALPHANUMEXT);
+    $record->pageurl = local_learningtools_require_pageurl($data['pageurl'] ?? '');
+    $itemtype = clean_param($data['itemtype'] ?? '', PARAM_ALPHANUMEXT);
+    $itemid = clean_param($data['itemid'] ?? 0, PARAM_INT);
     $record->itemtype = $itemtype;
     $record->itemid = $itemid;
-    $record->note = format_text($data['ltnoteeditor'], FORMAT_HTML);
+    // Stored as entered (like the edit form does) and formatted with its context on output.
+    $record->note = $data['ltnoteeditor'] ?? '';
     $record->timecreated = time();
 
     $notesrecord = $DB->insert_record('ltool_note_data', $record);
-    $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $data['course']);
+    $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $location->course);
     // Add event to user create the note.
     $event = \ltool_note\event\ltnote_created::create([
         'objectid' => $notesrecord,
         'courseid' => $eventcourseid,
         'context' => $context,
         'other' => [
-            'pagetype' => $data['pagetype'],
+            'pagetype' => $record->pagetype,
         ],
     ]);
     $event->trigger();
@@ -345,9 +318,9 @@ function ltool_note_user_save_notes($contextid, $data) {
     AND pagetype = ?
     AND userid = ?";
     $params = [
-        $data['pageurl'],
-        $data['pagetype'],
-        $data['user'],
+        $record->pageurl,
+        $record->pagetype,
+        $USER->id,
     ];
 
     if (!empty($itemtype)) {
@@ -358,6 +331,20 @@ function ltool_note_user_save_notes($contextid, $data) {
 
     $pageusernotes = $DB->count_records_sql($sql, $params);
     return $pageusernotes;
+}
+
+/**
+ * Format a stored note for display, in the context it was written in.
+ *
+ * @param stdClass $note note record (needs note and contextid)
+ * @return string safe html
+ */
+function ltool_note_format_note($note) {
+    if (empty($note->note)) {
+        return '';
+    }
+    $context = context::instance_by_id($note->contextid, IGNORE_MISSING) ?: context_system::instance();
+    return format_text($note->note, FORMAT_HTML, ['context' => $context]);
 }
 
 /**
@@ -429,16 +416,17 @@ function ltool_note_require_deletenote_cap($id) {
  * @return int page user notes.
  */
 function ltool_note_get_userpage_countnotes($args) {
-    global $DB;
+    global $DB, $USER;
     $sql = "SELECT COUNT(*)
         FROM {ltool_note_data}
         WHERE " . $DB->sql_compare_text('pageurl', 255) . " = " . $DB->sql_compare_text('?', 255) . "
         AND pagetype = ?
         AND userid = ?";
+    // Only ever count the current user's own notes, whatever user the caller passes.
     $params = [
         $args['pageurl'],
         $args['pagetype'],
-        $args['user'],
+        $USER->id,
     ];
     if (isset($args['itemtype']) && !empty($args['itemtype'])) {
         $sql .= " AND itemtype = ? AND itemid = ?";
@@ -568,13 +556,9 @@ function ltool_note_get_module_coursesection($data, $record) {
  * @return string instance of chapter name.
  */
 function local_learningtools_get_chapter_name($data, $record) {
-    global $DB;
     $coursename = local_learningtools_get_course_name($data->courseid);
     $section = local_learningtools_get_mod_section($data->courseid, $data->coursemodule);
-    $chaptertitle = '';
-    if ($chapter = $DB->get_record('cdelement_chapter', ['id' => $record->itemid])) {
-        $chaptertitle = (!empty($chapter->title) ? $chapter->title : '');
-    }
+    $chaptertitle = local_learningtools_get_chapter_title($record->itemid, $data->coursemodule);
     $modulename = $record->pagetitle . " | " . $chaptertitle;
     return $coursename . ' / ' . $section . ' / ' . $modulename;
 }

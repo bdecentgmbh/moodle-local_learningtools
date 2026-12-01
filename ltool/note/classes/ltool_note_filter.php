@@ -545,7 +545,7 @@ class ltool_note_filter {
                 $list['id'] = $record->id;
                 $list['instance'] = $this->get_instance_note($data);
                 $list['base'] = $this->get_title_note($data, $record);
-                $list['note'] = !empty($record->note) ? $record->note : '';
+                $list['note'] = ltool_note_format_note($record);
                 $notetime = !empty($record->timemodified) ? $record->timemodified : $record->timecreated;
                 $list['time'] = userdate($notetime, get_string("baseformat", "local_learningtools"), '', false);
                 $list['viewurl'] = $this->get_view_url($record);

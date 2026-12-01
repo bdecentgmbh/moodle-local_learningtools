@@ -35,7 +35,7 @@ $PAGE->set_title($title);
 $PAGE->set_heading($SITE->fullname);
 
 $delete      = optional_param('delete', 0, PARAM_INT);
-$returnurl  = optional_param('returnurl', '', PARAM_URL);
+$returnurl  = optional_param('returnurl', '', PARAM_LOCALURL);
 $confirm    = optional_param('confirm', '', PARAM_ALPHANUM);
 $view = optional_param('view', 0, PARAM_INT);
 // Require access the page.
@@ -51,6 +51,9 @@ $pageurl = new moodle_url('/local/learningtools/ltool/note/deletelist.php');
 if ($view) {
     $baseurl = new moodle_url('/local/learningtools/ltool/note/view.php', ['id' => $view]);
     $returnurl = $baseurl;
+}
+if (empty($returnurl)) {
+    $returnurl = new moodle_url('/local/learningtools/ltool/note/list.php');
 }
 
 if ($delete && confirm_sesskey()) {

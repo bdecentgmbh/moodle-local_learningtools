@@ -42,14 +42,14 @@ $capabilities = [
     ],
     'ltool/note:manageownnote' => [
         'riskbitmask' => RISK_SPAM,
-        'captype'      => 'read',
+        'captype'      => 'write',
         'contextlevel' => CONTEXT_SYSTEM,
         'archetypes'   => [
             'user' => CAP_ALLOW,
         ],
     ],
     'ltool/note:viewnote' => [
-        'riskbitmask' => RISK_SPAM,
+        'riskbitmask' => RISK_SPAM | RISK_PERSONAL,
         'captype'      => 'read',
         'contextlevel' => CONTEXT_COURSE,
         'archetypes'   => [
@@ -58,8 +58,8 @@ $capabilities = [
     ],
 
     'ltool/note:managenote' => [
-        'riskbitmask' => RISK_SPAM,
-        'captype'      => 'read',
+        'riskbitmask' => RISK_SPAM | RISK_PERSONAL | RISK_DATALOSS,
+        'captype'      => 'write',
         'contextlevel' => CONTEXT_COURSE,
     ],
 

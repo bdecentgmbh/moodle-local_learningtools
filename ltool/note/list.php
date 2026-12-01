@@ -48,7 +48,8 @@ $userbase = false;
 
 if ($delete) {
     $deleterecord = $DB->get_record('ltool_note_data', ['id' => $delete]);
-    if (empty($deleterecord)) {
+    // The capability checks below are in the course or user context of the list, so the note must belong to it.
+    if (empty($deleterecord) || !local_learningtools_record_in_list_scope($deleterecord, $courseid, $childid, $teacher)) {
         redirect(new moodle_url('/'));
     }
 }
@@ -130,22 +131,14 @@ if ($courseid && !$childid) {
         } else {
             require_capability('ltool/note:viewownnote', $context);
             if ($delete) {
-                if ($deleterecord->userid == $USER->id) {
-                    require_capability('ltool/note:manageownnote', $context);
-                } else {
-                    redirect(new moodle_url('/'));
-                }
+                require_capability('ltool/note:manageownnote', $context);
             }
         }
     }
 } else {
     require_capability('ltool/note:viewownnote', $context);
     if ($delete) {
-        if ($deleterecord->userid == $USER->id) {
-            require_capability('ltool/note:manageownnote', $context);
-        } else {
-            redirect(new moodle_url('/'));
-        }
+        require_capability('ltool/note:manageownnote', $context);
     }
 }
 
