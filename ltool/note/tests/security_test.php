@@ -182,4 +182,52 @@ final class security_test extends \advanced_testcase {
         $this->getDataGenerator()->enrol_user($user->id, $this->course->id, 'student');
         $this->assertEquals(1, \ltool_note\external::save_usernote($this->context->id, http_build_query($this->note_data('Note'))));
     }
+
+    /**
+     * The edit dialog (GitHub #15) saves the user's own note and refuses another user's note.
+     *
+     * @covers \ltool_note\form\edit_note
+     * @covers ::ltool_note_require_edit_access
+     * @covers ::ltool_note_update_note
+     */
+    public function test_edit_dialog_access(): void {
+        global $DB;
+        $owner = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        $other = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        $note = $this->getDataGenerator()->get_plugin_generator('ltool_note')->create_note([
+            'userid' => $owner->id, 'courseid' => $this->course->id, 'note' => 'First text',
+        ]);
+        $submit = function (string $text) use ($note): array {
+            $formdata = http_build_query([
+                'id' => $note->id,
+                'courseid' => 0,
+                'userid' => 0,
+                'teacher' => 0,
+                'noteeditor' => ['text' => $text, 'format' => FORMAT_HTML],
+                'sesskey' => sesskey(),
+                '_qf__ltool_note_form_edit_note' => 1,
+            ]);
+            // The form library checks the sesskey of the request.
+            $_POST['sesskey'] = sesskey();
+            return \core_form\external\dynamic_form::execute('ltool_note\\form\\edit_note', $formdata);
+        };
+
+        $this->setUser($owner);
+        $sink = $this->redirectEvents();
+        $result = $submit('<p>Edited text</p>');
+        $this->assertTrue($result['submitted']);
+        $data = json_decode($result['data'], true);
+        $this->assertTrue($data['changed']);
+        $this->assertStringContainsString('Edited text', $data['note']);
+        $this->assertSame('<p>Edited text</p>', $DB->get_field('ltool_note_data', 'note', ['id' => $note->id]));
+        $this->assertInstanceOf(\ltool_note\event\ltnote_edited::class, $sink->get_events()[0]);
+
+        $this->setUser($other);
+        try {
+            $submit('Overwritten by another user');
+            $this->fail('Another user must not edit the note.');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('<p>Edited text</p>', $DB->get_field('ltool_note_data', 'note', ['id' => $note->id]));
+        }
+    }
 }

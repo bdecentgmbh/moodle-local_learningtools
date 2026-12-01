@@ -87,8 +87,8 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I should see "PageName1" in the ".note-card:nth-child(1) .note-title span" "css_element"
     And I click on " .note-card:nth-child(1) .note-actions button" "css_element"
     And I click on "Edit" "link" in the ".note-card:nth-child(1) .note-actions .dropdown-menu" "css_element"
-    And I set the field "noteeditor[text]" to "Module Test note 1 is edited"
-    And I press "Save changes"
+    And I set the field "Note" to "Module Test note 1 is edited"
+    And I click on "Save changes" "button" in the "Edit note" "dialogue"
     And I should see "Module Test note 1 is edited" in the " .note-card:nth-child(1) .note-content p" "css_element"
     # Delete the notes on the listing page.
     And I click on " .note-card:nth-child(1) .note-actions button" "css_element"

@@ -24,6 +24,8 @@ Supports Moodle 4.5 to 5.3.
   disappear, teachers and parents keep their views. LT-386
 - **Default sort order** settings for the notes and bookmarks pages; each user's last sort order (and grouping
   of notes) is remembered. GitHub #20, LT-392
+- **Edit a note in a dialog** from the notes pages, the drawer and the Take notes dialog; the note is updated
+  in place. The edit page stays as the fallback without JavaScript. GitHub #15, LT-393
 - Notes in the drawer and the Take notes dialog have the same actions menu. LT-386
 
 ### Improved

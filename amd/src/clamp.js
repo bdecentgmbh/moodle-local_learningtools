@@ -119,3 +119,15 @@ export const init = () => {
         elements.forEach((element) => element.classList.add(OPEN));
     });
 };
+
+/**
+ * Measure a limited text again after its content changed (its size may not change when it is cut).
+ *
+ * @param {HTMLElement} element The text element.
+ */
+export const refresh = (element) => {
+    const button = element.nextElementSibling;
+    if (button && button.classList.contains('lt-clamp-toggle')) {
+        update(element, button);
+    }
+};

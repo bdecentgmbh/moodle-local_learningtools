@@ -413,12 +413,19 @@ function ltool_note_render_actions(
     ?moodle_url $printurl = null,
     ?moodle_url $openurl = null
 ): string {
-    global $OUTPUT;
+    global $OUTPUT, $PAGE;
     $menu = new action_menu();
     $menu->set_kebab_trigger($label, $OUTPUT);
     $menu->set_additional_classes('ltool-note-actions');
     if ($editurl) {
-        $menu->add_secondary_action(new action_menu_link_secondary($editurl, new pix_icon('t/edit', ''), get_string('edit')));
+        // Opens the edit dialog (ltool_note/editnote); the edit page is the fallback.
+        $menu->add_secondary_action(new action_menu_link_secondary(
+            $editurl,
+            new pix_icon('t/edit', ''),
+            get_string('edit'),
+            ['data-action' => 'ltool-note-edit']
+        ));
+        $PAGE->requires->js_call_amd('ltool_note/editnote', 'init');
     }
     if ($deleteurl) {
         $menu->add_secondary_action(new action_menu_link_secondary(
@@ -573,6 +580,7 @@ function ltool_note_load_js_config() {
 
     // Set the configuration for the module.
     $PAGE->requires->js_call_amd('ltool_note/learningnote', 'init', [$PAGE->context->id]);
+    $PAGE->requires->js_call_amd('ltool_note/editnote', 'init');
 
     // Register the configuration.
     $PAGE->requires->data_for_js('ltool_note_config', $config);
@@ -696,4 +704,68 @@ function ltool_note_output_fragment_get_notes_list($args) {
 function ltool_note_get_note_lines(): int {
     $lines = get_config('ltool_note', 'notelines');
     return ($lines === false) ? 4 : max(0, (int) $lines);
+}
+
+/**
+ * Whether the current user may edit a note from a notes list, and the capability check of that list.
+ *
+ * Used by the edit page and the edit dialog. The list is given by its url parameters: the own notes (no
+ * course or user), a course's notes (courseid), a child user's notes (userid) or a teacher's view of a
+ * learner in a course (userid, courseid and teacher).
+ *
+ * @param stdClass|false $note the note record
+ * @param int $courseid course of the list
+ * @param int $childid user whose notes are listed, 0 for the own notes
+ * @param bool $teacher teacher's view of a learner in the course
+ * @return bool false when the note does not belong to the list; capabilities are required (exception)
+ */
+function ltool_note_require_edit_access($note, int $courseid, int $childid, bool $teacher): bool {
+    global $USER;
+    // The capability checks below are in the course or user context of the list, so the note must belong to it.
+    if (
+        empty($note)
+        || !local_learningtools_record_in_list_scope($note, $courseid, $childid, $teacher, 'ltool/note:managenote')
+    ) {
+        return false;
+    }
+    if ($courseid && !$childid) {
+        require_capability('ltool/note:managenote', context_course::instance($courseid));
+    } else if ($childid) {
+        if ($teacher) {
+            require_capability('ltool/note:managenote', context_course::instance($courseid));
+        } else {
+            require_capability('ltool/note:managenote', context_user::instance($childid), $USER->id);
+        }
+    } else {
+        require_capability('ltool/note:manageownnote', context_system::instance());
+    }
+    return true;
+}
+
+/**
+ * Saves the new text of a note and triggers the note edited event.
+ *
+ * @param stdClass $note the note record
+ * @param string $text the new text (HTML, cleaned when it is shown)
+ * @param int $childid user whose notes are listed, 0 for the own notes
+ * @return bool whether the text changed
+ */
+function ltool_note_update_note(stdClass $note, string $text, int $childid = 0): bool {
+    global $DB;
+    if ($text === (string) $note->note) {
+        return false;
+    }
+    $DB->update_record('ltool_note_data', (object) ['id' => $note->id, 'note' => $text, 'timemodified' => time()]);
+    $context = context::instance_by_id($note->contextid, MUST_EXIST);
+    $params = [
+        'objectid' => $note->id,
+        'courseid' => local_learningtools_get_eventlevel_courseid($context, $note->course),
+        'context' => $context,
+        'other' => ['pagetype' => $note->pagetype],
+    ];
+    if ($childid) {
+        $params['relateduserid'] = $childid;
+    }
+    \ltool_note\event\ltnote_edited::create($params)->trigger();
+    return true;
 }

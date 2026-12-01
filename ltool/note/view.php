@@ -66,6 +66,8 @@ if (($action == 'hide' || $action == 'show') && !empty($noteid)) {
 }
 
 // Render the page.
+// Edit a note in a dialog.
+$PAGE->requires->js_call_amd('ltool_note/editnote', 'init');
 echo $OUTPUT->header();
 
 $actionbar = new \local_learningtools\output\general_action_bar(

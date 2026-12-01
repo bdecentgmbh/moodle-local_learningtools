@@ -92,9 +92,11 @@ Feature: The notes overview page lists a learner's notes
     And I should not see "Not printed"
     When I open the action menu in ".ltool-overview-item:nth-child(1)" "css_element"
     And I choose "Edit" in the open action menu
-    And I set the field "noteeditor[text]" to "Chlorophyll absorbs red and blue light"
-    And I press "Save changes"
-    Then I should see "Chlorophyll absorbs red and blue light"
+    Then "Edit note" "dialogue" should be visible
+    And I set the field "Note" to "Chlorophyll absorbs red and blue light"
+    And I click on "Save changes" "button" in the "Edit note" "dialogue"
+    Then I should see "Note updated"
+    And I should see "Chlorophyll absorbs red and blue light" in the ".ltool-overview-item:nth-child(1)" "css_element"
     And I should see "My notes" in the "#page-header" "css_element"
     When I open the action menu in ".ltool-overview-item:nth-child(1)" "css_element"
     And I choose "Delete" in the open action menu

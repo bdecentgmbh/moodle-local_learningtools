@@ -148,6 +148,11 @@ Feature: Configure the Learning Tools button position
     When I open the action menu in "#learningtools-drawer .lt-note" "css_element"
     Then I should see "Edit" in the "#learningtools-drawer .lt-note .dropdown-menu" "css_element"
     And I should see "Delete" in the "#learningtools-drawer .lt-note .dropdown-menu" "css_element"
+    And I choose "Edit" in the open action menu
+    And I set the field "Note" to "Drawer note edited"
+    And I click on "Save changes" "button" in the "Edit note" "dialogue"
+    And I should see "Drawer note edited" in the "#learningtools-drawer .lt-note" "css_element"
+    And I open the action menu in "#learningtools-drawer .lt-note" "css_element"
     And I choose "Hide from print" in the open action menu
     And I open the learning tools drawer
     And I open the action menu in "#learningtools-drawer .lt-note" "css_element"
@@ -157,7 +162,7 @@ Feature: Configure the Learning Tools button position
     And I press "Delete"
     And I should see "Deleted successfully"
     And I open the learning tools drawer
-    And I should not see "Drawer note one"
+    And I should not see "Drawer note edited"
 
   @javascript
   Scenario: An always visible tool sits in the navbar while the drawer is closed
