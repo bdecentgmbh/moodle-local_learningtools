@@ -134,3 +134,27 @@ Feature: Configure the Learning Tools button position
     And I press "Show older notes (2)"
     And I should see "Note of day five" in the "#learningtools-drawer .lt-notes-timeline" "css_element"
     And I should see "Note of day nine" in the "#learningtools-drawer .lt-notes-timeline" "css_element"
+
+  @javascript
+  Scenario: A note in the drawer has an actions menu to edit, exclude from print and delete it
+    Given the following config values are set as admin:
+      | buttonposition | drawer | local_learningtools |
+    And I log in as "student1"
+    When I open the learning tools drawer
+    And I press "Write a note…"
+    And I set the field "ltnoteeditor" to "Drawer note one"
+    And I press "Save changes"
+    And I should see "Drawer note one" in the "#learningtools-drawer [data-region=\"lt-drawer-timeline\"]" "css_element"
+    When I open the action menu in "#learningtools-drawer .lt-note" "css_element"
+    Then I should see "Edit" in the "#learningtools-drawer .lt-note .dropdown-menu" "css_element"
+    And I should see "Delete" in the "#learningtools-drawer .lt-note .dropdown-menu" "css_element"
+    And I choose "Hide from print" in the open action menu
+    And I open the learning tools drawer
+    And I open the action menu in "#learningtools-drawer .lt-note" "css_element"
+    And I should see "Show in print" in the "#learningtools-drawer .lt-note .dropdown-menu" "css_element"
+    And I choose "Delete" in the open action menu
+    And I should see "Are you sure you want to permanently delete this note?"
+    And I press "Delete"
+    And I should see "Deleted successfully"
+    And I open the learning tools drawer
+    And I should not see "Drawer note one"
