@@ -36,6 +36,7 @@ const SELECTORS = {
     TOOL: '.ltoolfocus-info',
     EXTRACSS: 'link#ltool-focuscss',
     OPENMODAL: '.modal.show',
+    MAIN: '#region-main, [role="main"]',
 };
 
 let initialised = false;
@@ -46,6 +47,29 @@ let initialised = false;
  * @returns {boolean}
  */
 const isActive = () => document.body.classList.contains(BODYCLASS);
+
+/**
+ * After focus mode ended: if the focus was on the Exit button, which is now hidden, move it to
+ * the focus mode button when that shows, or else to the main region of the page.
+ */
+const restoreFocus = () => {
+    const active = document.activeElement;
+    if (active && active !== document.body && !active.closest(SELECTORS.EXIT) && active.getClientRects().length) {
+        return;
+    }
+    const toggle = Array.from(document.querySelectorAll(SELECTORS.TOGGLE)).find((el) => el.getClientRects().length);
+    if (toggle) {
+        toggle.focus();
+        return;
+    }
+    const main = document.querySelector(SELECTORS.MAIN);
+    if (main) {
+        if (!main.hasAttribute('tabindex')) {
+            main.setAttribute('tabindex', '-1');
+        }
+        main.focus();
+    }
+};
 
 /**
  * Turn focus mode on or off.
@@ -68,6 +92,8 @@ const setFocusMode = (enabled) => {
         if (exit) {
             exit.focus();
         }
+    } else {
+        restoreFocus();
     }
 
     Ajax.call([{
