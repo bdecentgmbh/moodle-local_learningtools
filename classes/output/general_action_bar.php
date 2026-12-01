@@ -220,8 +220,14 @@ class general_action_bar {
                 'sectionid' => $section->id,
                 'filter' => 'section',
             ]);
+            // Unnamed sections are numbered: the course format calls all of them "New section", which can't be told apart.
+            if ((string) $section->name === '' && $section->section) {
+                $sectionname = get_string('section', 'local_learningtools') . ' ' . $section->section;
+            } else {
+                $sectionname = get_section_name($course, $section);
+            }
             $data[$sectionid] = [
-                'sectionname' => get_section_name($course, $section),
+                'sectionname' => $sectionname,
                 'sectionid' => $section->id,
                 'filterurl' => $filterurl->out(false),
                 'selected' => ($section->id == $this->sectionid) ? "selected" : "",
