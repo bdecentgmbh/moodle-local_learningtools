@@ -220,16 +220,6 @@ final class overview_test extends \advanced_testcase {
     }
 
     /**
-     * The tabs show both lists only when both are available.
-     */
-    public function test_tabs(): void {
-        $scope = overview::get_scope('note', 0, 0, false);
-        $this->assertStringContainsString('ltool/bookmarks/list.php', overview::tabs('note', $scope));
-        set_config('bookmarkspage', 0, 'ltool_bookmarks');
-        $this->assertSame('', overview::tabs('note', $scope));
-    }
-
-    /**
      * Notes excluded from print are left out of the print view.
      */
     public function test_print_view(): void {

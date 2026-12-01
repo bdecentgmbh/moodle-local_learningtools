@@ -401,33 +401,6 @@ class overview {
     }
 
     /**
-     * The Notes | Bookmarks tabs of the current scope, when the user can see more than one of them.
-     *
-     * @param string $current note or bookmarks
-     * @param stdClass $scope the scope of the current page
-     * @return string tabs html, '' when there is only one tab
-     */
-    public static function tabs(string $current, stdClass $scope): string {
-        global $OUTPUT;
-        $tabs = [];
-        foreach (array_keys(self::TOOLS) as $tool) {
-            if (!self::tool_enabled($tool) || ($scope->own && !self::page_enabled($tool))) {
-                continue;
-            }
-            $toolscope = self::get_scope($tool, $scope->courseid, $scope->userid, $scope->teacher);
-            if (!self::can_view($toolscope)) {
-                continue;
-            }
-            $url = new moodle_url("/local/learningtools/ltool/$tool/list.php", $toolscope->params);
-            $tabs[] = new \tabobject($tool, $url, get_string($tool === 'note' ? 'notes' : 'bookmarks', 'ltool_' . $tool));
-        }
-        if (count($tabs) < 2) {
-            return '';
-        }
-        return $OUTPUT->tabtree($tabs, $current);
-    }
-
-    /**
      * Template context of the select options of the sort menu.
      *
      * @param string $sort selected sort
@@ -467,7 +440,8 @@ class overview {
             $PAGE->set_title($title . ' | ' . format_string($course->shortname, true, ['context' => $PAGE->context]));
         } else {
             $PAGE->set_context(context_system::instance());
-            $PAGE->set_heading(get_string($scope->own ? 'mylearningtools' : 'learningtools', 'local_learningtools'));
+            // The list is the page: its title ("My notes") is the page heading.
+            $PAGE->set_heading($title);
             $PAGE->set_title($title);
         }
         if ($scope->own && !$scope->courseid) {

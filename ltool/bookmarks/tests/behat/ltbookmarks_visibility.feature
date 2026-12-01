@@ -45,7 +45,7 @@ Feature: Check the Bookmarks ltool add/edit delete and list viewes.
     # List page.
     Then I follow "Profile" in the user menu
     And I click on "Bookmarks" "link" in the "//section[contains(@class, 'node_category')][.//h3[contains(., 'Learning Tools')]]" "xpath_element"
-    Then I should see "My bookmarks" in the ".ltool-overview-heading" "css_element"
+    Then I should see "My bookmarks" in the "#page-header" "css_element"
     And I should see "2 bookmarks in 1 course"
     And I should see "Course 1" in the ".ltool-overview-item:nth-child(1)" "css_element"
     And I should see "Dashboard" in the ".ltool-overview-item:nth-child(2)" "css_element"

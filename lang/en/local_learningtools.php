@@ -126,7 +126,6 @@ $string['module:'] = "Module: ";
 $string['monthago'] = '{$a} month ago';
 $string['monthsago'] = '{$a} months ago';
 $string['msgemailsent'] = "The email has been sent to the users.";
-$string['mylearningtools'] = 'My learning tools';
 $string['mynotes'] = 'My notes';
 $string['newnote'] = "Take notes";
 $string['noactivity'] = "No forced activity";

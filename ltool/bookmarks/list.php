@@ -110,7 +110,6 @@ if ($delete) {
 
 echo $OUTPUT->header();
 $data = $list->export_for_template($OUTPUT);
-$data['tabs'] = overview::tabs('bookmarks', $scope);
 echo $OUTPUT->render_from_template('local_learningtools/overview', $data);
 echo $OUTPUT->footer();
 

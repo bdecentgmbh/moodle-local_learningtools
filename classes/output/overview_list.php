@@ -390,6 +390,9 @@ abstract class overview_list implements \renderable, \templatable {
         return [
             'tool' => $this->get_tool(),
             'heading' => static::get_title($this->scope),
+            // On course pages the course is the page heading, so the list gets its own; elsewhere the list
+            // title already is the page heading.
+            'showheading' => !empty($this->scope->courseid),
             'countline' => overview::count_line($this->get_count_string($total), $courses),
             'print' => $this->print,
             'toolbar' => $this->export_toolbar(),

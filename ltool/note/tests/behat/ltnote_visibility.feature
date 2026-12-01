@@ -54,7 +54,7 @@ Feature: Check the Note ltool add/edit delete and list viewes.
     And I press "Save changes"
     Then I follow "Profile" in the user menu
     And I click on "Notes" "link" in the "//section[contains(@class, 'node_category')][.//h3[contains(., 'Learning Tools')]]" "xpath_element"
-    Then I should see "My notes" in the ".ltool-overview-heading" "css_element"
+    Then I should see "My notes" in the "#page-header" "css_element"
     And I should see "Test note 1"
     And I should see "Test note 2"
     And I should see "2 notes"

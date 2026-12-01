@@ -31,7 +31,7 @@ Feature: The bookmarks overview page lists a learner's bookmarks
   Scenario: A learner sees, searches, filters and removes bookmarks
     Given I log in as "student1"
     When I visit "/local/learningtools/ltool/bookmarks/list.php"
-    Then I should see "My bookmarks" in the ".ltool-overview-heading" "css_element"
+    Then I should see "My bookmarks" in the "#page-header" "css_element"
     And I should see "3 bookmarks in 2 courses"
     And I should see "Photosynthesis basics" in the ".ltool-overview-item:nth-child(1)" "css_element"
     And I should see "Biology 101" in the ".ltool-overview-item:nth-child(1) .ltool-overview-item-meta" "css_element"

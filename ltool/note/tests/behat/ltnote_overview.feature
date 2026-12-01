@@ -32,7 +32,7 @@ Feature: The notes overview page lists a learner's notes
     Given I log in as "student1"
     And I follow "Profile" in the user menu
     When I click on "Notes" "link" in the "//section[contains(@class, 'node_category')][.//h3[contains(., 'Learning Tools')]]" "xpath_element"
-    Then I should see "My notes" in the ".ltool-overview-heading" "css_element"
+    Then I should see "My notes" in the "#page-header" "css_element"
     And I should see "3 notes in 2 courses"
     And "Today" "text" should appear before "Yesterday" "text"
     And I should see "Photosynthesis basics" in the ".ltool-overview-groups > .ltool-overview-group:nth-child(1)" "css_element"
@@ -41,11 +41,10 @@ Feature: The notes overview page lists a learner's notes
     And I should not see "BIO101: Photosynthesis basics"
     And ".page-header-image" "css_element" should not exist
     And "Message" "button" should not exist
-    When I click on "Bookmarks" "link" in the ".ltool-overview .nav-tabs" "css_element"
-    Then I should see "My bookmarks" in the ".ltool-overview-heading" "css_element"
+    And ".ltool-overview .nav-tabs" "css_element" should not exist
+    When I visit "/local/learningtools/ltool/bookmarks/list.php"
+    Then I should see "My bookmarks" in the "#page-header" "css_element"
     And I should see "No bookmarks yet"
-    And I click on "Notes" "link" in the ".ltool-overview .nav-tabs" "css_element"
-    And I should see "My notes" in the ".ltool-overview-heading" "css_element"
 
   @javascript
   Scenario: A learner searches, filters and groups the notes
@@ -83,7 +82,7 @@ Feature: The notes overview page lists a learner's notes
     And I set the field "noteeditor[text]" to "Chlorophyll absorbs red and blue light"
     And I press "Save changes"
     Then I should see "Chlorophyll absorbs red and blue light"
-    And I should see "My notes" in the ".ltool-overview-heading" "css_element"
+    And I should see "My notes" in the "#page-header" "css_element"
     When I open the action menu in ".ltool-overview-item:nth-child(1)" "css_element"
     And I choose "Delete" in the open action menu
     And I should see "Are you sure you want to permanently delete this note?"

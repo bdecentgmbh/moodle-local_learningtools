@@ -17,13 +17,13 @@
 {{!
     @template local_learningtools/overview
 
-    The notes or bookmarks overview page: tabs, heading, toolbar, grouped list, paging and empty state.
+    The notes or bookmarks overview page: heading (on course pages), count, toolbar, grouped list, paging and empty state.
 
     Example context (json):
     {
         "tool": "note",
-        "tabs": "",
         "heading": "My notes",
+        "showheading": false,
         "countline": "2 notes in 1 course",
         "print": false,
         "toolbar": {
@@ -69,10 +69,9 @@
 }}
 <div class="ltool-overview ltool-overview-{{tool}}{{#print}} ltool-overview-print{{/print}}">
     {{^print}}
-        {{{tabs}}}
         <div class="ltool-overview-header">
             <div class="ltool-overview-title">
-                <h2 class="ltool-overview-heading">{{heading}}</h2>
+                {{#showheading}}<h2 class="ltool-overview-heading">{{heading}}</h2>{{/showheading}}
                 <p class="ltool-overview-count">{{countline}}</p>
             </div>
             {{#toolbar}}{{#printurl}}
