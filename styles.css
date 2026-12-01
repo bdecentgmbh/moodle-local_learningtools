@@ -86,6 +86,34 @@ body.local-learningtools.scrolled #goto-top-link,
     transition: all .5s ease;
 }
 
+/*
+ * With many tools on a short window the open list would run under the navbar, out of reach:
+ * it scrolls below the navbar instead. The scroll box would clip the hover labels and the shadows,
+ * so it reaches into a gutter on the label side that lets clicks pass through to the page.
+ */
+.learningtools-action-info .floating-button .list-learningtools.show:not(.lt-drawer-tools) {
+    max-height: calc(100vh - var(--navbar-height, 60px) - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    margin-left: -200px;
+    padding-left: 200px;
+    margin-right: -10px;
+    padding-right: 10px;
+    pointer-events: none;
+}
+
+.learningtools-action-info .floating-button .list-learningtools.show:not(.lt-drawer-tools) > div {
+    pointer-events: auto;
+}
+
+.learningtools-action-info.floating-button-left .floating-button .list-learningtools.show:not(.lt-drawer-tools) {
+    margin-left: -10px;
+    padding-left: 10px;
+    margin-right: -200px;
+    padding-right: 200px;
+}
+
 .learningtools-action-info .floating-button > div > div {
     margin-bottom: 5px;
     position: relative;
