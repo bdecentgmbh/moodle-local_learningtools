@@ -44,6 +44,10 @@ function ltool_bookmarks_myprofile_navigation(tree $tree, $user, $iscurrentuser,
     $userid = optional_param('id', 0, PARAM_INT);
     if (ltool_bookmarks_is_bookmarks_status()) {
         if ($iscurrentuser) {
+            // The learners' own bookmarks page can be switched off.
+            if (!\local_learningtools\overview::page_enabled('bookmarks')) {
+                return true;
+            }
             if (!empty($course)) {
                 $coursecontext = context_course::instance($course->id);
                 $bookmarksurl = new moodle_url('/local/learningtools/ltool/bookmarks/list.php', ['courseid' => $course->id,
@@ -169,11 +173,7 @@ function ltool_bookmarks_user_save_bookmarks($contextid, $data) {
             ],
         ]);
         $event->trigger();
-        if ($itemtype == 'chapter') {
-            $bookmarksmsg = get_string('successchapterbookmarkmessage', 'local_learningtools');
-        } else {
-            $bookmarksmsg = get_string('successbookmarkmessage', 'local_learningtools');
-        }
+        $bookmarksmsg = ltool_bookmarks_saved_message($itemtype == 'chapter', true);
         $bookmarksstatus = !empty($bookmarksrecord) ? true : false;
         $notificationtype = 'success';
     } else {
@@ -204,11 +204,7 @@ function ltool_bookmarks_user_save_bookmarks($contextid, $data) {
 
         $event->trigger();
         $bookmarksstatus = false;
-        if ($itemtype == 'chapter') {
-            $bookmarksmsg = get_string('removechapterbookmarkmessage', 'local_learningtools');
-        } else {
-            $bookmarksmsg = get_string('removebookmarkmessage', 'local_learningtools');
-        }
+        $bookmarksmsg = ltool_bookmarks_saved_message($itemtype == 'chapter', false);
         $notificationtype = 'info';
     }
     return ['bookmarksstatus' => $bookmarksstatus, 'bookmarksmsg' => $bookmarksmsg, 'notificationtype' => $notificationtype];
@@ -332,4 +328,22 @@ function ltool_bookmarks_get_bookmarks_module_coursesection($data) {
     $coursename = local_learningtools_get_course_name($data->courseid);
     $section = local_learningtools_get_mod_section($data->courseid, $data->coursemodule);
     return $coursename . ' / ' . $section;
+}
+
+/**
+ * The message after a bookmark is added or removed.
+ *
+ * It only points to the bookmarks page (Profile > Learning Tools > Bookmarks) when that page is enabled.
+ *
+ * @param bool $chapter whether a Content Designer chapter was bookmarked
+ * @param bool $added added or removed
+ * @return string
+ */
+function ltool_bookmarks_saved_message(bool $chapter, bool $added): string {
+    if (\local_learningtools\overview::page_enabled('bookmarks')) {
+        $identifier = ($added ? 'success' : 'remove') . ($chapter ? 'chapter' : '') . 'bookmarkmessage';
+        return get_string($identifier, 'local_learningtools');
+    }
+    $identifier = ($chapter ? 'chapterbookmark' : 'bookmark') . ($added ? 'added' : 'removed');
+    return get_string($identifier, 'ltool_bookmarks');
 }

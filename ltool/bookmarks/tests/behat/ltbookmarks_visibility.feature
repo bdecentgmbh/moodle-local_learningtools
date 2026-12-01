@@ -27,7 +27,7 @@ Feature: Check the Bookmarks ltool add/edit delete and list viewes.
     And ".fa-bookmark.marked" "css_element" should exist
     Then I click on "#ltbookmarksinfo" "css_element"
     And ".fa-bookmark.marked" "css_element" should not exist
-    And I should see "This page bookmark removed"
+    And I should see "The bookmark for this page has been removed."
     And I log out
 
   @javascript
@@ -44,7 +44,8 @@ Feature: Check the Bookmarks ltool add/edit delete and list viewes.
     Then I should see "This page has been bookmarked."
     # List page.
     Then I follow "Profile" in the user menu
-    And I click on "Bookmarks" "link"
-    # Then I click on "#notessorttype" "css_element"
-    Then I should see "Dashboard" in the ".course-item" "css_element"
-    And I should see "Course: Course 1"
+    And I click on "Bookmarks" "link" in the "//section[contains(@class, 'node_category')][.//h3[contains(., 'Learning Tools')]]" "xpath_element"
+    Then I should see "My bookmarks" in the ".ltool-overview-heading" "css_element"
+    And I should see "2 bookmarks in 1 course"
+    And I should see "Course 1" in the ".ltool-overview-item:nth-child(1)" "css_element"
+    And I should see "Dashboard" in the ".ltool-overview-item:nth-child(2)" "css_element"
