@@ -159,3 +159,26 @@ function ltool_focus_pluginfile($course, $cm, $context, $filearea, $args, $force
 
     send_stored_file($file, null, 0, $forcedownload, $options);
 }
+
+/**
+ * Clear the "focusmodecss" setting where it still holds one of its former defaults.
+ *
+ * The focus mode styles moved to styles.css, and the setting now holds only additional CSS. Its
+ * former defaults hide the whole page on Moodle 4.5 and later. CSS an admin wrote is kept. The
+ * stylesheet file is rebuilt: there is none when there is no additional CSS.
+ *
+ * @return void
+ */
+function ltool_focus_clear_former_default_css() {
+    // SHA-1 of the former defaults without whitespace.
+    $formerdefaults = [
+        '3e0ca041d565d0acf04b3b02ca2243de585a656d', // Version 1.1 (Moodle 4.0) and later.
+        '2ac7dbea56ebd3256ee3bb0c8ad5d091fd8a2e72', // Version 1.0.
+    ];
+    $css = (string) get_config('ltool_focus', 'focusmodecss');
+    if (in_array(sha1(preg_replace('/\s+/', '', $css)), $formerdefaults)) {
+        set_config('focusmodecss', '', 'ltool_focus');
+    }
+    get_file_storage()->delete_area_files(context_system::instance()->id, 'ltool_focus', 'focuscss');
+    ltool_focus_create_focus_temp_cssfile();
+}

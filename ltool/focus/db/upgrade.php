@@ -32,21 +32,9 @@ function xmldb_ltool_focus_upgrade($oldversion) {
     global $CFG;
 
     if ($oldversion < 2026120100) {
-        // The focus mode styles moved to styles.css, and the "focusmodecss" setting now holds only
-        // additional CSS. Clear it where it still holds one of the former defaults (compared without
-        // whitespace), which hide the whole page on Moodle 4.5 and later; keep CSS an admin wrote.
+        // The focus mode styles moved to styles.css; the setting now holds only additional CSS.
         require_once($CFG->dirroot . '/local/learningtools/ltool/focus/lib.php');
-        $formerdefaults = [
-            '3e0ca041d565d0acf04b3b02ca2243de585a656d', // Version 1.1 (Moodle 4.0) and later.
-            '2ac7dbea56ebd3256ee3bb0c8ad5d091fd8a2e72', // Version 1.0.
-        ];
-        $css = (string) get_config('ltool_focus', 'focusmodecss');
-        if (in_array(sha1(preg_replace('/\s+/', '', $css)), $formerdefaults)) {
-            set_config('focusmodecss', '', 'ltool_focus');
-        }
-        // Rebuild the stylesheet file: none when there is no additional CSS.
-        get_file_storage()->delete_area_files(context_system::instance()->id, 'ltool_focus', 'focuscss');
-        ltool_focus_create_focus_temp_cssfile();
+        ltool_focus_clear_former_default_css();
 
         upgrade_plugin_savepoint(true, 2026120100, 'ltool', 'focus');
     }

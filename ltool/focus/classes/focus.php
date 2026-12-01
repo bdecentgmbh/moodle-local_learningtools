@@ -117,7 +117,7 @@ class focus extends \local_learningtools\learningtools {
      */
     public static function applies_to_page(): bool {
         global $PAGE;
-        if (during_initial_install() || CLI_SCRIPT || AJAX_SCRIPT) {
+        if (during_initial_install() || AJAX_SCRIPT) {
             return false;
         }
         $excluded = ['embedded', 'popup', 'print', 'redirect', 'maintenance', 'secure', 'login', 'frametop'];

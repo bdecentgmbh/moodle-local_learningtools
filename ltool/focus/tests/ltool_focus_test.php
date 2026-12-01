@@ -112,11 +112,9 @@ final class ltool_focus_test extends \advanced_testcase {
     /**
      * The upgrade clears the former default CSS and keeps CSS an admin wrote.
      *
-     * @covers ::xmldb_ltool_focus_upgrade
+     * @covers ::ltool_focus_clear_former_default_css
      */
     public function test_upgrade_clears_former_default_css(): void {
-        global $CFG;
-        require_once($CFG->dirroot . '/local/learningtools/ltool/focus/db/upgrade.php');
         $formerdefault = "#page-footer, .navbar, #page.drawers {\n display: none;\n }\n .header-maxwidth, .secondary-navigation {\n"
             . " max-width: none;\n }\n #page.drawers {\n margin-top: 0;\n }\n"
             . " .pagelayout-standard #page.drawers .main-inner, body.limitedwidth #page.drawers .main-inner {\n"
@@ -125,11 +123,11 @@ final class ltool_focus_test extends \advanced_testcase {
             . " transition: width .5s;\n }\n @media (min-width: 768px ) {\n body.drawer-open-left {\n"
             . " transition: margin-left .5s;\n margin-left: 0;\n }\n }";
         set_config('focusmodecss', $formerdefault, 'ltool_focus');
-        xmldb_ltool_focus_upgrade(2024120300);
+        ltool_focus_clear_former_default_css();
         $this->assertSame('', get_config('ltool_focus', 'focusmodecss'));
 
         set_config('focusmodecss', '.mine { color: red; }', 'ltool_focus');
-        xmldb_ltool_focus_upgrade(2024120300);
+        ltool_focus_clear_former_default_css();
         $this->assertSame('.mine { color: red; }', get_config('ltool_focus', 'focusmodecss'));
     }
 }
