@@ -27,7 +27,8 @@
  * @return bool
  */
 function xmldb_ltool_note_upgrade($oldversion) {
-    global $DB;
+    global $CFG, $DB;
+    require_once($CFG->dirroot . '/local/learningtools/ltool/note/db/upgradelib.php');
     $dbman = $DB->get_manager();
     if ($oldversion < 2021102700) {
         $table = new xmldb_table('learningtools_note');
@@ -110,6 +111,13 @@ function xmldb_ltool_note_upgrade($oldversion) {
 
          // Savepoint reached.
         upgrade_plugin_savepoint(true, 2025061800, 'ltool', 'note');
+    }
+
+    if ($oldversion < 2026120300) {
+        // Match install.xml (itemtype char(255) nullable) and use '' for normal pages instead of 'page'.
+        ltool_note_upgrade_fix_itemtype_schema();
+        ltool_note_upgrade_fix_page_itemtype();
+        upgrade_plugin_savepoint(true, 2026120300, 'ltool', 'note');
     }
 
     return true;
