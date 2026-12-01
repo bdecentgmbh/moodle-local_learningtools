@@ -61,6 +61,7 @@ $string['privacy:metadata:bookmarks:timecreated'] = 'The time the bookmark was c
 $string['privacy:metadata:bookmarks:timemodified'] = 'The time the bookmark was last modified';
 $string['privacy:metadata:bookmarks:userid'] = 'The ID of the user who created the bookmark';
 $string['privacy:metadata:bookmarksmetadata'] = 'Information about the pages a user has bookmarked.';
+$string['privacy:metadata:preference:sort'] = 'The sort order the user last chose on the bookmarks page';
 $string['privacybookmarks'] = 'Learning Tools - Bookmarks';
 $string['removebookmark'] = 'Remove bookmark: {$a}';
 $string['savedtime'] = 'saved {$a}';

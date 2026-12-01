@@ -66,6 +66,19 @@ Feature: The notes overview page lists a learner's notes
     When I set the field "Sort by" to "Oldest first"
     And I set the field "Group by" to "Date"
     Then "Quadratic formula" "text" should appear before "Chlorophyll absorbs light" "text"
+    # The chosen sort order and grouping are remembered.
+    And I set the field "Group by" to "Course"
+    When I visit "/local/learningtools/ltool/note/list.php"
+    Then the field "Sort by" matches value "Oldest first"
+    And the field "Group by" matches value "Course"
+
+  @javascript
+  Scenario: The admin sets the default sort order of the notes page
+    Given the following config values are set as admin:
+      | defaultsort | oldest | ltool_note |
+    And I am on the "student1" "user > profile" page logged in as "student1"
+    When I visit "/local/learningtools/ltool/note/list.php"
+    Then the field "Sort by" matches value "Oldest first"
 
   @javascript
   Scenario: A learner edits, excludes from print and deletes a note from the actions menu

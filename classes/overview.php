@@ -401,6 +401,60 @@ class overview {
         return $items;
     }
 
+    /** @var string[] Sort orders of the overview lists. */
+    public const SORTS = ['newest', 'oldest', 'course'];
+
+    /**
+     * A sort order or grouping of an overview list: chosen now (and then remembered), remembered, or the default.
+     *
+     * The user's choice is kept in the user preference ltool_{tool}_{name}, e.g. ltool_note_sort.
+     *
+     * @param string $tool note or bookmarks
+     * @param string $name url parameter and preference suffix: sort or group
+     * @param string[] $allowed allowed values, the first is the fallback
+     * @param string $default default value, e.g. from the admin setting
+     * @return string
+     */
+    public static function get_remembered_option(string $tool, string $name, array $allowed, string $default): string {
+        $preference = 'ltool_' . $tool . '_' . $name;
+        $value = optional_param($name, '', PARAM_ALPHA);
+        if (in_array($value, $allowed, true)) {
+            if (get_user_preferences($preference) !== $value) {
+                set_user_preference($preference, $value);
+            }
+            return $value;
+        }
+        $value = get_user_preferences($preference);
+        if (in_array($value, $allowed, true)) {
+            return $value;
+        }
+        return in_array($default, $allowed, true) ? $default : reset($allowed);
+    }
+
+    /**
+     * The admin's default sort order of an overview list.
+     *
+     * @param string $tool note or bookmarks
+     * @return string
+     */
+    public static function get_default_sort(string $tool): string {
+        $sort = (string) get_config('ltool_' . $tool, 'defaultsort');
+        return in_array($sort, self::SORTS, true) ? $sort : 'newest';
+    }
+
+    /**
+     * Admin setting choices of the default sort order.
+     *
+     * @return array
+     */
+    public static function get_sort_choices(): array {
+        $choices = [];
+        foreach (self::SORTS as $value) {
+            $choices[$value] = get_string('sort' . $value, 'local_learningtools');
+        }
+        return $choices;
+    }
+
     /**
      * Template context of the select options of the sort menu.
      *
@@ -409,7 +463,7 @@ class overview {
      */
     public static function sort_options(string $sort): array {
         $options = [];
-        foreach (['newest', 'oldest', 'course'] as $value) {
+        foreach (self::SORTS as $value) {
             $options[] = [
                 'value' => $value,
                 'name' => get_string('sort' . $value, 'local_learningtools'),

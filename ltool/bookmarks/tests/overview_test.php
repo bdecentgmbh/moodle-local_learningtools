@@ -170,4 +170,39 @@ final class overview_test extends \advanced_testcase {
         );
         $this->assertSame(get_string('page'), overview::clean_pagetitle(' | '));
     }
+
+    /**
+     * The sort order: the admin default until the user chooses one, then the user's choice (GitHub #20).
+     */
+    public function test_sort_default_and_remembered(): void {
+        $tool = 'bookmarks';
+        $get = fn() => overview::get_remembered_option($tool, 'sort', overview::SORTS, overview::get_default_sort($tool));
+        $this->assertSame('newest', $get());
+
+        set_config('defaultsort', 'oldest', 'ltool_bookmarks');
+        $this->assertSame('oldest', $get());
+
+        // A chosen sort order is used and remembered.
+        $_GET['sort'] = 'course';
+        $this->assertSame('course', $get());
+        unset($_GET['sort']);
+        $this->assertSame('course', get_user_preferences('ltool_bookmarks_sort'));
+        $this->assertSame('course', $get());
+
+        // Unknown values are ignored and not remembered.
+        $_GET['sort'] = 'random';
+        $this->assertSame('course', $get());
+        unset($_GET['sort']);
+        $this->assertSame('course', get_user_preferences('ltool_bookmarks_sort'));
+
+        // Another user still gets the admin default.
+        $this->setUser($this->getDataGenerator()->create_user());
+        $this->assertSame('oldest', $get());
+
+        // The preference is part of the privacy export.
+        \ltool_bookmarks\privacy\provider::export_user_preferences($this->student->id);
+        $prefs = \core_privacy\local\request\writer::with_context(\context_system::instance())
+            ->get_user_preferences('ltool_bookmarks');
+        $this->assertSame('course', $prefs->ltool_bookmarks_sort->value);
+    }
 }

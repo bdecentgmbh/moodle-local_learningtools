@@ -39,7 +39,12 @@ $confirm = optional_param('confirm', '', PARAM_ALPHANUM);
 $filters = [
     'search' => optional_param('search', '', PARAM_TEXT),
     'courseid' => optional_param('selectcourse', 0, PARAM_INT),
-    'sort' => optional_param('sort', 'newest', PARAM_ALPHA),
+    'sort' => overview::get_remembered_option(
+        'bookmarks',
+        'sort',
+        overview::SORTS,
+        overview::get_default_sort('bookmarks')
+    ),
     'page' => optional_param('page', 0, PARAM_INT),
 ];
 

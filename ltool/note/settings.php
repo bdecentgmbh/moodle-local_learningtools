@@ -56,6 +56,19 @@ if ($hassiteconfig) {
     $setting = new admin_setting_configcheckbox($name, $title, $description, 1);
     $page->add($setting);
 
+    // Sort order of the overview page until a user chooses one (each user's choice is remembered).
+    $name = "ltool_note/defaultsort";
+    $title = get_string('defaultsort', 'local_learningtools');
+    $description = get_string('defaultsort_desc', 'local_learningtools');
+    $setting = new admin_setting_configselect(
+        $name,
+        $title,
+        $description,
+        'newest',
+        \local_learningtools\overview::get_sort_choices()
+    );
+    $page->add($setting);
+
     // Long notes are cut after this many lines, with "Show more" (0: always the full text).
     $name = "ltool_note/notelines";
     $title = get_string('notelines', 'ltool_note');

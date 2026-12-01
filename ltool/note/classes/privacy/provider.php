@@ -40,7 +40,8 @@ use core_privacy\local\request\writer;
 class provider implements
     \core_privacy\local\metadata\provider,
     \core_privacy\local\request\core_userlist_provider,
-    \core_privacy\local\request\plugin\provider {
+    \core_privacy\local\request\plugin\provider,
+    \core_privacy\local\request\user_preference_provider {
     /**
      * Get list of the data privacy summary meta strings.
      *
@@ -65,6 +66,8 @@ class provider implements
             'timemodified' => 'privacy:metadata:note:timemodified',
         ];
         $collection->add_database_table('ltool_note_data', $notemetadata, 'privacy:metadata:notemetadata');
+        $collection->add_user_preference('ltool_note_sort', 'privacy:metadata:preference:sort');
+        $collection->add_user_preference('ltool_note_group', 'privacy:metadata:preference:group');
 
         return $collection;
     }
@@ -221,6 +224,25 @@ class provider implements
             $contextdata = helper::get_context_data($context, $user);
             $contextdata = (object)array_merge((array)$contextdata, $exportdata);
             writer::with_context($context)->export_data([get_string('privacynote', 'ltool_note') . ' ' . $user->id], $contextdata);
+        }
+    }
+
+    /**
+     * Export the user's choices of sort order and grouping on the notes page.
+     *
+     * @param int $userid
+     */
+    public static function export_user_preferences(int $userid) {
+        foreach (['sort', 'group'] as $name) {
+            $value = get_user_preferences('ltool_note_' . $name, null, $userid);
+            if ($value !== null) {
+                writer::export_user_preference(
+                    'ltool_note',
+                    'ltool_note_' . $name,
+                    $value,
+                    get_string('privacy:metadata:preference:' . $name, 'ltool_note')
+                );
+            }
         }
     }
 }

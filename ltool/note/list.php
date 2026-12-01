@@ -41,8 +41,8 @@ $noteid = optional_param('noteid', 0, PARAM_INT);
 $filters = [
     'search' => optional_param('search', '', PARAM_TEXT),
     'courseid' => optional_param('selectcourse', 0, PARAM_INT),
-    'sort' => optional_param('sort', 'newest', PARAM_ALPHA),
-    'group' => optional_param('group', 'date', PARAM_ALPHA),
+    'sort' => overview::get_remembered_option('note', 'sort', overview::SORTS, overview::get_default_sort('note')),
+    'group' => overview::get_remembered_option('note', 'group', ['date', 'course'], 'date'),
     'page' => optional_param('page', 0, PARAM_INT),
 ];
 

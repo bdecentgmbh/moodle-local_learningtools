@@ -16,12 +16,14 @@ Supports Moodle 4.5 to 5.3.
 - **Report** tool: report a problem with a page (content, question, accessibility) to the course's teachers
   or support, with a review step. LT-372
 - **Information** tool, formerly pro, is now free.
-- **My notes and My bookmarks pages** rebuilt as one "My learning tools" area with Notes | Bookmarks tabs:
-  plain heading with a count, search, course filter, sorting, notes grouped by day (in the user's timezone)
+- **My notes and My bookmarks pages** rebuilt: a heading with a count, search, course filter, sorting,
+  notes grouped by day (in the user's timezone)
   or by course, names taken from the activity, section or course, an actions menu per note (edit, delete,
   include in or exclude from print, open page) and print layout. Follows the theme, including dark mode. LT-386
 - **Notes page** and **Bookmarks page** settings: switch off the learners' own overview pages; their links
   disappear, teachers and parents keep their views. LT-386
+- **Default sort order** settings for the notes and bookmarks pages; each user's last sort order (and grouping
+  of notes) is remembered. GitHub #20, LT-392
 - Notes in the drawer and the Take notes dialog have the same actions menu. LT-386
 
 ### Improved
