@@ -31,6 +31,7 @@ $string['note:manageownnote'] = "Manage own notes";
 $string['note:viewnote'] = "View other users' notes";
 $string['note:viewownnote'] = "View own notes";
 $string['notes'] = "Notes";
+$string['pagenotescount'] = 'Notes on this page: {$a}';
 $string['pluginname'] = "Learning Tools Note";
 $string['print'] = 'Print';
 $string['printnotes'] = 'My notes';

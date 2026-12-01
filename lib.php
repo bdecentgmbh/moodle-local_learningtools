@@ -640,12 +640,23 @@ function local_learningtools_get_learningtools_info() {
     $positionclass = local_learningtools_get_fab_container_class(local_learningtools_get_button_position());
     $content .= html_writer::start_tag('div', ['class' => trim('learningtools-action-info ' . $positionclass)]);
     $content .= html_writer::start_tag('div', ['class' => "floating-button $stickyclass"]);
-    $content .= html_writer::start_tag('div', ['class' => 'list-learningtools']);
+    $content .= html_writer::start_tag('div', ['class' => 'list-learningtools', 'id' => 'learningtools-list']);
     $content .= $contentinner;
     $content .= html_writer::end_tag('div');
-            $content .= html_writer::start_tag('button', ["class" => "btn btn-primary",
-            'id' => 'tool-action-button', 'style' => "background:$fabbackiconcolor;"]);
-    $content .= html_writer::start_tag('i', ['class' => $fabiconclass, 'style' => "color:$fabiconcolor;"]);
+    $content .= html_writer::start_tag('button', [
+        'type' => 'button',
+        'class' => 'btn btn-primary',
+        'id' => 'tool-action-button',
+        'style' => "background:$fabbackiconcolor;",
+        'aria-label' => get_string('learningtools', 'local_learningtools'),
+        'aria-controls' => 'learningtools-list',
+        'aria-expanded' => 'false',
+    ]);
+    $content .= html_writer::start_tag('i', [
+        'class' => $fabiconclass,
+        'style' => "color:$fabiconcolor;",
+        'aria-hidden' => 'true',
+    ]);
     $content .= html_writer::end_tag('i');
     $content .= html_writer::end_tag("button");
         $content .= html_writer::start_tag('div', ['class' => 'sticky-tools-list']);

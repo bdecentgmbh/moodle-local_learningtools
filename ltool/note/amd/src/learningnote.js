@@ -257,15 +257,34 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
                 params.itemid = 0;
                 modalshowHandler(contextid, params);
             });
-            // Hover color.
+            // Hover color of the floating button's label (the drawer has its own styles).
             var notehovercolor = notesinfo.getAttribute("data-hovercolor");
             var notefontcolor = notesinfo.getAttribute("data-fontcolor");
-            if (notehovercolor && notefontcolor) {
+            var notelabel = document.querySelector('#ltnoteinfo p');
+            if (notehovercolor && notefontcolor && notelabel && notesinfo.closest('.floating-button')) {
                 notesinfo.addEventListener("mouseover", function() {
-                    document.querySelector('#ltnoteinfo p').style.background = notehovercolor;
-                    document.querySelector('#ltnoteinfo p').style.color = notefontcolor;
+                    notelabel.style.background = notehovercolor;
+                    notelabel.style.color = notefontcolor;
+                });
+                notesinfo.addEventListener("mouseout", function() {
+                    notelabel.style.background = '';
+                    notelabel.style.color = '';
                 });
             }
+        }
+    }
+
+    /**
+     * Tell screen reader users how many notes the page has, after a note was saved.
+     * @param {int} count number of the user's notes on this page
+     */
+    function updateNoteCount(count) {
+        var description = document.getElementById('ltnote-countdesc');
+        if (description) {
+            String.get_string('pagenotescount', 'ltool_note', count).then(function(text) {
+                description.textContent = text;
+                return text;
+            }).catch(notification.exception);
         }
     }
 
@@ -339,6 +358,7 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
                             noteinfo.classList.add('ticked');
                         }
                         noteinfo.innerHTML = response;
+                        updateNoteCount(response);
                     }
                 }
 

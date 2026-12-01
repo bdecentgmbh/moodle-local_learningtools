@@ -77,18 +77,23 @@ const setFocusMode = (enabled) => {
 };
 
 /**
- * Show the tool's colours on hover, like the other tools of the floating button.
+ * Show the tool's colours on the floating button's label while the pointer is on the button, like
+ * the other tools. The drawer has its own styles, so the label there is left alone.
  *
  * @param {MouseEvent} e
  */
 const hoverColours = (e) => {
     const button = e.target.closest(SELECTORS.TOGGLE);
-    const label = button?.closest(SELECTORS.TOOL)?.querySelector('p');
+    if (!button?.closest('.floating-button')) {
+        return;
+    }
+    const label = button.closest(SELECTORS.TOOL)?.querySelector('p');
     if (!label || !button.dataset.hovercolor || !button.dataset.fontcolor) {
         return;
     }
-    label.style.background = button.dataset.hovercolor;
-    label.style.color = button.dataset.fontcolor;
+    const hovered = e.type === 'mouseover';
+    label.style.background = hovered ? button.dataset.hovercolor : '';
+    label.style.color = hovered ? button.dataset.fontcolor : '';
 };
 
 /**
@@ -118,4 +123,5 @@ export const init = () => {
     });
 
     document.addEventListener('mouseover', hoverColours);
+    document.addEventListener('mouseout', hoverColours);
 };

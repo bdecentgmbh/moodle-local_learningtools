@@ -32,13 +32,18 @@
         var self = this;
         var scheduleInfo = document.querySelector(".ltoolschedule-info #ltoolschedule-action");
         if (scheduleInfo) {
-            // Hover color.
+            // Hover color of the floating button's label (the drawer has its own styles).
             var schedulehovercolor = scheduleInfo.getAttribute("data-hovercolor");
             var schedulefontcolor = scheduleInfo.getAttribute("data-fontcolor");
-            if (schedulehovercolor && schedulefontcolor) {
+            var schedulelabel = document.querySelector('#ltoolschedule-info p');
+            if (schedulehovercolor && schedulefontcolor && schedulelabel && scheduleInfo.closest('.floating-button')) {
                 scheduleInfo.addEventListener("mouseover", function() {
-                    document.querySelector('#ltoolschedule-info p').style.background = schedulehovercolor;
-                    document.querySelector('#ltoolschedule-info p').style.color = schedulefontcolor;
+                    schedulelabel.style.background = schedulehovercolor;
+                    schedulelabel.style.color = schedulefontcolor;
+                });
+                scheduleInfo.addEventListener("mouseout", function() {
+                    schedulelabel.style.background = '';
+                    schedulelabel.style.color = '';
                 });
             }
             scheduleInfo.addEventListener('click', function() {

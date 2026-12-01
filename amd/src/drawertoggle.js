@@ -268,6 +268,13 @@ define([
                     badge.classList.add('ticked');
                     badge.innerHTML = response;
                 }
+                var countDescription = document.getElementById('ltnote-countdesc');
+                if (countDescription && response) {
+                    Str.get_string('pagenotescount', 'ltool_note', response).then(function(text) {
+                        countDescription.textContent = text;
+                        return text;
+                    }).catch(Notification.exception);
+                }
                 Notify.show(Str.get_string('successnotemessage', 'local_learningtools'), 'success');
                 // Close the compose box and reload the notes so the freshly saved note appears.
                 var drawerContent = document.querySelector(SELECTORS.drawer);
