@@ -106,7 +106,8 @@ define([
         Str.get_strings([
             {key: 'submitreport', component: 'ltool_report'},
             {key: 'continuereport', component: 'ltool_report'},
-            {key: 'confirmsend', component: 'ltool_report'}
+            {key: 'confirmsend', component: 'ltool_report'},
+            {key: 'back', component: 'ltool_report'}
         ]).then(function(strings) {
             return ModalSaveCancel.create({
                 title: strings[0],
@@ -117,6 +118,10 @@ define([
                 var step = 'form';
                 var submitting = false;
                 modal.setSaveButtonText(strings[1]);
+                // Back to the form, in the footer before Cancel; shown in the review step only.
+                var backbutton = $('<button type="button" class="btn btn-secondary ltreport-back" hidden></button>');
+                backbutton.text(strings[3]);
+                modal.getFooter().prepend(backbutton);
                 modal.show();
 
                 root.on(ModalEvents.hidden, function() {
@@ -140,6 +145,7 @@ define([
                 // Return from the review step to the form, with the focus on its first field.
                 root.on('click', '.ltreport-back', function() {
                     step = 'form';
+                    backbutton.attr('hidden', 'hidden');
                     root.find('.ltreport-step-review').attr('hidden', 'hidden');
                     root.find('.ltreport-step-form').removeAttr('hidden');
                     modal.setSaveButtonText(strings[1]);
@@ -169,6 +175,7 @@ define([
                         root.find('.ltreport-review-link').text(params.pageurl).attr('href', params.pageurl);
                         root.find('.ltreport-step-form').attr('hidden', 'hidden');
                         root.find('.ltreport-step-review').removeAttr('hidden');
+                        backbutton.removeAttr('hidden');
                         step = 'review';
                         modal.setSaveButtonText(strings[2]);
                         return;

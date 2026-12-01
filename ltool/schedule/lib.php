@@ -44,21 +44,35 @@ class ltool_schedule_editbox extends moodleform {
 
         $mform = $this->_form;
         // Title.
-        $mform->addElement('text', 'schedulename', get_string('eventname', 'calendar'), 'size="50"');
+        $mform->addElement('text', 'schedulename', get_string('schedulename', 'ltool_schedule'), 'size="50"');
         $mform->setDefault('schedulename', $pagetitle);
         $mform->addRule('schedulename', get_string('required'), 'required', null, 'client');
         $mform->setType('schedulename', PARAM_TEXT);
+        $mform->addHelpButton('schedulename', 'schedulename', 'ltool_schedule');
 
         // Event time start field.
-        $mform->addElement('date_time_selector', 'scheduletimestart', get_string('date'), ['defaulttime' => time()]);
+        $mform->addElement(
+            'date_time_selector',
+            'scheduletimestart',
+            get_string('scheduletimestart', 'ltool_schedule'),
+            ['defaulttime' => time()]
+        );
+        $mform->addHelpButton('scheduletimestart', 'scheduletimestart', 'ltool_schedule');
 
         // Description.
-        $mform->addElement('textarea', 'scheduledesc', get_string('description'), 'wrap="virtual" rows="8" cols="60"');
+        $mform->addElement(
+            'textarea',
+            'scheduledesc',
+            get_string('scheduledesc', 'ltool_schedule'),
+            'wrap="virtual" rows="8" cols="60"'
+        );
         $mform->setType('scheduledesc', PARAM_TEXT);
+        $mform->addHelpButton('scheduledesc', 'scheduledesc', 'ltool_schedule');
 
         // Duration.
-        $mform->addElement('text', 'scheduleduration', get_string('durationminutes', 'calendar'));
+        $mform->addElement('text', 'scheduleduration', get_string('scheduleduration', 'ltool_schedule'));
         $mform->setType('scheduleduration', PARAM_INT);
+        $mform->addHelpButton('scheduleduration', 'scheduleduration', 'ltool_schedule');
 
         $mform->addElement('hidden', 'user');
         $mform->setDefault('user', $user);

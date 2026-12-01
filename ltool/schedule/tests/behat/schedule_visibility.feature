@@ -42,7 +42,7 @@ Feature: Check the schedule ltool workflow.
     And I set the following fields to these values:
     | Event title | Test schedule event |
     | Description | Wait, this event isn't that great. |
-    And I press "Save changes"
+    And I press "Add to calendar"
     And I am on "Course 1" course homepage
     And I check schedule event
     Then I should see "Test schedule event"

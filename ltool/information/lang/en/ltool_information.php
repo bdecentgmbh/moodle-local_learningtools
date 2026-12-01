@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Ltool plugin " Information Tool" - string file.
+ * Ltool plugin "Information" - string file.
  *
  * @package   ltool_information
  * @copyright bdecent GmbH 2021
@@ -24,6 +24,6 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['information:createinformation'] = "Create the Information tool";
+$string['information:createinformation'] = 'Use the information tool';
 $string['pluginname'] = 'Information';
-$string['privacy:metadata'] = 'The Information tool only displays existing course data.';
+$string['privacy:metadata'] = 'The information tool only displays existing course data.';

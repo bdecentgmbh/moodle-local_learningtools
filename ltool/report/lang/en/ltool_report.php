@@ -36,6 +36,9 @@ $string['invalidissuetype'] = 'Invalid issue type.';
 $string['issuetype'] = 'Issue type';
 $string['issuetype_accessibility'] = 'Accessibility problem';
 $string['issuetype_content'] = 'Content error';
+$string['issuetype_help'] = 'Choose what kind of issue you are reporting. Each type goes to different people, depending on the settings of the site: usually technical issues and accessibility problems go to the site support team, and questions and content errors to the teachers responsible for this page. The text below the field tells you who receives your report.
+
+You review the report before it is sent. A link to this page is included, and you receive a copy. The number of reports you can send per hour may be limited.';
 $string['issuetype_question'] = 'General question';
 $string['issuetype_technical'] = 'Technical issue';
 $string['issuetypedesc_accessibility'] = 'For barriers that make this page hard to use, for example with a keyboard or a screen reader. Accessibility problems are sent to the site support team.';
@@ -81,7 +84,7 @@ $string['privacy:metadata:reportmetadata'] = 'Information about issue reports su
 $string['privacyreport'] = 'Learning Tools - Report';
 $string['ratelimit'] = 'Reports per user per hour';
 $string['ratelimit_desc'] = 'How many reports a user can send within an hour. Further reports are refused with a message until an hour has passed. 0 means unlimited.';
-$string['ratelimitreached'] = 'You have already sent {$a} reports within the last hour. Please try again later.';
+$string['ratelimitreached'] = 'You have already sent {$a} reports within the last hour. Try again later.';
 $string['report'] = 'Report';
 $string['report:createreport'] = 'Submit an issue report';
 $string['report:receivereport'] = 'Receive issue reports';

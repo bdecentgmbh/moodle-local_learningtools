@@ -55,11 +55,15 @@
 
     LearningToolSchedule.prototype.displaySchedulebox = function(params) {
         var self = this;
-        var strschedule = String.get_string('schedule', 'local_learningtools');
-        $.when(strschedule).done(function(localizedTitle) {
+        var strschedule = String.get_strings([
+            {key: 'schedule', component: 'local_learningtools'},
+            {key: 'addtocalendar', component: 'ltool_schedule'}
+        ]);
+        $.when(strschedule).done(function(strings) {
             ModalSaveCancel.create({
-                title: localizedTitle,
+                title: strings[0],
                 body: self.getScheduleAction(params),
+                buttons: {save: strings[1]},
                 large: true
             }).then(function(modal) {
                 modal.getRoot().on(ModalEvents.save, e => {

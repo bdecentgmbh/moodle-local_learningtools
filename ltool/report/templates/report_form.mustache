@@ -19,6 +19,7 @@
 
     The issue report form (step 1) and read-only review (step 2) shown inside the Report modal.
     Only enabled issue types are listed, each with a description explaining who receives it.
+    The Back button of the review step is added to the modal footer by ltool_report/learningreport.
 
     Example context (json):
     {
@@ -26,13 +27,17 @@
             {"type": "technical", "label": "Technical issue", "description": "Sent to the support team."},
             {"type": "question", "label": "General question", "description": "Sent to your teachers."}
         ],
-        "selectclass": "form-select"
+        "selectclass": "form-select",
+        "issuetypehelp": ""
     }
 }}
 <div class="ltreport-form">
     <div class="ltreport-step ltreport-step-form" data-step="form">
         <div class="mb-3 form-group">
-            <label class="form-label d-block" for="ltreport-issuetype">{{#str}}issuetype, ltool_report{{/str}} <span class="text-danger" title="{{#str}}required{{/str}}">*</span></label>
+            <div class="d-flex align-items-center mb-2">
+                <label class="form-label mb-0" for="ltreport-issuetype">{{#str}}issuetype, ltool_report{{/str}} <span class="text-danger" title="{{#str}}required{{/str}}">*</span></label>
+                {{{issuetypehelp}}}
+            </div>
             <select class="{{selectclass}}" id="ltreport-issuetype" name="issuetype" required>
                 <option value="">{{#str}}selectissuetype, ltool_report{{/str}}</option>
                 {{#issuetypes}}
@@ -59,6 +64,5 @@
             <dt class="col-sm-3">{{#str}}reportedpage, ltool_report{{/str}}</dt>
             <dd class="col-sm-9"><a class="ltreport-review-link" href="#" target="_blank" rel="noopener noreferrer"></a></dd>
         </dl>
-        <button type="button" class="btn btn-secondary ltreport-back">{{#str}}back, ltool_report{{/str}}</button>
     </div>
 </div>

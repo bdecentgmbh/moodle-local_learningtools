@@ -324,6 +324,7 @@ function ltool_report_output_fragment_get_report_form($args) {
     return $OUTPUT->render_from_template('ltool_report/report_form', [
         'issuetypes' => $issuetypes,
         'selectclass' => local_learningtools_select_class(),
+        'issuetypehelp' => $OUTPUT->help_icon('issuetype', 'ltool_report'),
     ]);
 }
 

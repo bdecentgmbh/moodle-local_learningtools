@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Ltool plugin "Resume Course Tools" - string file.
+ * Ltool plugin "Schedule" - string file.
  *
  * @package   ltool_schedule
  * @copyright bdecent GmbH 2021
@@ -24,6 +24,15 @@
 
 defined("MOODLE_INTERNAL") || die();
 
+$string['addtocalendar'] = 'Add to calendar';
 $string['pluginname'] = 'Schedule';
 $string['privacy:metadata'] = 'The schedule tool does not store any personal data.';
-$string['schedule:createschedule'] = "Use the schedule tool";
+$string['schedule:createschedule'] = 'Use the schedule tool';
+$string['scheduledesc'] = 'Description';
+$string['scheduledesc_help'] = 'Optional notes for the event. If you enter a description, a link back to this page is added to it, so you can return here from the calendar.';
+$string['scheduleduration'] = 'Duration in minutes';
+$string['scheduleduration_help'] = 'How long the event lasts, in minutes. Leave it empty or 0 for an event without a duration.';
+$string['schedulename'] = 'Event title';
+$string['schedulename_help'] = 'The title of the event in your calendar. It starts with the title of this page.';
+$string['scheduletimestart'] = 'Date';
+$string['scheduletimestart_help'] = 'When the event starts. The event is added to your personal calendar as a user event: only you can see it.';

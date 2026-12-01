@@ -72,6 +72,6 @@ $string['privacynote'] = 'Learning Tools - Notes';
 $string['returntonotes'] = 'Return to notes';
 $string['searchingnotes'] = 'Searching notes...';
 $string['searchnotes'] = 'Search notes';
-$string['searchnoteserror'] = 'Error loading search results. Please try again.';
+$string['searchnoteserror'] = 'The search results could not be loaded. Try again.';
 $string['showoldernotes'] = 'Show older notes ({$a})';
 $string['toolname'] = "Notes";
