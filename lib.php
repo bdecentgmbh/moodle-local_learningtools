@@ -498,6 +498,9 @@ function local_learningtools_get_drawer_tools() {
         if ($toolobj->contextlevel == 'system' && !has_capability($capability, $context)) {
             continue;
         }
+        if (!$toolobj->is_available()) {
+            continue;
+        }
         $tools[$shortname] = $toolobj;
     }
     return $tools;
@@ -593,6 +596,9 @@ function local_learningtools_get_learningtools_info() {
     $stickytools = '';
     if (!empty($subplugins)) {
         foreach ($subplugins as $shortname => $toolobj) {
+            if (!$toolobj->is_available()) {
+                continue;
+            }
             $capability = 'ltool/' . $toolobj->shortname . ':create' . $toolobj->shortname;
             if ($toolobj->contextlevel == 'system') {
                 if (has_capability($capability, $context)) {

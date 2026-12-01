@@ -58,4 +58,17 @@ abstract class learningtools {
         $data['icon'] = $this->get_tool_icon();
         return $data;
     }
+
+    /**
+     * Whether the tool has something to offer the current user on the current page.
+     *
+     * Tools that only work in some places (for example only for teachers, or only in a course)
+     * return false elsewhere, so the launcher does not show an empty drawer or a blank button.
+     * Only tools that are enabled are asked. Called on every page with the launcher, so keep it cheap.
+     *
+     * @return bool
+     */
+    public function is_available(): bool {
+        return true;
+    }
 }
