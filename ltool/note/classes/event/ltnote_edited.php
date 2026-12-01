@@ -34,7 +34,7 @@ class ltnote_edited extends \core\event\base {
      */
     protected function init() {
         $this->data['objecttable'] = 'ltool_note_data';
-        $this->data['crud'] = 'r';
+        $this->data['crud'] = 'u';
         $this->data['edulevel'] = self::LEVEL_OTHER;
     }
 

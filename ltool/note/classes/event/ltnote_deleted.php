@@ -33,7 +33,7 @@ class ltnote_deleted extends \core\event\base {
      */
     protected function init() {
         $this->data['objecttable'] = 'ltool_note_data';
-        $this->data['crud'] = 'r';
+        $this->data['crud'] = 'd';
         $this->data['edulevel'] = self::LEVEL_OTHER;
     }
 
