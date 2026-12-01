@@ -81,14 +81,14 @@ Feature: Check the learning tools features and manage sub plugins.
     Then I click on ".fa-arrow-down" "css_element" in the "Bookmarks" "table_row"
     And I click on ".fa-arrow-down" "css_element" in the "Bookmarks" "table_row"
     And I click on ".fa-arrow-down" "css_element" in the "Bookmarks" "table_row"
-    And "Learning Tools Focus mode" "table_row" should appear before "Bookmarks" "table_row"
+    And "Focus mode" "table_row" should appear before "Bookmarks" "table_row"
     And I am on "Course 1" course homepage with editing mode on
     And I click on "#tool-action-button" "css_element"
     And "#ltbookmarksinfo" "css_element" should appear after "#ltoolfocus-info" "css_element"
     # Email order down.
     And I navigate to "Plugins > Local plugins > Manage Learning Tools" in site administration
-    Then I click on ".fa-arrow-down" "css_element" in the "Learning Tools Focus mode" "table_row"
-    And "Bookmarks" "table_row" should appear before "Learning Tools Focus mode" "table_row"
+    Then I click on ".fa-arrow-down" "css_element" in the "Focus mode" "table_row"
+    And "Bookmarks" "table_row" should appear before "Focus mode" "table_row"
     And I am on "Course 1" course homepage with editing mode on
     And I click on "#tool-action-button" "css_element"
     And "#ltbookmarksinfo" "css_element" should appear before "#ltoolfocus-info" "css_element"
