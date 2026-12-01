@@ -1,12 +1,79 @@
-body.local-learningtools #page-wrapper #disable-focusmode {
-    position: fixed;
-    z-index: 6;
-    text-align: right;
-    right: 60px;
-    top: 35px;
+/**
+ * Focus mode: a distraction-free page. Everything is scoped to body.ltool-focusmode, which the
+ * server sets while the user has focus mode on and the JS toggles (ltool_focus/focus).
+ * Written for the Boost markup of Moodle 4.5 to 5.3 (Boost Union and other Boost children included).
+ * Admins can add CSS for other themes in the "Additional focus mode CSS" setting.
+ */
+
+/* Hide the navigation bar, Boost's drawers and their toggles, the breadcrumb, secondary navigation and footer.
+   The page header stays: on Moodle 5.x it holds the activity name. */
+body.ltool-focusmode .navbar.fixed-top,
+body.ltool-focusmode #theme_boost-drawers-primary,
+body.ltool-focusmode #theme_boost-drawers-courseindex,
+body.ltool-focusmode #theme_boost-drawers-blocks,
+body.ltool-focusmode .drawer-toggles,
+body.ltool-focusmode #page-header .breadcrumb,
+body.ltool-focusmode .secondary-navigation,
+body.ltool-focusmode #page-footer,
+body.ltool-focusmode .btn-footer-popover,
+body.ltool-focusmode .btn-footer-communication,
+body.ltool-focusmode .footer-popover {
+    display: none !important; /* stylelint-disable-line declaration-no-important */
 }
 
-body.local-learningtools div#disable-focusmode .btn.btn-primary {
-    border-radius: 22px;
-    box-shadow: 2px 5px 5px rgb(0 0 0 / 20%);
+/* Without the navbar and drawers the page starts at the top and takes the whole width, also where Boost
+   reserves room for an open drawer (the drawer state classes stay on #page while the drawers are hidden).
+   "html" outranks Boost's rules of the same specificity (body.limitedwidth #page.drawers.show-drawer-left),
+   which load after the plugin styles. */
+html body.ltool-focusmode #page,
+html body.ltool-focusmode #page.drawers,
+html body.ltool-focusmode #page.drawers.show-drawer-left,
+html body.ltool-focusmode #page.drawers.show-drawer-right {
+    margin-top: 0;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+body.ltool-focusmode #page.drawers {
+    height: 100%;
+}
+
+/* ...and the content is a centred column of comfortable reading width. */
+html body.ltool-focusmode #page.drawers .main-inner,
+html body.ltool-focusmode #page .main-inner,
+html body.ltool-focusmode #page .header-maxwidth {
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* The button that ends focus mode: only shown in focus mode. */
+.ltool-focus-exit {
+    display: none;
+}
+
+body.ltool-focusmode .ltool-focus-exit {
+    display: block;
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1031;
+}
+
+body.ltool-focusmode .ltool-focus-exit .btn {
+    border-radius: 2rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* The focus tool button shows its pressed state. */
+.ltoolfocus-info.enable #ltoolfocus-action {
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.6);
+}
+
+@media print {
+    body.ltool-focusmode .ltool-focus-exit {
+        display: none;
+    }
 }

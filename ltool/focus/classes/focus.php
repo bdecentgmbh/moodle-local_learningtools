@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The class defines the Resume course ltool.
+ * The class defines the focus ltool.
  *
  * @package   ltool_focus
  * @copyright bdecent GmbH 2021
@@ -77,13 +77,6 @@ class focus extends \local_learningtools\learningtools {
      * @return string display tool focus plugin html.
      */
     public function get_tool_records() {
-        global $SESSION;
-        $focusmode = false;
-        if (isset($SESSION->focusmode)) {
-            if ($SESSION->focusmode) {
-                $focusmode = true;
-            }
-        }
         $data = [];
         $data['name'] = $this->get_tool_name();
         $data['icon'] = $this->get_tool_icon();
@@ -91,9 +84,7 @@ class focus extends \local_learningtools\learningtools {
         $data['focushovername'] = get_string('focusmode', 'local_learningtools');
         $data['iconbackcolor'] = get_config("ltool_{$this->shortname}", "{$this->shortname}iconbackcolor");
         $data['iconcolor'] = get_config("ltool_{$this->shortname}", "{$this->shortname}iconcolor");
-        $data['focusmode'] = $focusmode;
-        $data['focuscssurl'] = ltool_focus_get_focus_css_url();
-        ltool_focus_focusmode_actions();
+        $data['focusmode'] = self::is_active();
         return $data;
     }
 
@@ -108,25 +99,68 @@ class focus extends \local_learningtools\learningtools {
     }
 
     /**
-     * Load the required javascript files for focus.
-     *
-     * @return void
-     */
-    public function load_js() {
-        // Load schedule tool js configuration.
-        ltool_focus_load_js_config();
-    }
-
-    /**
      * Focus active tool status.
      * @return string Focus tool fab button html.
      */
     public function tool_active_condition() {
-        global $SESSION;
-        if (isset($SESSION->focusmode)) {
-            if ($SESSION->focusmode) {
-                return $this->render_template();
-            }
+        if (self::is_active()) {
+            return $this->render_template();
         }
+    }
+
+    /**
+     * Whether focus mode belongs on the current page.
+     *
+     * Not on pages without the normal page chrome (pop-ups, embedded and print pages, login, maintenance).
+     *
+     * @return bool
+     */
+    public static function applies_to_page(): bool {
+        global $PAGE;
+        if (during_initial_install() || AJAX_SCRIPT) {
+            return false;
+        }
+        $excluded = ['embedded', 'popup', 'print', 'redirect', 'maintenance', 'secure', 'login', 'frametop'];
+        return !in_array($PAGE->pagelayout, $excluded);
+    }
+
+    /**
+     * Whether the current user can use focus mode: logged in, allowed, and the focus tool is enabled.
+     *
+     * @return bool
+     */
+    public static function is_available(): bool {
+        global $DB;
+        static $enabled = null;
+        if (!isloggedin() || isguestuser()) {
+            return false;
+        }
+        if (!has_capability('ltool/focus:createfocus', \context_system::instance())) {
+            return false;
+        }
+        if ($enabled === null || PHPUNIT_TEST) {
+            $enabled = $DB->record_exists('local_learningtools_products', ['shortname' => 'focus', 'status' => 1]);
+        }
+        return $enabled;
+    }
+
+    /**
+     * Whether the current user has focus mode on.
+     *
+     * Focus mode is kept in the session. It ends with the session: the stored sesskey no longer
+     * matches after a new login, which regenerates the session.
+     *
+     * @return bool
+     */
+    public static function is_active(): bool {
+        global $SESSION;
+        if (empty($SESSION->focusmode) || !self::is_available()) {
+            return false;
+        }
+        if (!isset($SESSION->focussesskey) || $SESSION->focussesskey !== sesskey()) {
+            $SESSION->focusmode = 0;
+            return false;
+        }
+        return true;
     }
 }

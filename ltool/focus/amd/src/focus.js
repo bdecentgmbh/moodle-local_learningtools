@@ -14,129 +14,108 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Focus ltool define js.
- * @module   ltool_focus
- * @copyright 2021, bdecent gmbh bdecent.de
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * Focus mode: turns the ltool-focusmode body class on and off and saves the state in the session.
+ *
+ * The server sets the body class on page load while focus mode is on (\ltool_focus\hook_callbacks),
+ * so this only handles changes. Clicks are delegated from the document, because the focus button
+ * is rendered in the floating button, in the drawer or in the navbar, sometimes after this runs.
+ *
+ * @module     ltool_focus/focus
+ * @copyright  2021, bdecent gmbh bdecent.de
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
- define(['jquery', 'core/ajax'],
- function($, Ajax) {
+import Ajax from 'core/ajax';
+import Notification from 'core/notification';
 
-    /**
-     * Controls focus tool action.
-     * @param {int} focusMode
-     */
-    var LearningToolFocus = function(focusMode) {
-        var self = this;
-        var focusBlock = document.querySelector('.ltoolfocus-info');
-        var focusInfo = document.querySelector(".ltoolfocus-info #ltoolfocus-action");
-        if (focusMode) {
-            self.addFocusMode(focusBlock);
-            if (self.disableButton) {
-                if (self.disableButton.classList.contains('d-none')) {
-                    self.disableButton.classList.remove('d-none');
-                }
-            }
+const BODYCLASS = 'ltool-focusmode';
+
+const SELECTORS = {
+    TOGGLE: '#ltoolfocus-action',
+    EXIT: '[data-action="ltool-focus-exit"]',
+    TOOL: '.ltoolfocus-info',
+    EXTRACSS: 'link#ltool-focuscss',
+    OPENMODAL: '.modal.show',
+};
+
+let initialised = false;
+
+/**
+ * Whether focus mode is on.
+ *
+ * @returns {boolean}
+ */
+const isActive = () => document.body.classList.contains(BODYCLASS);
+
+/**
+ * Turn focus mode on or off.
+ *
+ * @param {boolean} enabled
+ */
+const setFocusMode = (enabled) => {
+    document.body.classList.toggle(BODYCLASS, enabled);
+    const extracss = document.querySelector(SELECTORS.EXTRACSS);
+    if (extracss) {
+        extracss.media = enabled ? 'all' : 'not all';
+    }
+    document.querySelectorAll(SELECTORS.TOOL).forEach((tool) => tool.classList.toggle('enable', enabled));
+    document.querySelectorAll(SELECTORS.TOGGLE).forEach((button) => {
+        button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    });
+    if (enabled) {
+        // Focus mode hides the navbar and the drawers, so move the keyboard focus into the page.
+        const exit = document.querySelector(SELECTORS.EXIT);
+        if (exit) {
+            exit.focus();
         }
+    }
 
-        if (focusInfo) {
-            focusInfo.addEventListener("click", function() {
-                if (focusBlock) {
-                    if (focusBlock.classList.contains('enable')) {
-                        focusBlock.classList.remove('enable');
-                        self.focusModeAction(0);
-                        self.removeFocusMode();
-                    } else {
-                        focusBlock.classList.add('enable');
-                        self.focusModeAction(1);
-                        self.addFocusMode(focusBlock);
-                    }
-                }
-            });
+    Ajax.call([{
+        methodname: 'ltool_focus_save_userfocusmode',
+        args: {status: enabled ? 1 : 0},
+    }])[0].catch(Notification.exception);
+};
 
-            // Hover color.
-            var focushovercolor = focusInfo.getAttribute("data-hovercolor");
-            var focusfontcolor = focusInfo.getAttribute("data-fontcolor");
-            if (focushovercolor && focusfontcolor) {
-                focusInfo.addEventListener("mouseover", function() {
-                    document.querySelector('#ltoolfocus-info p').style.background = focushovercolor;
-                    document.querySelector('#ltoolfocus-info p').style.color = focusfontcolor;
-                });
-            }
+/**
+ * Show the tool's colours on hover, like the other tools of the floating button.
+ *
+ * @param {MouseEvent} e
+ */
+const hoverColours = (e) => {
+    const button = e.target.closest(SELECTORS.TOGGLE);
+    const label = button?.closest(SELECTORS.TOOL)?.querySelector('p');
+    if (!label || !button.dataset.hovercolor || !button.dataset.fontcolor) {
+        return;
+    }
+    label.style.background = button.dataset.hovercolor;
+    label.style.color = button.dataset.fontcolor;
+};
+
+/**
+ * Set up the focus mode controls.
+ */
+export const init = () => {
+    if (initialised) {
+        return;
+    }
+    initialised = true;
+
+    document.addEventListener('click', (e) => {
+        if (e.target.closest(SELECTORS.TOGGLE)) {
+            e.preventDefault();
+            setFocusMode(!isActive());
+        } else if (e.target.closest(SELECTORS.EXIT)) {
+            e.preventDefault();
+            setFocusMode(false);
         }
+    });
 
-        if (self.disableButton) {
-            self.disableButton.addEventListener("click", function() {
-                self.focusModeAction(0);
-                self.removeFocusMode();
-            });
+    // Escape ends focus mode, unless it closes a dialogue.
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isActive() && !document.querySelector(SELECTORS.OPENMODAL)) {
+            setFocusMode(false);
         }
-    };
+    });
 
-    LearningToolFocus.prototype.disableButton = document.querySelector('#page-wrapper #disable-focusmode');
-
-    LearningToolFocus.prototype.addFocusMode = function(element) {
-        var self = this;
-        var focusCssUrl = element.getAttribute('data-focuscssurl');
-        var focusCssLink = document.querySelectorAll("#page-header link#ltool-focuscss")[0];
-        if (focusCssLink) {
-            focusCssLink.setAttribute('href', focusCssUrl);
-        }
-        self.loadEnableFocusmode();
-    };
-
-    LearningToolFocus.prototype.removeFocusMode = function() {
-        var self = this;
-        var focusCssLink = document.querySelectorAll("#page-header link#ltool-focuscss")[0];
-        if (focusCssLink) {
-            focusCssLink.setAttribute('href', "");
-        }
-
-        var focusBlock = document.querySelector('.ltoolfocus-info');
-        if (focusBlock.classList.contains('enable')) {
-            focusBlock.classList.remove('enable');
-        }
-        self.loadDisableFocusmode();
-    };
-
-    LearningToolFocus.prototype.loadDisableFocusmode = function() {
-        var self = this;
-        if (self.disableButton) {
-            if (!self.disableButton.classList.contains('d-none')) {
-                self.disableButton.classList.add('d-none');
-            }
-        }
-    };
-
-    LearningToolFocus.prototype.loadEnableFocusmode = function() {
-        var self = this;
-        // Implemented the focus disable button.
-        var body = document.querySelector("body");
-        if (body) {
-            if (!body.classList.contains('drawer-open-left')) {
-                body.classList.remove('drawer-open-left');
-            }
-        }
-        if (self.disableButton) {
-            self.disableButton.classList.remove('d-none');
-        }
-    };
-
-    LearningToolFocus.prototype.focusModeAction = function(status) {
-        Ajax.call([{
-            methodname: 'ltool_focus_save_userfocusmode',
-            args: {status: status},
-            done: function() {
-                return true;
-            }
-        }]);
-    };
-
-    return {
-        init: function(focusMode) {
-            return new LearningToolFocus(focusMode);
-        }
-    };
-
- });
+    document.addEventListener('mouseover', hoverColours);
+};
