@@ -166,6 +166,97 @@ function local_learningtools_get_coursemodule_id($record) {
     $contextinfo = $DB->get_record('context', ['id' => $record->contextid, 'contextlevel' => $record->contextlevel]);
     return isset($contextinfo->instanceid) ? $contextinfo->instanceid : 0;
 }
+
+/**
+ * Where a tool record belongs, derived from the page context.
+ *
+ * Save paths use this instead of the course, context level and course module the browser sends,
+ * so a record can only be stored against the context the user was validated in.
+ *
+ * @param context $context page context (already validated by the caller)
+ * @return stdClass course, contextlevel, contextid and coursemodule
+ */
+function local_learningtools_get_context_location(context $context) {
+    $coursecontext = $context->get_course_context(false);
+    return (object) [
+        'course' => $coursecontext ? (int) $coursecontext->instanceid : SITEID,
+        'contextlevel' => (int) $context->contextlevel,
+        'contextid' => (int) $context->id,
+        'coursemodule' => ($context->contextlevel == CONTEXT_MODULE) ? (int) $context->instanceid : 0,
+    ];
+}
+
+/**
+ * Get the title of a content designer chapter, only when it belongs to the given course module.
+ *
+ * @param int $chapterid chapter id (the record's itemid)
+ * @param int $cmid course module id of the content designer activity
+ * @return string chapter title, '' when unknown or not part of that activity
+ */
+function local_learningtools_get_chapter_title($chapterid, $cmid) {
+    global $DB;
+    if (empty($chapterid) || empty($cmid) || !$DB->get_manager()->table_exists('cdelement_chapter')) {
+        return '';
+    }
+    $sql = "SELECT ch.title
+              FROM {cdelement_chapter} ch
+              JOIN {course_modules} cm ON cm.instance = ch.contentdesignerid
+              JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+             WHERE ch.id = :chapterid AND cm.id = :cmid";
+    $params = ['modname' => 'contentdesigner', 'chapterid' => $chapterid, 'cmid' => $cmid];
+    return (string) $DB->get_field_sql($sql, $params);
+}
+
+/**
+ * Clean a page URL so only URLs on this site are kept.
+ *
+ * @param string|null $url page url
+ * @return string the url, or '' when it is not a local url (e.g. javascript: or another host)
+ */
+function local_learningtools_clean_pageurl($url) {
+    return clean_param((string) $url, PARAM_LOCALURL);
+}
+
+/**
+ * Clean a page URL that is about to be stored, rejecting anything that is not a local url.
+ *
+ * @param string|null $url page url
+ * @return string the cleaned url
+ * @throws moodle_exception when the url is empty or not local
+ */
+function local_learningtools_require_pageurl($url) {
+    $cleanurl = local_learningtools_clean_pageurl($url);
+    if ($cleanurl === '') {
+        throw new moodle_exception('invalidurl', 'error');
+    }
+    return $cleanurl;
+}
+
+/**
+ * Whether a tool record (note or bookmark) belongs to the list a delete/edit request came from.
+ *
+ * The list pages check capabilities in the course or child user context taken from the URL, so the
+ * record itself must belong to that course or user, otherwise any record id could be acted on.
+ *
+ * @param stdClass $record the tool record (needs userid and course)
+ * @param int $courseid course id of the list (0 when none)
+ * @param int $childid user id whose records are listed (0 for the current user)
+ * @param bool $teacher whether the list is the teacher's view of a student in the course
+ * @return bool
+ */
+function local_learningtools_record_in_list_scope($record, $courseid, $childid, $teacher) {
+    global $USER;
+    if ($courseid && !$childid) {
+        return $record->course == $courseid;
+    }
+    if ($childid) {
+        if ($teacher && $record->course != $courseid) {
+            return false;
+        }
+        return $record->userid == $childid;
+    }
+    return $record->userid == $USER->id;
+}
 /**
  * Get the courses name.
  * @param array $courses courseids
@@ -658,12 +749,18 @@ function local_learningtools_get_instance_tool_view_url($row) {
     if ($data->instance == 'course') {
         $courseurl = new moodle_url('/course/view.php', ['id' => $data->courseid]);
         $viewurl = $OUTPUT->single_button($courseurl, get_string('viewcourse', 'local_learningtools'), 'get');
-    } else if ($data->instance == 'mod') {
-        $pageurl = $row->pageurl;
-        $buttonstr = ($row->itemtype == 'chapter') ? 'viewchapter' : 'viewactivity';
-        $viewurl = $OUTPUT->single_button($pageurl, get_string($buttonstr, 'local_learningtools'), 'get');
     } else {
-        $viewurl = $OUTPUT->single_button($row->pageurl, get_string('viewpage', 'local_learningtools'), 'get');
+        // Records stored before page urls were validated may hold any url: only link local ones.
+        $pageurl = local_learningtools_clean_pageurl($row->pageurl);
+        if ($pageurl === '') {
+            return '';
+        }
+        if ($data->instance == 'mod') {
+            $buttonstr = ($row->itemtype == 'chapter') ? 'viewchapter' : 'viewactivity';
+        } else {
+            $buttonstr = 'viewpage';
+        }
+        $viewurl = $OUTPUT->single_button(new moodle_url($pageurl), get_string($buttonstr, 'local_learningtools'), 'get');
     }
     return $viewurl;
 }
@@ -729,16 +826,10 @@ function local_learningtools_clean_mod_assign_userlistid($pageurl, $cm) {
         $data->coursemodule = $cm->id;
         $modname = local_learningtools_get_module_name($data, true);
         if ($modname == 'assign') {
-            $parsed = parse_url($pageurl);
-            if (isset($parsed['query'])) {
-                $query = $parsed['query'];
-                parse_str($query, $params);
-                unset($params['useridlistid']);
-            };
-            $url = $parsed['scheme'] . "://" . $parsed['host'] . $parsed['path'];
-            $urlparams = isset($parsed['query']) ? '?' . http_build_query($params, '', '&') : '';
-            $url = $url . $urlparams;
-            return $url;
+            // Keep the port and path of the site url, which the page url must keep to stay a local url.
+            $url = new moodle_url($pageurl);
+            $url->remove_params('useridlistid');
+            return $url->out(false);
         } else {
             return $pageurl;
         }
