@@ -391,11 +391,20 @@ define([
                 tool.setAttribute('data-home', wrapper.id);
                 var innavbar = wide.matches && !(root.length && Drawer.isVisible(root));
                 if (innavbar) {
-                    if (tool.parentNode !== slot) {
-                        slot.appendChild(tool);
+                    if (tool.parentNode === wrapper) {
+                        // The holder carries the tool's colours (set on the drawer wrapper) into the navbar.
+                        var holder = document.createElement('span');
+                        holder.className = 'lt-navbar-tool';
+                        holder.setAttribute('style', wrapper.getAttribute('style') || '');
+                        holder.appendChild(tool);
+                        slot.appendChild(holder);
                     }
                 } else if (tool.parentNode !== wrapper) {
+                    var oldholder = tool.parentNode;
                     wrapper.appendChild(tool);
+                    if (oldholder && oldholder.classList.contains('lt-navbar-tool')) {
+                        oldholder.remove();
+                    }
                 }
             });
         };

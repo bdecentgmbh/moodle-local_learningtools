@@ -619,6 +619,44 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     display: none;
 }
 
+/* Like the other navbar icons: the icon in the tool's colour, filled only while the tool is on. */
+.learningtools-navbar-alwaysvisible .lt-navbar-tool {
+    display: inline-flex;
+    --lt-tool-accent: var(--lt-tool-accent-light, currentColor);
+}
+
+[data-bs-theme="dark"] .learningtools-navbar-alwaysvisible .lt-navbar-tool {
+    --lt-tool-accent: var(--lt-tool-accent-dark, currentColor);
+}
+
+html body .learningtools-navbar-alwaysvisible [class$="info"] > button {
+    background: transparent !important; /* stylelint-disable-line declaration-no-important */
+}
+
+html body .learningtools-navbar-alwaysvisible [class$="info"] > button i {
+    color: var(--lt-tool-accent) !important; /* stylelint-disable-line declaration-no-important */
+}
+
+html body .learningtools-navbar-alwaysvisible [class$="info"] > button:hover {
+    background: var(--bs-tertiary-bg, rgba(0, 0, 0, 0.05)) !important; /* stylelint-disable-line declaration-no-important */
+}
+
+html body .learningtools-navbar-alwaysvisible .ltbookmarksinfo:has(i.marked) > button,
+html body .learningtools-navbar-alwaysvisible .ltoolfocus-info.enable > button {
+    background: var(--lt-tool-fill, var(--bs-primary-bg-subtle, #e7f1fa)) !important; /* stylelint-disable-line declaration-no-important */
+}
+
+html body .learningtools-navbar-alwaysvisible .ltbookmarksinfo:has(i.marked) > button i,
+html body .learningtools-navbar-alwaysvisible .ltoolfocus-info.enable > button i {
+    color: var(--lt-tool-on, var(--bs-primary-text-emphasis, #0b4f8a)) !important; /* stylelint-disable-line declaration-no-important */
+}
+
+/* The floating button's badges (bookmarked tick, note count) are replaced by the filled state. */
+.learningtools-navbar-alwaysvisible [class$="info"] > button i + span,
+.learningtools-navbar-alwaysvisible .ltnoteinfo button span {
+    display: none;
+}
+
 /* My notes on this page. */
 .learningtools-drawer-app .lt-drawer-section {
     display: flex;
