@@ -364,15 +364,20 @@ body:has(.learningtools-action-info:not(.floating-button-left)) #page-footer .bt
     display: none;
 }
 
-/* Collapsed with height, not display: none, so the editor can initialise while it is closed. */
+/*
+ * Collapsed with height, not display: none, so the editor can initialise while it is closed;
+ * hidden, so the keyboard does not reach the closed editor.
+ */
 .learningtools-drawer-app .lt-drawer-composer {
     height: 0;
     overflow: hidden;
+    visibility: hidden;
 }
 
 .learningtools-drawer-app.lt-composing .lt-drawer-composer {
     height: auto;
     overflow: visible;
+    visibility: visible;
 }
 
 .learningtools-drawer-app .lt-drawer-notes .ltoolusernotes,
@@ -552,6 +557,13 @@ body:has(.learningtools-action-info:not(.floating-button-left)) #page-footer .bt
     display: flex;
     align-items: center;
     gap: 15px;
+}
+
+/* The navbar toggle of the drawer is a button that looks like the other navbar icons. */
+.learningtools-navbar #learningtools-drawer-toggle {
+    border: 0;
+    background: transparent;
+    color: inherit;
 }
 
 /* Single-tool navbar launcher: render the one available tool as a compact navbar icon. */

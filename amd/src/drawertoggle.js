@@ -49,6 +49,8 @@ define([
         cancelButton: '[data-action="lt-drawer-cancel-note"]',
         closeButton: '[data-action="closedrawer"]',
         saveButton: '[data-action="lt-drawer-save-note"]',
+        focusable: 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), '
+            + 'textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])',
         noteForm: '.ltoolusernotes form',
         noteBadge: '.ltnoteinfo span'
     };
@@ -108,6 +110,72 @@ define([
     };
 
     /**
+     * Close the drawer and return the keyboard focus to the navbar toggle.
+     *
+     * Used by the close button, the backdrop and Escape (the toggle itself is handled by core/drawer).
+     *
+     * @param {jQuery} root The drawer root element.
+     */
+    var closeDrawer = function(root) {
+        if (!root.length || !Drawer.isVisible(root)) {
+            return;
+        }
+        Drawer.hide(root);
+        var toggle = document.querySelector(SELECTORS.toggle);
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.focus();
+        }
+    };
+
+    /**
+     * The elements of the drawer the keyboard can reach.
+     *
+     * @param {HTMLElement} root The drawer root element.
+     * @return {HTMLElement[]} The elements, in document order.
+     */
+    var getFocusable = function(root) {
+        return Array.prototype.filter.call(root.querySelectorAll(SELECTORS.focusable), function(el) {
+            return el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden';
+        });
+    };
+
+    /**
+     * Keyboard handling of the open drawer: Escape closes it and Tab stays inside it, as it is a modal dialogue.
+     *
+     * @param {jQuery} root The drawer root element.
+     * @param {KeyboardEvent} e The keydown event.
+     */
+    var handleKeydown = function(root, e) {
+        if (!Drawer.isVisible(root)) {
+            return;
+        }
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeDrawer(root);
+            return;
+        }
+        if (e.key !== 'Tab') {
+            return;
+        }
+        var focusable = getFocusable(root[0]);
+        if (!focusable.length) {
+            e.preventDefault();
+            return;
+        }
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        var active = document.activeElement;
+        if (e.shiftKey && (active === first || active === root[0])) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && active === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    };
+
+    /**
      * Lazily create the backdrop shown behind the drawer; clicking it closes the drawer.
      *
      * @param {jQuery} root The drawer root element.
@@ -123,7 +191,7 @@ define([
                 }
                 backdrop.getAttachmentPoint().get(0).addEventListener('click', function(e) {
                     e.preventDefault();
-                    Drawer.hide(root);
+                    closeDrawer(root);
                 });
                 return backdrop;
             });
@@ -309,8 +377,13 @@ define([
         }
         $(drawerContent).on('click', SELECTORS.closeButton, function(e) {
             e.preventDefault();
-            Drawer.hide(root);
+            closeDrawer(root);
         });
+        if (root.length) {
+            root[0].addEventListener('keydown', function(e) {
+                handleKeydown(root, e);
+            });
+        }
         $(drawerContent).on('click', SELECTORS.saveButton, function(e) {
             e.preventDefault();
             saveNote(contextid);

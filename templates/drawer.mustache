@@ -20,6 +20,8 @@
     The Learning Tools right-hand drawer, on the core/drawer panel: a header bar, the page the tools
     apply to, the tools as labelled buttons that show their state, and the user's notes on this page
     with a compose box that opens on demand (the editor and the notes are lazy loaded by JS).
+    It is a modal dialogue: the JS keeps the keyboard focus inside while it is open, and Escape,
+    the close button and the backdrop close it and return to the navbar toggle.
 
     Example context (json):
     {
@@ -34,13 +36,13 @@
     }
 }}
 {{< core/drawer}}
+    {{$drawerid}}learningtools-drawer-panel{{/drawerid}}
     {{$tabindex}}-1{{/tabindex}}
     {{$role}}dialog{{/role}}
     {{$drawerattributes}}aria-modal="true" aria-labelledby="learningtools-drawer-header"{{/drawerattributes}}
     {{$drawercontent}}
         <div id="learningtools-drawer" class="learningtools-drawer-app" data-region="learningtools-drawer"
-            data-contextid="{{contextid}}" data-autosave="{{#autosave}}1{{/autosave}}{{^autosave}}0{{/autosave}}"
-            role="region" tabindex="0">
+            data-contextid="{{contextid}}" data-autosave="{{#autosave}}1{{/autosave}}{{^autosave}}0{{/autosave}}">
             <div class="lt-drawer-header">
                 <h2 id="learningtools-drawer-header" class="lt-drawer-heading">
                     {{#str}}learningtoolsdrawer, local_learningtools{{/str}}
