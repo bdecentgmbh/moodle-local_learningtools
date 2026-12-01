@@ -158,3 +158,17 @@ Feature: Configure the Learning Tools button position
     And I should see "Deleted successfully"
     And I open the learning tools drawer
     And I should not see "Drawer note one"
+
+  @javascript
+  Scenario: An always visible tool sits in the navbar while the drawer is closed
+    Given the following config values are set as admin:
+      | buttonposition | drawer | local_learningtools |
+    And the following config values are set as admin:
+      | sticky | 1 | ltool_bookmarks |
+    And I log in as "student1"
+    Then ".learningtools-navbar-alwaysvisible #ltbookmarksinfo" "css_element" should exist
+    And I click on ".learningtools-navbar-alwaysvisible #ltbookmarks-action" "css_element"
+    And I wait until ".learningtools-navbar-alwaysvisible #bookmarks-marked.marked" "css_element" exists
+    When I open the learning tools drawer
+    Then "#learningtools-drawer #ltbookmarksinfo" "css_element" should exist
+    And ".learningtools-navbar-alwaysvisible #ltbookmarksinfo" "css_element" should not exist
