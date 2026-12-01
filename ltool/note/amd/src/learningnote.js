@@ -319,8 +319,8 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
      * @return {string} popout html
      */
     function getPopoutAction() {
-        var popouthtml = "<div class='popout-block'><button type='submit' id='popout-action'"
-            + "name='popoutsubmit'>Pop out</button> <i class='fa fa-window-restore'></i></div>";
+        var popouthtml = "<div class='popout-block'><button type='button' id='popout-action'"
+            + "name='popoutsubmit'>Pop out</button> <i class='fa fa-window-restore' aria-hidden='true'></i></div>";
         return popouthtml;
     }
 
