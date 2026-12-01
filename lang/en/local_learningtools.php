@@ -162,7 +162,7 @@ $string['note'] = "Notes";
 $string['notes'] = "Notes";
 $string['notesusermenu'] = "Show the notes tool in the user menu";
 $string['notesusermenu_help'] = "notes,local_learningtools|/local/learningtools/ltool/note/list.php";
-$string['notificationdisapperdesc'] = "How long a Learning Tools notification stays visible before it disappears, in milliseconds (1 second = 1000 milliseconds).";
+$string['notificationdisapperdesc'] = "How long a Learning Tools confirmation stays visible before it disappears, in milliseconds (1 second = 1000 milliseconds). With 0 it stays until the user closes it.";
 $string['notificationdisappertitle'] = "Notification display time";
 $string['open'] = "Open";
 $string['pagenotes'] = "Page notes";

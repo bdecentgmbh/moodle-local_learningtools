@@ -31,8 +31,9 @@ define([
     'core/modal_backdrop',
     'core/ajax',
     'core/notification',
-    'core/str'
-], function($, Drawer, DrawerEvents, PubSub, Fragment, Templates, ModalBackdrop, Ajax, Notification, Str) {
+    'core/str',
+    'local_learningtools/notify'
+], function($, Drawer, DrawerEvents, PubSub, Fragment, Templates, ModalBackdrop, Ajax, Notification, Str, Notify) {
 
     'use strict';
 
@@ -267,9 +268,7 @@ define([
                     badge.classList.add('ticked');
                     badge.innerHTML = response;
                 }
-                Str.get_string('successnotemessage', 'local_learningtools').done(function(message) {
-                    Notification.addNotification({message: message, type: 'success'});
-                });
+                Notify.show(Str.get_string('successnotemessage', 'local_learningtools'), 'success');
                 // Close the compose box and reload the notes so the freshly saved note appears.
                 var drawerContent = document.querySelector(SELECTORS.drawer);
                 if (drawerContent) {

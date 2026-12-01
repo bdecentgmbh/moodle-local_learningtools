@@ -22,8 +22,8 @@
  */
 define([
     'jquery', 'core/modal_save_cancel', 'core/modal_events', 'core/fragment',
-    'core/ajax', 'core/notification', 'core/str'
-], function($, ModalSaveCancel, ModalEvents, Fragment, Ajax, Notification, Str) {
+    'core/ajax', 'core/notification', 'core/str', 'local_learningtools/notify'
+], function($, ModalSaveCancel, ModalEvents, Fragment, Ajax, Notification, Str, Notify) {
 
     'use strict';
 
@@ -72,7 +72,7 @@ define([
             methodname: 'ltool_report_submit_report',
             args: {contextid: contextid, formdata: JSON.stringify(formdata)},
             done: function(response) {
-                Notification.addNotification({message: response.message, type: response.notificationtype});
+                Notify.show(response.message, response.notificationtype);
                 modal.hide();
             },
             fail: function(ex) {

@@ -21,10 +21,10 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
-    function(String, Ajax, notification, $) {
+define(['core/str', 'core/ajax', 'core/notification', 'jquery', 'local_learningtools/notify'],
+    function(String, Ajax, notification, $, Notify) {
 
-    /* global ltools, pagebookmarks */
+    /* global pagebookmarks */
 
     /**
      * Controls bookmarks tool action.
@@ -161,6 +161,7 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
      * Bookmarks submit the form data.
      * @param {int} contextid context id.
      * @param {object} formData form instance data.
+     * @param {jQuery|null} button the Content Designer bookmark button, if it was used.
      * @return {void} ajax response
      */
     function submitFormdata(contextid, formData, button = null) {
@@ -174,10 +175,7 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
             args: {contextid: contextid, formdata: Formdata},
             done: function(response) {
 
-                notification.addNotification({
-                    message: response.bookmarksmsg,
-                    type: response.notificationtype
-                });
+                Notify.show(response.bookmarksmsg, response.notificationtype);
 
 
                 let bookmarkmarked = document.getElementById('bookmarks-marked');
@@ -206,13 +204,6 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
                         bookmarkmarked.classList.remove('marked');
                     }
                 }
-
-                if (ltools.disappertimenotify != 0) {
-                    setTimeout(function() {
-                        document.querySelector("span.notifications").innerHTML = "";
-                    }, ltools.disappertimenotify);
-                }
-
             },fail: function(error) {
                 notification.exception(error);
             }

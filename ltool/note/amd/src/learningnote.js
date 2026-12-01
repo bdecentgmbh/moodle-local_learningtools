@@ -22,10 +22,8 @@
  */
 
 define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/modal_events', 'core/ajax',
-    'core/notification', 'core/utils', "core/config"],
-    function($, ModalSaveCancel, String, Fragment, ModalEvents, Ajax, notification, Utils, Config) {
-
-    /* global ltools */
+    'core/notification', 'core/utils', "core/config", 'local_learningtools/notify'],
+    function($, ModalSaveCancel, String, Fragment, ModalEvents, Ajax, notification, Utils, Config, Notify) {
 
     // Store reference to print window
     var printWindow = null;
@@ -345,18 +343,7 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
                 }
 
                 modal.hide();
-                $.when(notesuccess).done(function(localizedEditString) {
-                    notification.addNotification({
-                        message: localizedEditString,
-                        type: "success"
-                    });
-                });
-
-                if (ltools.disappertimenotify != 0) {
-                    setTimeout(function() {
-                        document.querySelector("span.notifications").innerHTML = "";
-                    }, ltools.disappertimenotify);
-                }
+                Notify.show(notesuccess, 'success');
             },
         }]);
     }

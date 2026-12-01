@@ -21,12 +21,10 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 define([
-    'core/ajax', 'core/notification', 'core/modal', 'core/fragment', 'core/str'
-], function(Ajax, Notification, Modal, Fragment, Str) {
+    'core/ajax', 'core/notification', 'core/modal', 'core/fragment', 'core/str', 'local_learningtools/notify'
+], function(Ajax, Notification, Modal, Fragment, Str, Notify) {
 
     'use strict';
-
-    /* global ltools */
 
     var SELECTORS = {
         root: '.ltlikeinfo',
@@ -127,15 +125,7 @@ define([
             args: {contextid: contextid, formdata: JSON.stringify(formdata)},
             done: function(response) {
                 applyState(root, response);
-                Notification.addNotification({message: response.message, type: response.notificationtype});
-                if (typeof ltools !== 'undefined' && ltools.disappertimenotify != 0) {
-                    setTimeout(function() {
-                        var notifications = document.querySelector('span.notifications');
-                        if (notifications) {
-                            notifications.innerHTML = '';
-                        }
-                    }, ltools.disappertimenotify);
-                }
+                Notify.show(response.message, response.notificationtype);
                 release();
             },
             fail: function(ex) {
