@@ -29,7 +29,7 @@
         "records": [
             {"title": "Today", "count": 1, "older": false, "notes": [
                 {"note": "<p>Chlorophyll absorbs red and blue light.</p>", "time": "10:42",
-                 "edit": "<a href=\"#\">Edit</a>", "delete": "<a href=\"#\">Delete</a>"}
+                 "actions": ""}
             ]},
             {"title": "Friday, 28 November 2026", "count": 1, "older": true, "notes": [
                 {"note": "<p>Ask about the Calvin cycle.</p>", "time": "16:03"}
@@ -56,10 +56,9 @@
                 <div class="title-block">
                     <span class="calendar-block text-muted small">{{time}}</span>
                 </div>
-                <div class="action-block">
-                    <div class="edit-action">{{{edit}}}</div>
-                    <div class="delete-action">{{{delete}}}</div>
-                </div>
+                {{#actions}}
+                <div class="action-block">{{{actions}}}</div>
+                {{/actions}}
             </div>
         </div>
         {{/notes}}

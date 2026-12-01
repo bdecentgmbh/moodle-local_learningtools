@@ -25,8 +25,8 @@ class ltool_note_generator extends component_generator_base {
     /**
      * Create a note of a user on a course page or an activity page.
      *
-     * @param array $data userid, note, and courseid (the course page) or cmid (the activity page);
-     *                    optionally timecreated or daysago (the note is created that many days ago).
+     * @param array $data userid, note, and courseid (the course page), cmid (the activity page) or pagetitle
+     *                    (the dashboard); optionally timecreated or daysago (the note is created that many days ago).
      * @return stdClass The note record.
      */
     public function create_note(array $data): stdClass {
@@ -48,8 +48,16 @@ class ltool_note_generator extends component_generator_base {
             $pagetype = 'course-view-' . $course->format;
             $pagetitle = 'Course: ' . $course->fullname;
             $coursemodule = 0;
+        } else if (!empty($data['pagetitle'])) {
+            // A page outside courses: the user's dashboard.
+            $course = get_site();
+            $context = context_user::instance($data['userid']);
+            $url = new moodle_url('/my/');
+            $pagetype = 'my-index';
+            $pagetitle = $data['pagetitle'];
+            $coursemodule = 0;
         } else {
-            throw new coding_exception('A note needs courseid or cmid.');
+            throw new coding_exception('A note needs courseid, cmid or pagetitle.');
         }
         $time = $data['timecreated'] ?? (time() - (int) ($data['daysago'] ?? 0) * DAYSECS);
         $record = (object) [

@@ -26,224 +26,104 @@ require_once(dirname(__FILE__) . '/../../../../config.php');
 require_once($CFG->dirroot . '/local/learningtools/lib.php');
 require_once(dirname(__FILE__) . '/lib.php');
 
+use local_learningtools\overview;
+
 require_login();
 ltool_note_require_note_status();
 
-$context = context_system::instance();
+$courseid = optional_param('courseid', 0, PARAM_INT);
+$childid = optional_param('userid', 0, PARAM_INT);
+$teacher = optional_param('teacher', 0, PARAM_BOOL);
+$delete = optional_param('delete', 0, PARAM_INT);
+$confirm = optional_param('confirm', '', PARAM_ALPHANUM);
+$action = optional_param('action', '', PARAM_ALPHA);
+$noteid = optional_param('noteid', 0, PARAM_INT);
+$filters = [
+    'search' => optional_param('search', '', PARAM_TEXT),
+    'courseid' => optional_param('selectcourse', 0, PARAM_INT),
+    'sort' => optional_param('sort', 'newest', PARAM_ALPHA),
+    'group' => optional_param('group', 'date', PARAM_ALPHA),
+    'page' => optional_param('page', 0, PARAM_INT),
+];
 
-$selectcourse = optional_param('selectcourse', 0, PARAM_INT);
-$activity     = optional_param('activity', 0, PARAM_INT);
-$sort         = optional_param('sort', 'date', PARAM_ALPHA);
-$sorttype     = optional_param('sorttype', 'asc', PARAM_ALPHA);
-$delete       = optional_param('delete', 0, PARAM_INT);
-$confirm      = optional_param('confirm', '', PARAM_ALPHANUM);
-$courseid     = optional_param('courseid', 0, PARAM_INT);
-$childid      = optional_param('userid', 0, PARAM_INT);
-$teacher      = optional_param('teacher', 0, PARAM_INT);
-$page         = optional_param('page', 0, PARAM_INT);
-$perpage      = optional_param('perpage', 10, PARAM_INT);
+$scope = overview::get_scope('note', $courseid, $childid, $teacher);
+$list = new \ltool_note\output\overview($scope, $filters);
+$title = \ltool_note\output\overview::get_title($scope);
+$pageurl = $list->get_url();
+overview::setup_page($scope, $pageurl, $title);
 
-$coursebase = false;
-$userbase = false;
+// Include an own note in the print view or exclude it (from this page, the drawer or the notes dialogue).
+if ($noteid && ($action === 'hideprint' || $action === 'showprint')) {
+    require_sesskey();
+    require_capability('ltool/note:manageownnote', context_system::instance());
+    // Only the user's own note is changed.
+    $DB->set_field('ltool_note_data', 'printstatus', ($action === 'hideprint') ? 1 : 0, ['id' => $noteid, 'userid' => $USER->id]);
+    $returnurl = optional_param('returnurl', '', PARAM_LOCALURL);
+    redirect($returnurl ? new moodle_url($returnurl) : $pageurl);
+}
+
+// The learners' own page can be switched off; teachers and parents keep their views.
+if ($scope->own && !overview::page_enabled('note')) {
+    echo $OUTPUT->header();
+    echo $OUTPUT->heading($title, 2);
+    echo overview::disabled_notice(get_string('notespagedisabled', 'ltool_note'));
+    echo $OUTPUT->footer();
+    die;
+}
+
+require_capability($scope->viewcap, $scope->context);
 
 if ($delete) {
     $deleterecord = $DB->get_record('ltool_note_data', ['id' => $delete]);
-    // The capability checks below are in the course or user context of the list, so the note must belong to it.
+    // The capability checks are in the course or user context of the list, so the note must belong to it.
     if (empty($deleterecord) || !local_learningtools_record_in_list_scope($deleterecord, $courseid, $childid, $teacher)) {
         redirect(new moodle_url('/'));
     }
-}
-
-if ($courseid || $selectcourse) {
-    if ($courseid) {
-        $coursebase = $courseid;
-    } else if ($selectcourse) {
-        $coursebase = $selectcourse;
-    }
-
-    if ($childid) {
-        $userbase = $childid;
-    } else {
-        $userbase = $USER->id;
-    }
-}
-
-if ($coursebase) {
-    $title = get_string('coursenotes', 'local_learningtools');
-    $setcontext = context_course::instance($coursebase);
-    $courseelement = get_course($coursebase);
-    $courselistelement = new core_course_list_element($courseelement);
-    $PAGE->set_course($courseelement);
-    $PAGE->set_heading($courselistelement->get_formatted_name());
-} else if ($childid) {
-    $setcontext = context_user::instance($childid);
-    $title = get_string('note', 'local_learningtools');
-} else {
-    $setcontext = context_user::instance($USER->id);
-    $title = get_string('note', 'local_learningtools');
-}
-
-$PAGE->set_context($setcontext);
-$PAGE->set_pagelayout('base');
-$PAGE->set_url('/local/learningtools/ltool/note/list.php');
-$PAGE->set_title($title);
-
-$urlparams = [];
-$pageparams = [];
-
-if ($courseid) {
-    $selectcourse = $courseid;
-    $urlparams['courseid'] = $courseid;
-}
-
-if ($selectcourse) {
-    $urlparams['selectcourse'] = $selectcourse;
-}
-// Activity.
-if ($activity) {
-    $urlparams['activity'] = $activity;
-}
-
-if ($courseid && !$childid) {
-    $coursecontext = context_course::instance($courseid);
-    $urlparams['courseid'] = $courseid;
-    require_capability('ltool/note:viewnote', $coursecontext);
-    if ($delete) {
-        require_capability('ltool/note:managenote', $coursecontext);
-    }
-} else if ($childid) {
-    $urlparams['courseid'] = $courseid;
-    $urlparams['userid'] = $childid;
-    if ($teacher) {
-        $urlparams['teacher'] = true;
-        $coursecontext = context_course::instance($courseid);
-        require_capability('ltool/note:viewnote', $coursecontext);
-        if ($delete) {
-            require_capability('ltool/note:managenote', $coursecontext);
-        }
-    } else {
-        if ($childid != $USER->id) {
-            $usercontext = context_user::instance($childid);
-            require_capability('ltool/note:viewnote', $usercontext, $USER->id);
-            if ($delete) {
-                require_capability('ltool/note:managenote', $usercontext, $USER->id);
-            }
-        } else {
-            require_capability('ltool/note:viewownnote', $context);
-            if ($delete) {
-                require_capability('ltool/note:manageownnote', $context);
-            }
-        }
-    }
-} else {
-    require_capability('ltool/note:viewownnote', $context);
-    if ($delete) {
-        require_capability('ltool/note:manageownnote', $context);
-    }
-}
-
-// Page  params.
-$urlparams['page'] = $page;
-$urlparams['perpage'] = $perpage;
-$urlparams['sorttype'] = $sorttype;
-$urlparams['sort'] = $sort;
-
-$pageurl = new moodle_url('/local/learningtools/ltool/note/list.php', $urlparams);
-// Delete action in note.
-
-if ($delete && confirm_sesskey()) {
+    require_capability($scope->managecap, $scope->context);
+    require_sesskey();
     if ($confirm != md5($delete)) {
         echo $OUTPUT->header();
-        echo $OUTPUT->heading(get_string('deletemessage', 'local_learningtools'));
-
-        $optionsyes = ['delete' => $delete, 'confirm' => md5($delete),
-            'sesskey' => sesskey()];
-        $optionsyes = array_merge($optionsyes, $urlparams);
-        $deleteurl = new moodle_url($pageurl, $optionsyes);
-        $deletebutton = new single_button($deleteurl, get_string('delete'), 'post');
-
+        echo $OUTPUT->heading(get_string('deletemessage', 'local_learningtools'), 2);
+        $deleteurl = $list->get_url(['delete' => $delete, 'confirm' => md5($delete), 'sesskey' => sesskey()]);
+        $deletebutton = new single_button($deleteurl, get_string('delete'), 'post', single_button::BUTTON_DANGER);
         echo $OUTPUT->confirm(get_string('deletemsgcheckfull', 'local_learningtools'), $deletebutton, $pageurl);
         echo $OUTPUT->footer();
         die;
     } else if (data_submitted()) {
-        $deleterecord = $DB->get_record('ltool_note_data', ['id' => $delete]);
         $deleteeventcontext = context::instance_by_id($deleterecord->contextid, MUST_EXIST);
-        if ($DB->delete_records('ltool_note_data', ['id' => $delete])) {
-            $eventcourseid = local_learningtools_get_eventlevel_courseid($deleteeventcontext, $deleterecord->course);
-            $deleteeventparams = [
-                'objectid' => $deleterecord->id,
-                'courseid' => $eventcourseid,
-                'context' => $deleteeventcontext,
-                'other' => [
-                    'pagetype' => $deleterecord->pagetype,
-                ],
-            ];
-            if ($childid) {
-                $deleteeventparams = array_merge($deleteeventparams, ['relateduserid' => $childid]);
-            }
-            // Add event to user delete the bookmark.
-            $event = \ltool_note\event\ltnote_deleted::create($deleteeventparams);
-            $event->trigger();
-
-            \core\session\manager::gc(); // Remove stale sessions.
-            redirect(
-                $pageurl,
-                get_string('successdeletemessage', 'local_learningtools'),
-                null,
-                \core\output\notification::NOTIFY_SUCCESS
-            );
-        } else {
-            \core\session\manager::gc(); // Remove stale sessions.
-            redirect(
-                $pageurl,
-                get_string('deletednotmessage', 'local_learningtools'),
-                null,
-                \core\output\notification::NOTIFY_ERROR
-            );
+        $DB->delete_records('ltool_note_data', ['id' => $delete]);
+        $deleteeventparams = [
+            'objectid' => $deleterecord->id,
+            'courseid' => local_learningtools_get_eventlevel_courseid($deleteeventcontext, $deleterecord->course),
+            'context' => $deleteeventcontext,
+            'other' => [
+                'pagetype' => $deleterecord->pagetype,
+            ],
+        ];
+        if ($childid) {
+            $deleteeventparams['relateduserid'] = $childid;
         }
+        \ltool_note\event\ltnote_deleted::create($deleteeventparams)->trigger();
+        redirect(
+            $pageurl,
+            get_string('successdeletemessage', 'local_learningtools'),
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
     }
 }
 
-// If user is logged in, then use profile navigation in breadcrumbs.
-if ($profilenode = $PAGE->settingsnav->find('myprofile', null)) {
-    $profilenode->make_active();
-}
-
-// Page title.
-$PAGE->navbar->add($title);
-
 echo $OUTPUT->header();
-
-if ($userbase) {
-    $usercontext = context_user::instance($userbase);
-    $userinfo = $DB->get_record('user', ['id' => $userbase]);
-    $headerinfo = ['heading' => fullname($userinfo), 'user' => $userinfo, 'usercontext' => $usercontext];
-    echo $OUTPUT->context_header($headerinfo, 2);
-}
-echo $OUTPUT->heading($title);
-
-$blockinstance = new \ltool_note\ltool_note_filter(
-    $USER->id,
-    $selectcourse,
-    $sort,
-    $activity,
-    $courseid,
-    $childid,
-    $teacher,
-    $urlparams,
-    $pageurl
-);
-
-echo $blockinstance->get_main_body();
+$data = $list->export_for_template($OUTPUT);
+$data['tabs'] = overview::tabs('note', $scope);
+echo $OUTPUT->render_from_template('local_learningtools/overview', $data);
 echo $OUTPUT->footer();
 
 $createeventparams = [
-    'context' => $context,
+    'context' => context_system::instance(),
 ];
-
 if ($childid) {
-    $createeventparams = array_merge($createeventparams, ['relateduserid' => $childid]);
+    $createeventparams['relateduserid'] = $childid;
 }
 // Add event to user view the note.
-$event = \ltool_note\event\ltnote_viewed::create($createeventparams);
-$event->trigger();
+\ltool_note\event\ltnote_viewed::create($createeventparams)->trigger();

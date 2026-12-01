@@ -42,4 +42,24 @@ class behat_ltool_note_generator extends behat_generator_base {
             ],
         ];
     }
+
+    /**
+     * The course id of a shortname; an empty cell means no course.
+     *
+     * @param string $shortname course shortname
+     * @return int
+     */
+    protected function get_course_id($shortname) {
+        return ($shortname === '') ? 0 : parent::get_course_id($shortname);
+    }
+
+    /**
+     * The course module id of an activity idnumber; an empty cell means no activity.
+     *
+     * @param string $idnumber activity idnumber
+     * @return int
+     */
+    protected function get_activity_id(string $idnumber) {
+        return ($idnumber === '') ? 0 : parent::get_activity_id($idnumber);
+    }
 }
