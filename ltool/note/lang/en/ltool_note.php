@@ -24,13 +24,27 @@
 
 defined("MOODLE_INTERNAL") || die();
 
+$string['countnote'] = '1 note';
+$string['countnotes'] = '{$a} notes';
+$string['mynotes'] = 'My notes';
 $string['nonotes'] = "No notes found";
+$string['nonotesyet'] = 'No notes yet';
+$string['nonotesyethint'] = 'Open Learning Tools on a course or activity page and write a note. Your notes are collected here.';
 $string['note:createnote'] = "Create notes";
 $string['note:managenote'] = "Manage other users' notes";
 $string['note:manageownnote'] = "Manage own notes";
 $string['note:viewnote'] = "View other users' notes";
 $string['note:viewownnote'] = "View own notes";
+$string['noteactions'] = 'Actions for the note on {$a}';
+$string['noteactionstime'] = 'Actions for the note of {$a}';
 $string['notes'] = "Notes";
+$string['notesincourse'] = 'Notes in {$a}';
+$string['notesnotfound'] = 'No notes match your search or filters.';
+$string['notesof'] = 'Notes of {$a}';
+$string['notespage'] = 'Notes page';
+$string['notespage_desc'] = 'Learners have an overview page of all their notes (Profile > Learning Tools > Notes) with search, filters and printing. When disabled, that page shows a notice instead, and the links to it in the profile and in the Learning Tools drawer are hidden. Teachers and parents who may view other users\' notes still see them.';
+$string['notespagedisabled'] = 'The notes overview page is not available.';
+$string['notprinted'] = 'Not printed';
 $string['pagenotescount'] = 'Notes on this page: {$a}';
 $string['pluginname'] = "Learning Tools Note";
 $string['print'] = 'Print';
@@ -53,5 +67,6 @@ $string['privacy:metadata:note:userid'] = 'The ID of the user who wrote the note
 $string['privacy:metadata:notemetadata'] = 'Information about the notes users have written.';
 $string['privacynote'] = 'Learning Tools - Notes';
 $string['returntonotes'] = 'Return to notes';
+$string['searchnotes'] = 'Search notes';
 $string['showoldernotes'] = 'Show older notes ({$a})';
 $string['toolname'] = "Notes";

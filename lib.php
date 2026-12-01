@@ -906,3 +906,44 @@ function local_learningtools_extend_navigation_course($navigation, $course, $con
         );
     }
 }
+
+/**
+ * The classes of a select menu: Bootstrap 4 (Moodle 4.x) needs custom-select, Moodle 5 flags it as deprecated.
+ *
+ * @param bool $small the small variant
+ * @return string
+ */
+function local_learningtools_select_class(bool $small = false): string {
+    global $CFG;
+    $classes = ($CFG->branch < 500) ? ['custom-select', 'form-select'] : ['form-select'];
+    if ($small) {
+        $classes = array_merge($classes, ($CFG->branch < 500) ? ['custom-select-sm', 'form-select-sm'] : ['form-select-sm']);
+    }
+    return implode(' ', $classes);
+}
+
+/**
+ * A short relative time, e.g. "3 days ago".
+ *
+ * @param int $timestamp the time
+ * @param int|null $now the current time (for tests)
+ * @return string
+ */
+function local_learningtools_relative_time(int $timestamp, ?int $now = null): string {
+    $diff = max(0, ($now ?? time()) - $timestamp);
+    $units = [
+        ['seconds' => YEARSECS, 'one' => 'yearago', 'many' => 'yearsago'],
+        ['seconds' => 30 * DAYSECS, 'one' => 'monthago', 'many' => 'monthsago'],
+        ['seconds' => WEEKSECS, 'one' => 'weekago', 'many' => 'weeksago'],
+        ['seconds' => DAYSECS, 'one' => 'dayago', 'many' => 'daysago'],
+        ['seconds' => HOURSECS, 'one' => 'hourago', 'many' => 'hoursago'],
+        ['seconds' => MINSECS, 'one' => 'minuteago', 'many' => 'minutesago'],
+    ];
+    foreach ($units as $unit) {
+        if ($diff >= $unit['seconds']) {
+            $count = (int) floor($diff / $unit['seconds']);
+            return get_string($count == 1 ? $unit['one'] : $unit['many'], 'local_learningtools', $count);
+        }
+    }
+    return get_string($diff == 1 ? 'secondago' : 'secondsago', 'local_learningtools', $diff);
+}

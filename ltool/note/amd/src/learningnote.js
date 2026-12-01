@@ -37,13 +37,6 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
         const params = window.ltool_note_config || {};
 
         showModalLttool(contextid, params);
-        var sorttypefilter = document.querySelector(".ltnote-sortfilter i#notessorttype");
-        if (sorttypefilter) {
-            sorttypefilter.addEventListener("click", function() {
-                var sorttype = this.getAttribute('data-type');
-                noteSortActionPage(sorttype);
-            });
-        }
 
         // Content designer note.
         $(document).on('click', '.content-designer-learningtool-note', function() {
@@ -157,36 +150,6 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
     };
 
     /**
-     * Clean the url parameters.
-     * @param {string} url page url.
-     * @param {string} parameter url parameter.
-     * @return {url} sort url
-     */
-    function removeURLParameter(url, parameter) {
-        // Prefer to use l.search if you have a location/link object.
-        var urlparts = url.split('?');
-        if (urlparts.length >= 2) {
-
-            var prefix = encodeURIComponent(parameter) + '=';
-            var pars = urlparts[1].split(/[&;]/g);
-
-            // Reverse iteration as may be destructive.
-            for (var i = pars.length; i-- > 0;) {
-                // Idiom for string.startsWith.
-                if (pars[i].lastIndexOf(prefix, 0) !== -1) {
-                    pars.splice(i, 1);
-                }
-            }
-
-            url = urlparts[0] + (pars.length > 0 ? '?' + pars.join('&') : "");
-            return url;
-        } else {
-            return url;
-        }
-    }
-
-
-    /**
      * Show the notes dialog.
      * @param {int} contextid context id
      * @param {object} params page parameters
@@ -286,32 +249,6 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
                 return text;
             }).catch(notification.exception);
         }
-    }
-
-    /**
-     * Sort the notes list.
-     * @param {string} sorttype sort type
-     * @return {void}
-     */
-    function noteSortActionPage(sorttype) {
-
-        var pageurl = window.location.href;
-        pageurl = removeURLParameter(pageurl, 'sorttype');
-
-        if (sorttype == 'asc') {
-            sorttype = 'desc';
-        } else if (sorttype == 'desc') {
-            sorttype = 'asc';
-        }
-        var para = '';
-        if (pageurl.indexOf('?') > -1) {
-            para = '&';
-        } else {
-            para = '?';
-        }
-
-        pageurl = pageurl + para + 'sorttype=' + sorttype;
-        window.open(pageurl, '_self');
     }
 
     /**

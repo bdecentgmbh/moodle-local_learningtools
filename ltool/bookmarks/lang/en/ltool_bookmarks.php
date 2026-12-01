@@ -24,14 +24,29 @@
 
 defined("MOODLE_INTERNAL") || die();
 
+$string['bookmarkadded'] = 'This page has been bookmarked.';
 $string['bookmarked'] = 'Bookmarked';
+$string['bookmarkremoved'] = 'The bookmark for this page has been removed.';
 $string['bookmarks'] = "Bookmarks";
 $string['bookmarks:createbookmarks'] = "Create bookmarks";
 $string['bookmarks:managebookmarks'] = "Manage other users' bookmarks";
 $string['bookmarks:manageownbookmarks'] = "Manage own bookmarks";
 $string['bookmarks:viewbookmarks'] = "View other users' bookmarks";
 $string['bookmarks:viewownbookmarks'] = "View own bookmarks";
+$string['bookmarksincourse'] = 'Bookmarks in {$a}';
+$string['bookmarksnotfound'] = 'No bookmarks match your search or filters.';
+$string['bookmarksof'] = 'Bookmarks of {$a}';
+$string['bookmarkspage'] = 'Bookmarks page';
+$string['bookmarkspage_desc'] = 'Learners have an overview page of all their bookmarks (Profile > Learning Tools > Bookmarks) with search and filters. When disabled, that page shows a notice instead, its link in the profile is hidden and the bookmark messages no longer point to it. Teachers and parents who may view other users\' bookmarks still see them.';
+$string['bookmarkspagedisabled'] = 'The bookmarks overview page is not available.';
 $string['bookmarkthispage'] = 'Bookmark this page';
+$string['chapterbookmarkadded'] = 'This chapter has been bookmarked.';
+$string['chapterbookmarkremoved'] = 'The bookmark for this chapter has been removed.';
+$string['countbookmark'] = '1 bookmark';
+$string['countbookmarks'] = '{$a} bookmarks';
+$string['mybookmarks'] = 'My bookmarks';
+$string['nobookmarksyet'] = 'No bookmarks yet';
+$string['nobookmarksyethint'] = 'Open Learning Tools on any page and choose Bookmarks to save the page here.';
 $string['pluginname'] = "Learning Tools Bookmarks";
 $string['privacy:metadata:bookmarks:contextid'] = 'The ID of the context of the bookmarked page';
 $string['privacy:metadata:bookmarks:contextlevel'] = 'The context level of the bookmarked page';
@@ -47,3 +62,6 @@ $string['privacy:metadata:bookmarks:timemodified'] = 'The time the bookmark was 
 $string['privacy:metadata:bookmarks:userid'] = 'The ID of the user who created the bookmark';
 $string['privacy:metadata:bookmarksmetadata'] = 'Information about the pages a user has bookmarked.';
 $string['privacybookmarks'] = 'Learning Tools - Bookmarks';
+$string['removebookmark'] = 'Remove bookmark: {$a}';
+$string['savedtime'] = 'saved {$a}';
+$string['searchbookmarks'] = 'Search bookmarks';

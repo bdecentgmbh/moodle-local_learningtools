@@ -45,4 +45,11 @@ if ($hassiteconfig) {
     $default = 0;
     $setting = new admin_setting_configcheckbox($name, $title, '', $default);
     $page->add($setting);
+
+    // Learners' own overview page of their notes.
+    $name = "ltool_note/notespage";
+    $title = get_string('notespage', 'ltool_note');
+    $description = get_string('notespage_desc', 'ltool_note');
+    $setting = new admin_setting_configcheckbox($name, $title, $description, 1);
+    $page->add($setting);
 }

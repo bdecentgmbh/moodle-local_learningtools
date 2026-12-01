@@ -36,31 +36,45 @@ $filter = optional_param('filter', '', PARAM_TEXT);
 require_login();
 ltool_note_require_note_status();
 
-$context = context_system::instance();
 if ($courseid) {
+    // The course notes page (view.php) prints the notes of its course.
     $context = context_course::instance($courseid);
+    require_capability('ltool/note:viewownnote', $context);
+    $PAGE->set_context($context);
+} else {
+    // The own notes overview page prints its filtered notes.
+    $scope = \local_learningtools\overview::get_scope('note', 0, 0, false);
+    if (!\local_learningtools\overview::page_enabled('note')) {
+        redirect(new moodle_url('/my/'));
+    }
+    require_capability($scope->viewcap, $scope->context);
+    $PAGE->set_context($scope->context);
 }
-
-require_capability('ltool/note:viewownnote', $context);
-
-$PAGE->set_context($context);
 $PAGE->set_url('/local/learningtools/ltool/note/print.php');
 $PAGE->set_title(get_string('printnotes', 'ltool_note'));
 $PAGE->set_heading(get_string('printnotes', 'ltool_note'));
 $PAGE->set_pagelayout('popup');
 
-// Add CSS and JS.
 $PAGE->requires->css('/local/learningtools/ltool/note/styles.css');
 $PAGE->requires->js_call_amd('ltool_note/print', 'init');
 
 echo $OUTPUT->header();
 
-// Get notes using the existing fragment system.
-$output = $PAGE->get_renderer('local_learningtools');
-$noteslist = new \ltool_note\output\notes_list($courseid, $sectionid, $activity, $search, $filter, true);
-$notescontent = $output->render($noteslist);
+if ($courseid) {
+    $output = $PAGE->get_renderer('local_learningtools');
+    $noteslist = new \ltool_note\output\notes_list($courseid, $sectionid, $activity, $search, $filter, true);
+    $notescontent = $output->render($noteslist);
+} else {
+    $filters = [
+        'search' => $search,
+        'courseid' => optional_param('selectcourse', 0, PARAM_INT),
+        'sort' => optional_param('sort', 'newest', PARAM_ALPHA),
+        'group' => optional_param('group', 'date', PARAM_ALPHA),
+    ];
+    $list = new \ltool_note\output\overview($scope, $filters, true);
+    $notescontent = $OUTPUT->render_from_template('local_learningtools/overview', $list->export_for_template($OUTPUT));
+}
 
-// Prepare template context.
 $templatecontext = [
     'printtitle' => get_string('printnotes', 'ltool_note'),
     'printbuttontext' => get_string('print', 'ltool_note'),

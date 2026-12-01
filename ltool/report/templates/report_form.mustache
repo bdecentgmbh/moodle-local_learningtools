@@ -25,14 +25,15 @@
         "issuetypes": [
             {"type": "technical", "label": "Technical issue", "description": "Sent to the support team."},
             {"type": "question", "label": "General question", "description": "Sent to your teachers."}
-        ]
+        ],
+        "selectclass": "form-select"
     }
 }}
 <div class="ltreport-form">
     <div class="ltreport-step ltreport-step-form" data-step="form">
         <div class="mb-3 form-group">
             <label class="form-label d-block" for="ltreport-issuetype">{{#str}}issuetype, ltool_report{{/str}} <span class="text-danger" title="{{#str}}required{{/str}}">*</span></label>
-            <select class="custom-select form-select" id="ltreport-issuetype" name="issuetype" required>
+            <select class="{{selectclass}}" id="ltreport-issuetype" name="issuetype" required>
                 <option value="">{{#str}}selectissuetype, ltool_report{{/str}}</option>
                 {{#issuetypes}}
                 <option value="{{type}}" data-description="{{description}}">{{label}}</option>

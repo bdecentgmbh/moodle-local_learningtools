@@ -88,15 +88,6 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery', 'local_learningt
             };
             submitFormdata(contextId, params, button);
         });
-
-        var bookmarkssorttype = document.getElementById("bookmarkssorttype");
-
-        if (bookmarkssorttype) {
-            bookmarkssorttype.addEventListener("click", function() {
-                var sorttype = this.getAttribute("data-type");
-                bookmarksSortActionPage(sorttype);
-            });
-        }
     }
 
     /**
@@ -111,62 +102,6 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery', 'local_learningt
         var bookmarkbutton = document.getElementById('ltbookmarks-action');
         if (bookmarkbutton) {
             bookmarkbutton.setAttribute('aria-pressed', marked ? 'true' : 'false');
-        }
-    }
-
-    /**
-     * Sort the bookmarks list.
-     * @param {string} sorttype type of sort
-     * @return {void}
-     */
-    function bookmarksSortActionPage(sorttype) {
-
-        var pageurl = window.location.href;
-        var para = '';
-        pageurl = removeURLParameter(pageurl, 'sorttype');
-
-        if (sorttype == 'asc') {
-            sorttype = 'desc';
-        } else if (sorttype == 'desc') {
-            sorttype = 'asc';
-        }
-
-        if (pageurl.indexOf('?') > -1) {
-            para = '&';
-        } else {
-            para = '?';
-        }
-
-        pageurl = pageurl + para + 'sorttype=' + sorttype;
-        window.open(pageurl, '_self');
-    }
-
-
-    /**
-     * Clean the url parameters.
-     * @param {string} url page url.
-     * @param {string} parameter url parameter.
-     * @return {url} sort url
-     */
-    function removeURLParameter(url, parameter) {
-        // Prefer to use l.search if you have a location/link object.
-        var urlparts = url.split('?');
-        if (urlparts.length >= 2) {
-
-            var prefix = encodeURIComponent(parameter) + '=';
-            var pars = urlparts[1].split(/[&;]/g);
-
-            // Reverse iteration as may be destructive.
-            for (var i = pars.length; i-- > 0;) {
-                // Idiom for string.startsWith.
-                if (pars[i].lastIndexOf(prefix, 0) !== -1) {
-                    pars.splice(i, 1);
-                }
-            }
-            url = urlparts[0] + (pars.length > 0 ? '?' + pars.join('&') : "");
-            return url;
-        } else {
-            return url;
         }
     }
 
@@ -215,7 +150,7 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery', 'local_learningt
                         setMarked(false);
                     }
                 }
-            },fail: function(error) {
+            }, fail: function(error) {
                 notification.exception(error);
             }
         }]);

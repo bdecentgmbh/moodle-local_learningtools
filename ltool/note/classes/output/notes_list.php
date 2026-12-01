@@ -292,43 +292,6 @@ class notes_list implements renderable, templatable {
      * @return string Formatted relative time
      */
     private function get_relative_time($timestamp) {
-        $diff = time() - $timestamp;
-
-        if ($diff < 60) {
-            // Seconds.
-            $count = $diff;
-            $stringid = ($count == 1) ? 'secondago' : 'secondsago';
-            return get_string($stringid, 'local_learningtools', $count);
-        } else if ($diff < 3600) {
-            // Minutes.
-            $count = floor($diff / 60);
-            $stringid = ($count == 1) ? 'minuteago' : 'minutesago';
-            return get_string($stringid, 'local_learningtools', $count);
-        } else if ($diff < 86400) {
-            // Hours.
-            $count = floor($diff / 3600);
-            $stringid = ($count == 1) ? 'hourago' : 'hoursago';
-            return get_string($stringid, 'local_learningtools', $count);
-        } else if ($diff < 604800) {
-            // Days.
-            $count = floor($diff / 86400);
-            $stringid = ($count == 1) ? 'dayago' : 'daysago';
-            return get_string($stringid, 'local_learningtools', $count);
-        } else if ($diff < 2592000) {
-            // Weeks.
-            $count = floor($diff / 604800);
-            $stringid = ($count == 1) ? 'weekago' : 'weeksago';
-            return get_string($stringid, 'local_learningtools', $count);
-        } else if ($diff < 31536000) {
-            // Months.
-            $count = floor($diff / 2592000);
-            $stringid = ($count == 1) ? 'monthago' : 'monthsago';
-            return get_string($stringid, 'local_learningtools', $count);
-        } else {
-            // Years.
-            $count = floor($diff / 31536000);
-            $stringid = ($count == 1) ? 'yearago' : 'yearsago';
-            return get_string($stringid, 'local_learningtools', $count);
-        }
+        return local_learningtools_relative_time((int) $timestamp);
     }
 }

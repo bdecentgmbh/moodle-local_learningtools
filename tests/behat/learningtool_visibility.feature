@@ -77,8 +77,10 @@ Feature: Check the learning tools features and manage sub plugins.
     Given I log in as "admin"
     And I navigate to "Plugins > Local plugins > Manage Learning Tools" in site administration
     Then "table#learningtool-products" "css_element" should exist
-    # Bookmark order changed.
+    # Bookmark order changed: move it below Custom styles, Email and Focus mode.
     Then I click on ".fa-arrow-down" "css_element" in the "Learning Tools Bookmarks" "table_row"
+    And I click on ".fa-arrow-down" "css_element" in the "Learning Tools Bookmarks" "table_row"
+    And I click on ".fa-arrow-down" "css_element" in the "Learning Tools Bookmarks" "table_row"
     And "Learning Tools Focus mode" "table_row" should appear before "Learning Tools Bookmarks" "table_row"
     And I am on "Course 1" course homepage with editing mode on
     And I click on "#tool-action-button" "css_element"

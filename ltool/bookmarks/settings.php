@@ -45,4 +45,11 @@ if ($hassiteconfig) {
     $default = 0;
     $setting = new admin_setting_configcheckbox($name, $title, '', $default);
     $page->add($setting);
+
+    // Learners' own overview page of their bookmarks.
+    $name = "ltool_bookmarks/bookmarkspage";
+    $title = get_string('bookmarkspage', 'ltool_bookmarks');
+    $description = get_string('bookmarkspage_desc', 'ltool_bookmarks');
+    $setting = new admin_setting_configcheckbox($name, $title, $description, 1);
+    $page->add($setting);
 }

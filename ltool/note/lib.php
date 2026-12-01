@@ -45,6 +45,10 @@ function ltool_note_myprofile_navigation(tree $tree, $user, $iscurrentuser, $cou
     $context = context_system::instance();
     if (ltool_note_is_note_status()) {
         if ($iscurrentuser) {
+            // The learners' own notes page can be switched off.
+            if (!\local_learningtools\overview::page_enabled('note')) {
+                return true;
+            }
             if (!empty($course)) {
                 $coursecontext = context_course::instance($course->id);
                 $noteurl = new moodle_url(
@@ -244,8 +248,21 @@ function ltool_note_get_contextuser_notes($args) {
                 'time' => userdate($notetime, get_string('strftimetime', 'langconfig')),
             ];
             if ($canmanage) {
-                $item['delete'] = ltool_note_delete_note_record($note, $returnparams);
-                $item['edit'] = ltool_note_edit_note_record($note, $returnparams);
+                $printurl = new moodle_url('/local/learningtools/ltool/note/list.php', [
+                    'action' => empty($note->printstatus) ? 'hideprint' : 'showprint',
+                    'noteid' => $note->id,
+                    'sesskey' => sesskey(),
+                    'returnurl' => $args['pageurl'],
+                ]);
+                $item['actions'] = ltool_note_render_actions(
+                    $note,
+                    get_string('noteactionstime', 'ltool_note', $item['time']),
+                    new moodle_url('/local/learningtools/ltool/note/editlist.php', ['edit' => $note->id,
+                        'sesskey' => sesskey()] + $returnparams),
+                    new moodle_url('/local/learningtools/ltool/note/deletelist.php', ['delete' => $note->id,
+                        'sesskey' => sesskey()] + $returnparams),
+                    $printurl
+                );
             }
             $notes[] = $item;
         }
@@ -373,6 +390,59 @@ function ltool_note_format_note($note) {
     }
     $context = context::instance_by_id($note->contextid, IGNORE_MISSING) ?: context_system::instance();
     return format_text($note->note, FORMAT_HTML, ['context' => $context]);
+}
+
+/**
+ * The actions menu of a note (a core action menu with a kebab trigger): edit, delete, include in or exclude
+ * from print, and open the page of the note.
+ *
+ * @param stdClass $note note record (needs printstatus)
+ * @param string $label accessible name of the menu
+ * @param moodle_url|null $editurl edit page, null when the note cannot be edited
+ * @param moodle_url|null $deleteurl delete page (asks for confirmation), null when it cannot be deleted
+ * @param moodle_url|null $printurl toggles the print status, null to leave it out
+ * @param moodle_url|null $openurl the page of the note, null to leave it out
+ * @return string html, '' when there is no action
+ */
+function ltool_note_render_actions(
+    stdClass $note,
+    string $label,
+    ?moodle_url $editurl,
+    ?moodle_url $deleteurl,
+    ?moodle_url $printurl = null,
+    ?moodle_url $openurl = null
+): string {
+    global $OUTPUT;
+    $menu = new action_menu();
+    $menu->set_kebab_trigger($label, $OUTPUT);
+    $menu->set_additional_classes('ltool-note-actions');
+    if ($editurl) {
+        $menu->add_secondary_action(new action_menu_link_secondary($editurl, new pix_icon('t/edit', ''), get_string('edit')));
+    }
+    if ($deleteurl) {
+        $menu->add_secondary_action(new action_menu_link_secondary(
+            $deleteurl,
+            new pix_icon('t/delete', ''),
+            get_string('delete'),
+            ['class' => 'text-danger']
+        ));
+    }
+    if ($printurl) {
+        $excluded = !empty($note->printstatus);
+        $menu->add_secondary_action(new action_menu_link_secondary(
+            $printurl,
+            new pix_icon($excluded ? 't/show' : 't/hide', ''),
+            get_string($excluded ? 'showprint' : 'hideprint', 'local_learningtools')
+        ));
+    }
+    if ($openurl) {
+        $menu->add_secondary_action(new action_menu_link_secondary(
+            $openurl,
+            new pix_icon('i/externallink', ''),
+            get_string('openpage', 'local_learningtools')
+        ));
+    }
+    return $menu->is_empty() ? '' : $OUTPUT->render($menu);
 }
 
 /**
