@@ -27,5 +27,13 @@
  * @return bool
  */
 function xmldb_local_learningtools_upgrade($oldversion) {
+    global $DB;
+
+    if ($oldversion < 2026120200) {
+        // The time management tool is no longer part of Learning Tools: forget it in the list of tools.
+        $DB->delete_records('local_learningtools_products', ['shortname' => 'timemanagement']);
+        upgrade_plugin_savepoint(true, 2026120200, 'local', 'learningtools');
+    }
+
     return true;
 }
