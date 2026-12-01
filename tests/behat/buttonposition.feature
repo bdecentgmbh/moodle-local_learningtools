@@ -63,7 +63,7 @@ Feature: Configure the Learning Tools button position
     And I press "Write a note…"
     And I set the field "ltnoteeditor" to "Drawer note one"
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
     And I should see "Drawer note one" in the "#learningtools-drawer [data-region=\"lt-drawer-timeline\"]" "css_element"
     And I should see "· 1" in the "#learningtools-drawer [data-region=\"lt-drawer-notecount\"]" "css_element"
     And ".ltoolusernotes" "css_element" should not be visible
@@ -107,7 +107,7 @@ Feature: Configure the Learning Tools button position
     And I press "Write a note…"
     And I set the field "ltnoteeditor" to "Auto note one"
     And I click on ".modal-backdrop" "css_element"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
 
   @javascript
   Scenario: Notes of several days show under day headings, the oldest behind one button
