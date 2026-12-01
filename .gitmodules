@@ -1,0 +1,15 @@
+[submodule "ltool/customstyles"]
+	path = ltool/customstyles
+	url = git@github.com:bdecentgmbh/moodle-ltool_customstyles.git
+[submodule "ltool/email"]
+	path = ltool/email
+	url = git@github.com:bdecentgmbh/moodle-ltool_email.git
+[submodule "ltool/forceactivity"]
+	path = ltool/forceactivity
+	url = git@github.com:bdecentgmbh/moodle-ltool_forceactivity.git
+[submodule "ltool/invite"]
+	path = ltool/invite
+	url = git@github.com:bdecentgmbh/moodle-ltool_invite.git
+[submodule "ltool/resumecourse"]
+	path = ltool/resumecourse
+	url = git@github.com:bdecentgmbh/moodle-ltool_resumecourse.git
