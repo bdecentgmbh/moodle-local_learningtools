@@ -129,7 +129,7 @@ class focus extends \local_learningtools\learningtools {
      *
      * @return bool
      */
-    public static function is_available(): bool {
+    public static function user_can_use(): bool {
         global $DB;
         static $enabled = null;
         if (!isloggedin() || isguestuser()) {
@@ -154,7 +154,7 @@ class focus extends \local_learningtools\learningtools {
      */
     public static function is_active(): bool {
         global $SESSION;
-        if (empty($SESSION->focusmode) || !self::is_available()) {
+        if (empty($SESSION->focusmode) || !self::user_can_use()) {
             return false;
         }
         if (!isset($SESSION->focussesskey) || $SESSION->focussesskey !== sesskey()) {

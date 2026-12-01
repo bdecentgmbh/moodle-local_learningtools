@@ -61,7 +61,7 @@ final class ltool_focus_test extends \advanced_testcase {
      * Focus mode is on only for the session that turned it on, and only while the tool is enabled.
      *
      * @covers \ltool_focus\focus::is_active
-     * @covers \ltool_focus\focus::is_available
+     * @covers \ltool_focus\focus::user_can_use
      */
     public function test_is_active(): void {
         global $DB, $SESSION;

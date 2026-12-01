@@ -51,7 +51,7 @@ class hook_callbacks {
      * @param before_standard_head_html_generation $hook The hook.
      */
     public static function before_standard_head_html_generation(before_standard_head_html_generation $hook): void {
-        if (!focus::applies_to_page() || !focus::is_available()) {
+        if (!focus::applies_to_page() || !focus::user_can_use()) {
             return;
         }
         $url = ltool_focus_get_focus_css_url();
@@ -76,7 +76,7 @@ class hook_callbacks {
         before_standard_top_of_body_html_generation $hook
     ): void {
         global $OUTPUT, $PAGE;
-        if (!focus::applies_to_page() || !focus::is_available()) {
+        if (!focus::applies_to_page() || !focus::user_can_use()) {
             return;
         }
         $hook->add_html($OUTPUT->render_from_template('ltool_focus/exit', []));
