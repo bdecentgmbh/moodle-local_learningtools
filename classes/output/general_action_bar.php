@@ -119,6 +119,7 @@ class general_action_bar {
             'viewpageurl' => $viewpageurl->out(false),
             'sections' => !empty($sections) ? $sections : [],
             'activities' => !empty($activities) ? $activities : [],
+            'selectclass' => local_learningtools_select_class(true),
         ];
 
         return [
