@@ -25,4 +25,4 @@ defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'ltool_note';
 $plugin->version = 2025061801;
-$plugin->requires = 2020061501;
+$plugin->requires = 2024100700; // Moodle 4.5.

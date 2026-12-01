@@ -24,8 +24,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_learningtools';
-$plugin->version = 2026061300;
+$plugin->version = 2026120100;
 $plugin->release = 'v1.4';
-$plugin->requires = 2025041400; // Moodle 5.0.
+$plugin->requires = 2024100700; // Moodle 4.5.
 $plugin->maturity = MATURITY_STABLE;
-$plugin->supported = [500, 502];
+$plugin->supported = [405, 503];
