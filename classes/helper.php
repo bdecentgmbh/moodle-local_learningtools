@@ -55,7 +55,9 @@ class helper {
             'toolbuttons' => $toolbuttons,
             'hastools' => $toolbuttons !== '',
             'shownotes' => $shownotes,
-            'notesurl' => (new \moodle_url('/local/learningtools/ltool/note/list.php'))->out(false),
+            // The link to all notes is only shown while the learners' notes page is enabled.
+            'notesurl' => overview::page_enabled('note') ?
+                (new \moodle_url('/local/learningtools/ltool/note/list.php'))->out(false) : '',
             'autosave' => (bool) get_config('local_learningtools', 'autosavenotes'),
         ]);
     }
