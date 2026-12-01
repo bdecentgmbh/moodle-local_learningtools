@@ -38,7 +38,7 @@ Feature: Configure the Learning Tools button position
     And I log in as "student1"
     Then "#tool-action-button" "css_element" should not exist
     And "#learningtools-drawer-toggle" "css_element" should exist
-    And "#learningtools-drawer" "css_element" should not be visible
+    And "#learningtools-drawer-panel.hidden" "css_element" should exist
 
   @javascript
   Scenario: The drawer shows the tools as buttons and opens the notes editor on demand
@@ -94,7 +94,7 @@ Feature: Configure the Learning Tools button position
     And I log in as "student1"
     When I open the learning tools drawer
     And I click on ".modal-backdrop" "css_element"
-    Then "#learningtools-drawer" "css_element" should not be visible
+    Then "#learningtools-drawer-panel.hidden" "css_element" should exist
 
   @javascript
   Scenario: Notes auto-save when the drawer is closed

@@ -65,7 +65,7 @@ Feature: Check the focus ltool workflow.
     When I open the learning tools drawer
     And I click on "#learningtools-drawer #ltoolfocus-action" "css_element"
     Then I check focus mode enable
-    And "#learningtools-drawer" "css_element" should not be visible
+    And "#learningtools-drawer-panel.hidden" "css_element" should exist
     And ".navbar.fixed-top" "css_element" should not be visible
     And I press the escape key
     And I check focus mode disable
