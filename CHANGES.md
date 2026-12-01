@@ -33,12 +33,29 @@ Supports Moodle 4.5 to 5.3.
 - Moodle 4.5 support restored: one codebase for 4.5 to 5.3, with Bootstrap 4 and 5 markup side by side.
 - Filter selects of the notes and bookmarks pages work without inline JavaScript.
 - Web services use the core_external classes (no debugging notices on 5.3).
+- **Report** tool: new setting "Reports per user per hour" (default 5, 0 = unlimited); further reports are
+  refused with a message.
+- **Email** tool: emails are sent from the no-reply address in the teacher's name ("Teacher via Site"),
+  replies go to the teacher. At most 5 attachments of document, image and archive types.
+- Section and activity names in the notes filters and lists are formatted and follow the course format's
+  default section names.
+- Fewer database queries: the enabled tools are read once per request, the Resume course tool no longer
+  writes on every view of the same page, and the teacher's course lists join the enrolment SQL instead of
+  loading all learners.
+- Log events of creating, editing and deleting notes and bookmarks are logged as create, update and delete.
 
 ### Fixed
 
 - The user profile page failed with "Attempt to get the course category for this page before the course was
   set" (with Boost Union and other themes that read the page category).
 - Note days followed UTC instead of the user's timezone.
+- Notes and bookmarks of sites upgraded from 1.2 (item type "page") were not shown on their page and the
+  bookmark button created a second bookmark. The upgrade converts them and removes the duplicate bookmarks
+  (the oldest one is kept).
+- Moving the last tool down in Site administration ▸ Learning Tools failed; moving the first tool up or the
+  last one down now does nothing.
+- The schedule tool shows its confirmation only after the event was created, and an error otherwise.
+- Hard-coded English texts in the notes search and dialog are translatable.
 
 ### Security
 
@@ -52,6 +69,12 @@ Supports Moodle 4.5 to 5.3.
 - The report tool escapes its message and only sends reports for courses the user can access.
 - The schedule tool validates its form and checks its capability.
 - Capabilities that expose or change other users' data carry RISK_PERSONAL and RISK_DATALOSS.
+- The activity and section filters of the course notes page listed hidden activities and sections.
+- Teachers with the capability to view or manage notes and bookmarks in a course only reach the learners of
+  that course (managers with the capability above the course keep full access).
+- The schedule tool creates events through a web service instead of a fragment.
+- Email tool: non-editing teachers no longer have ltool/email:createemail by default (removed on upgrade).
+- Invite tool privacy: deleting a user's data also removes them as the inviter of other users' invitations.
 
 ### Removed
 
