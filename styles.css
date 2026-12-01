@@ -700,6 +700,11 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     margin-left: 0.25rem;
 }
 
+/* "Show more" sits on the date row: keep it apart from the date. */
+.list-context-existnotes .content-block .lt-clamp-toggle {
+    margin-right: 0.75rem;
+}
+
 .list-context-existnotes .content-block .action-block .btn-icon {
     width: 1.75rem;
     height: 1.75rem;
@@ -742,7 +747,8 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
     mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent);
 }
 
-.lt-clamp-toggle {
+/* .btn: the theme's button padding comes later in the CSS and would indent the link from the text. */
+.btn.lt-clamp-toggle {
     padding: 0;
     font-size: 0.8125rem;
 }
