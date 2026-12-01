@@ -45,6 +45,7 @@ $string['privacy:metadata:note:note'] = 'The content of the note';
 $string['privacy:metadata:note:pagetitle'] = 'The title of the page the note was written on';
 $string['privacy:metadata:note:pagetype'] = 'The page type of the page the note was written on';
 $string['privacy:metadata:note:pageurl'] = 'The URL of the page the note was written on';
+$string['privacy:metadata:note:printstatus'] = 'Whether the note is included when printing notes';
 $string['privacy:metadata:note:timecreated'] = 'The time the note was created';
 $string['privacy:metadata:note:timemodified'] = 'The time the note was last modified';
 $string['privacy:metadata:note:userid'] = 'The ID of the user who wrote the note';
