@@ -655,14 +655,11 @@ html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button:hov
     background: var(--bs-tertiary-bg, rgba(0, 0, 0, 0.05)) !important; /* stylelint-disable-line declaration-no-important */
 }
 
+/* On: a light tint of the tool's colour behind the icon, like an active navigation item. */
 html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > .ltbookmarksinfo:has(i.marked) > button,
 html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > .ltoolfocus-info.enable > button {
-    background: var(--lt-tool-fill, var(--bs-primary-bg-subtle, #e7f1fa)) !important; /* stylelint-disable-line declaration-no-important */
-}
-
-html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > .ltbookmarksinfo:has(i.marked) > button i,
-html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > .ltoolfocus-info.enable > button i {
-    color: var(--lt-tool-on, var(--bs-primary-text-emphasis, #0b4f8a)) !important; /* stylelint-disable-line declaration-no-important */
+    background: var(--bs-secondary-bg, #e9ecef) !important; /* stylelint-disable-line declaration-no-important */
+    background: color-mix(in srgb, var(--lt-tool-accent) 16%, transparent) !important; /* stylelint-disable-line */
 }
 
 html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button i {
