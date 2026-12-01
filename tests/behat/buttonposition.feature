@@ -108,3 +108,29 @@ Feature: Configure the Learning Tools button position
     And I set the field "ltnoteeditor" to "Auto note one"
     And I click on ".modal-backdrop" "css_element"
     Then I should see "Notes added successfully"
+
+  @javascript
+  Scenario: Notes of several days show under day headings, the oldest behind one button
+    Given the following config values are set as admin:
+      | buttonposition | drawer | local_learningtools |
+    And the following "ltool_note > notes" exist:
+      | user     | course | note                 | daysago |
+      | student1 | C1     | Note of today        | 0       |
+      | student1 | C1     | Note of yesterday    | 1       |
+      | student1 | C1     | Note of two days ago | 2       |
+      | student1 | C1     | Note of day three    | 3       |
+      | student1 | C1     | Note of day four     | 4       |
+      | student1 | C1     | Note of day five     | 5       |
+      | student1 | C1     | Note of day nine     | 9       |
+    And I am on the "Course 1" course page logged in as student1
+    When I open the learning tools drawer
+    And I wait until "#learningtools-drawer .lt-notes-timeline" "css_element" exists
+    Then I should see "Today" in the "#learningtools-drawer .lt-notes-timeline" "css_element"
+    And I should see "Yesterday" in the "#learningtools-drawer .lt-notes-timeline" "css_element"
+    And I should see "Note of day four" in the "#learningtools-drawer .lt-notes-timeline" "css_element"
+    And I should see "· 7" in the "#learningtools-drawer [data-region=\"lt-drawer-notecount\"]" "css_element"
+    And I should not see "Note of day five" in the "#learningtools-drawer .lt-notes-timeline" "css_element"
+    And I should not see "Note of day nine" in the "#learningtools-drawer .lt-notes-timeline" "css_element"
+    And I press "Show older notes (2)"
+    And I should see "Note of day five" in the "#learningtools-drawer .lt-notes-timeline" "css_element"
+    And I should see "Note of day nine" in the "#learningtools-drawer .lt-notes-timeline" "css_element"
