@@ -70,7 +70,7 @@ final class security_test extends \advanced_testcase {
             'course' => $this->course->id,
             'cm' => 0,
             'pageurl' => $pageurl,
-        ]);
+        ], '', '&');
     }
 
     /**
@@ -159,7 +159,7 @@ final class security_test extends \advanced_testcase {
         $_GET['sesskey'] = sesskey();
         parse_str($this->formdata(''), $values);
         $values['schedulename'] = '  ';
-        $result = external::create_event($this->context->id, http_build_query($values));
+        $result = external::create_event($this->context->id, http_build_query($values, '', '&'));
         $this->assertFalse($result['success']);
         $this->assertSame('', $result['message']);
         $this->assertEquals(0, $DB->count_records('event', ['userid' => $user->id]));

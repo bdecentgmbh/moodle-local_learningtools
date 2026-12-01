@@ -172,7 +172,7 @@ final class security_test extends \advanced_testcase {
         $user = $this->getDataGenerator()->create_user();
         $this->setUser($user);
         try {
-            \ltool_note\external::save_usernote($this->context->id, http_build_query($this->note_data('Note')));
+            \ltool_note\external::save_usernote($this->context->id, http_build_query($this->note_data('Note'), '', '&'));
             $this->fail('Saving into a course the user is not enrolled in must fail');
         } catch (\require_login_exception $e) {
             $this->assertEquals(0, $DB->count_records('ltool_note_data'));
@@ -180,7 +180,7 @@ final class security_test extends \advanced_testcase {
 
         // Once enrolled the same request is saved.
         $this->getDataGenerator()->enrol_user($user->id, $this->course->id, 'student');
-        $this->assertEquals(1, \ltool_note\external::save_usernote($this->context->id, http_build_query($this->note_data('Note'))));
+        $this->assertEquals(1, \ltool_note\external::save_usernote($this->context->id, http_build_query($this->note_data('Note'), '', '&')));
     }
 
     /**
@@ -206,7 +206,7 @@ final class security_test extends \advanced_testcase {
                 'noteeditor' => ['text' => $text, 'format' => FORMAT_HTML],
                 'sesskey' => sesskey(),
                 '_qf__ltool_note_form_edit_note' => 1,
-            ]);
+            ], '', '&');
             // The form library checks the sesskey of the request.
             $_POST['sesskey'] = sesskey();
             return \core_form\external\dynamic_form::execute('ltool_note\\form\\edit_note', $formdata);
