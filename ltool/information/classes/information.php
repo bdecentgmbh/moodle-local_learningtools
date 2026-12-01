@@ -25,15 +25,13 @@
 namespace ltool_information;
 defined('MOODLE_INTERNAL') || die();
 
-require_once($CFG->dirroot.'/local/learningtools/lib.php');
-
-require_once(dirname(__DIR__).'/lib.php');
+require_once($CFG->dirroot . '/local/learningtools/lib.php');
+require_once(dirname(__DIR__) . '/lib.php');
 
 /**
  *  The class defines the information ltool
  */
 class information extends \local_learningtools\learningtools {
-
     /**
      * Tool shortname.
      *
@@ -99,18 +97,23 @@ class information extends \local_learningtools\learningtools {
     }
 
     /**
+     * The information tool is only offered inside a course the user can access.
+     *
+     * @return bool
+     */
+    public function is_available(): bool {
+        return ltool_information_is_available();
+    }
+
+    /**
      * Return the template of information fab button.
      *
      * @return string information tool fab button html.
      */
     public function render_template() {
-        global $PAGE, $SITE;
-        if (local_learningtools_can_visible_tool_incourse()) {
-            $coursecontext = \context_course::instance($PAGE->course->id);
-            if (has_capability("ltool/information:createinformation", $coursecontext)) {
-                $data = $this->get_tool_records();
-                return ltool_information_render_template($data);
-            }
+        if (!$this->is_available()) {
+            return '';
         }
+        return ltool_information_render_template($this->get_tool_records());
     }
 }

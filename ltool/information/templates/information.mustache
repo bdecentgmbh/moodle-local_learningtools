@@ -19,8 +19,8 @@
 
     Example context (json):
     {
-        "reactionurl_dislike" : "http://moodleurl/local/learningtools//information/lib.php",
         "ltoolinformation" : 1,
+        "icon" : "fa fa-info",
         "informationhovername" : "Information",
         "iconbackcolor" : "black",
         "iconcolor": "red"
@@ -28,9 +28,9 @@
 }}
 {{#ltoolinformation}}
     <div class="ltoolinformation-info" id="ltoolinformation-info">
-        <button type="submit" id="ltoolinformation-action" data-hovercolor="{{iconbackcolor}}"
-        data-fontcolor="{{iconcolor}}" style="background:{{iconbackcolor}};">
-            <i class="{{icon}}" style="color:{{iconcolor}}"></i>
+        <button type="button" id="ltoolinformation-action" data-hovercolor="{{iconbackcolor}}"
+        data-fontcolor="{{iconcolor}}" style="background:{{iconbackcolor}};" aria-label="{{informationhovername}}">
+            <i class="{{icon}}" style="color:{{iconcolor}}" aria-hidden="true"></i>
         </button>
         <p>{{informationhovername}} </p>
     </div>

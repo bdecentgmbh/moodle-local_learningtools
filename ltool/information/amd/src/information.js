@@ -14,69 +14,69 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * information ltool define js.
- * @module   ltool_information
- * @category  Classes - autoloading
- * @copyright 2021, bdecent gmbh bdecent.de
- * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * Information ltool: show the course summary and images in a modal.
+ *
+ * The button may be rendered after start-up (floating button, drawer or single navbar slot),
+ * so clicks are handled by delegation on the document.
+ *
+ * @module     ltool_information/information
+ * @copyright  2021, bdecent gmbh bdecent.de
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(['jquery', 'core/modal_factory', 'core/str', 'core/fragment', 'core/modal_events', 'core/ajax', 'core/notification'],
-    function ($, ModalFactory, Str, Fragment, ModalEvents, Ajax, notification) {
+import ModalCancel from 'core/modal_cancel';
+import Fragment from 'core/fragment';
+import Notification from 'core/notification';
 
-        /**
-         * Controls information tool action.
-         * @param {object} params
-         */
-        function learningToolinformationAction(params) {
-            showModalinformationtool(params);
-        }
+const SELECTOR = '.ltoolinformation-info #ltoolinformation-action';
 
-        /**
-         * Display the modal to course info.
-         * @param {object} params
-         */
-        function showModalinformationtool(params) {
-            var informationinfo = document.querySelector(".ltoolinformation-info #ltoolinformation-action");
-            if (informationinfo) {
-                informationinfo.addEventListener("click", function () {
-                    // Strinformationusers.
-                    ModalFactory.create({
-                        title: params.coursename,
-                        type: ModalFactory.types.CANCEL,
-                        body: getCourseInfoModal(params),
-                        large: true
-                    }).then(function (modal) {
-                        modal.show();
-                        modal.getRoot().on(ModalEvents.hidden, function () {
-                            modal.destroy();
-                        });
-                        return modal;
-                    }).catch(notification.exception);
-                });
-                // Hover color.
-                var informationhovercolor = informationinfo.getAttribute("data-hovercolor");
-                var informationfontcolor = informationinfo.getAttribute("data-fontcolor");
-                if (informationhovercolor && informationfontcolor) {
-                    informationinfo.addEventListener("mouseover", function () {
-                        document.querySelector('#ltoolinformation-info p').style.background = informationhovercolor;
-                        document.querySelector('#ltoolinformation-info p').style.color = informationfontcolor;
-                    });
-                }
-            }
-        }
-        /**
-         * Get course information Modal info.
-         * @param {object} params
-         * @return {string} course info html
-         */
-        function getCourseInfoModal(params) {
-            return Fragment.loadFragment('ltool_information', 'get_courseinformation', params.contextid, params);
-        }
+let initialised = false;
 
-        return {
-            init: function (params) {
-                learningToolinformationAction(params);
-            }
-        };
+/**
+ * Show the course information modal.
+ *
+ * @param {object} params
+ */
+const showModal = (params) => {
+    ModalCancel.create({
+        title: params.coursename,
+        body: Fragment.loadFragment('ltool_information', 'get_courseinformation', params.contextid, {course: params.course}),
+        large: true,
+        show: true,
+        removeOnClose: true,
+    }).catch(Notification.exception);
+};
+
+/**
+ * Initialise the tool.
+ *
+ * @param {object} params course, contextid, coursename
+ */
+export const init = (params) => {
+    if (initialised) {
+        return;
+    }
+    initialised = true;
+
+    document.addEventListener('click', (e) => {
+        if (e.target.closest(SELECTOR)) {
+            e.preventDefault();
+            showModal(params);
+        }
     });
+
+    // Hover colour of the floating button label.
+    document.addEventListener('mouseover', (e) => {
+        const button = e.target.closest(SELECTOR);
+        if (!button) {
+            return;
+        }
+        const hovercolor = button.getAttribute('data-hovercolor');
+        const fontcolor = button.getAttribute('data-fontcolor');
+        const label = button.parentElement.querySelector('p');
+        if (hovercolor && fontcolor && label) {
+            label.style.background = hovercolor;
+            label.style.color = fontcolor;
+        }
+    });
+};
