@@ -1,0 +1,15 @@
+# Left out of the release ZIP (git archive), also by Moodle HQ's release workflow.
+/.github export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.gitmodules export-ignore
+
+# The pro tools are private submodules (see .gitmodules). Keep their empty placeholders out of source
+# archives (git archive, the zips of GitHub releases), where Moodle would report them as plugins with a
+# missing version.php. One line per pro tool, kept in step with .gitmodules.
+/ltool/customstyles export-ignore
+/ltool/email export-ignore
+/ltool/forceactivity export-ignore
+/ltool/information export-ignore
+/ltool/invite export-ignore
+/ltool/resumecourse export-ignore
