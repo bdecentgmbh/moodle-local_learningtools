@@ -163,6 +163,11 @@ final class overview_test extends \advanced_testcase {
             overview::clean_pagetitle('BIO101: Photosynthesis basics | ' . $SITE->fullname . ' |')
         );
         $this->assertSame('Dashboard', overview::clean_pagetitle('Dashboard'));
+        // Admin and other deep pages: only the page itself, not its path.
+        $this->assertSame(
+            'General settings',
+            overview::clean_pagetitle('General settings | Learning Tools | Local plugins | Plugins | Administration')
+        );
         $this->assertSame(get_string('page'), overview::clean_pagetitle(' | '));
     }
 }

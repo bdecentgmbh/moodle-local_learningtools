@@ -373,14 +373,15 @@ class overview {
             format_string($SITE->fullname, true, ['context' => context_system::instance()]),
             format_string($SITE->shortname, true, ['context' => context_system::instance()]),
         ];
-        $parts = [];
+        // Moodle builds page titles from the most specific part on ("General settings | Learning Tools |
+        // Local plugins | Plugins | Administration | Site"): the first part that is not the site is the page.
         foreach (explode('|', html_entity_decode($title, ENT_QUOTES | ENT_HTML5, 'UTF-8')) as $part) {
             $part = trim($part);
             if ($part !== '' && !in_array($part, $sitenames, true)) {
-                $parts[] = $part;
+                return $part;
             }
         }
-        return $parts ? implode(' | ', $parts) : get_string('page');
+        return get_string('page');
     }
 
     /**
