@@ -180,7 +180,8 @@ final class security_test extends \advanced_testcase {
 
         // Once enrolled the same request is saved.
         $this->getDataGenerator()->enrol_user($user->id, $this->course->id, 'student');
-        $this->assertEquals(1, \ltool_note\external::save_usernote($this->context->id, http_build_query($this->note_data('Note'), '', '&')));
+        $formdata = http_build_query($this->note_data('Note'), '', '&');
+        $this->assertEquals(1, \ltool_note\external::save_usernote($this->context->id, $formdata));
     }
 
     /**
