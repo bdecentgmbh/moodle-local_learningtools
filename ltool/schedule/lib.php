@@ -119,42 +119,67 @@ function ltool_schedule_output_fragment_get_schedule_form($args) {
 }
 
 /**
- * Implemente the calendar event for user event.
+ * Whether the schedule tool is enabled.
  *
- * @param array $args
+ * @return bool
+ */
+function ltool_schedule_is_schedule_status() {
+    global $DB;
+    $record = $DB->get_record('local_learningtools_products', ['shortname' => 'schedule']);
+    return !empty($record->status);
+}
+
+/**
+ * Create a user calendar event from the submitted schedule form.
+ *
+ * @param array $args fragment arguments: context (validated by the fragment API) and formdata
  * @return void
  */
 function ltool_schedule_output_fragment_set_calendar_event($args) {
     global $CFG, $USER;
     require_once($CFG->dirroot . '/calendar/lib.php');
-    parse_str($args['formdata'], $formdata);
-    if (!empty($formdata)) {
-        if ($formdata['schedulename']) {
-            // Create a calender event.
-            if (!empty($formdata['scheduledesc'])) {
-                $visitpage = html_writer::link($formdata['pageurl'], get_string('visitpage', 'local_learningtools'));
-                $scheduledesc = $formdata['scheduledesc'] . ' ' . $visitpage;
-            } else {
-                $scheduledesc = '';
-            }
-            $event = new stdClass();
-            $event->type = CALENDAR_EVENT_TYPE_STANDARD;
-            $event->name = $formdata['schedulename'];
-            $event->description = $scheduledesc;
-            $event->format = FORMAT_HTML;
-            $event->groupid = 0;
-            $event->userid = $USER->id;
-            $timestart = $formdata['scheduletimestart'];
-            $event->timestart = make_timestamp(
-                $timestart['year'],
-                $timestart['month'],
-                $timestart['day'],
-                $timestart['hour'],
-                $timestart['minute']
-            );
-            $event->timeduration = !empty($formdata['scheduleduration']) ? $formdata['scheduleduration'] * MINSECS : 0;
-            $event->visible = 1;
-            calendar_event::create($event);
+
+    // The schedule tool is a course tool: check it is enabled and allowed in the page's course.
+    $coursecontext = $args['context']->get_course_context(false);
+    if (!ltool_schedule_is_schedule_status() || !$coursecontext || $coursecontext->instanceid == SITEID) {
+        throw new moodle_exception('invalidaccess');
+    }
+    require_capability('ltool/schedule:createschedule', $coursecontext);
+
+    // Read the data through the form, so its sesskey check and parameter cleaning apply.
+    parse_str($args['formdata'] ?? '', $formdata);
+    $customdata = [
+        'user' => $USER->id,
+        'course' => $coursecontext->instanceid,
+        'pageurl' => '',
+        'pagetitle' => '',
+        'cm' => 0,
+    ];
+    $mform = new ltool_schedule_editbox(null, $customdata, 'post', '', null, true, $formdata);
+    $data = $mform->get_data();
+    if (!$data || trim($data->schedulename) === '') {
+        return;
+    }
+
+    $scheduledesc = '';
+    if (!empty($data->scheduledesc)) {
+        $scheduledesc = s($data->scheduledesc);
+        $pageurl = local_learningtools_clean_pageurl($data->pageurl ?? '');
+        if ($pageurl !== '') {
+            $scheduledesc .= ' ' . html_writer::link(new moodle_url($pageurl), get_string('visitpage', 'local_learningtools'));
         }
     }
+    $event = new stdClass();
+    $event->type = CALENDAR_EVENT_TYPE_STANDARD;
+    $event->eventtype = 'user';
+    $event->name = $data->schedulename;
+    $event->description = $scheduledesc;
+    $event->format = FORMAT_HTML;
+    $event->courseid = 0;
+    $event->groupid = 0;
+    $event->userid = $USER->id;
+    $event->timestart = $data->scheduletimestart;
+    $event->timeduration = !empty($data->scheduleduration) ? max(0, $data->scheduleduration) * MINSECS : 0;
+    $event->visible = 1;
+    calendar_event::create($event);
 }
