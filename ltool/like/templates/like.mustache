@@ -30,6 +30,10 @@
         "contextid": 25,
         "pageurl": "https://moodle/course/view.php?id=2",
         "cancount": true,
+        "quickreaction": "like",
+        "pillicon": "fa-thumbs-up",
+        "pilllabel": "Liked",
+        "positivetotal": 10,
         "canviewusers": true,
         "reactions": [
             {"type": "dislike", "icon": "fa-thumbs-down", "label": "Dislike this page",
@@ -51,6 +55,21 @@
         {{#iconbackcolor}}style="background:{{iconbackcolor}};"{{/iconbackcolor}}>
         <i class="fa {{launchericon}}"{{#iconcolor}} style="color:{{iconcolor}};"{{/iconcolor}} aria-hidden="true"></i>
     </button>
+    <div class="ltlike-pill">
+        <button type="button" class="ltlike-pill-main{{#hasreaction}} active{{/hasreaction}}" data-quick="{{quickreaction}}"
+            aria-pressed="{{#hasreaction}}true{{/hasreaction}}{{^hasreaction}}false{{/hasreaction}}"
+            data-label-none="{{#str}}pilllike, ltool_like{{/str}}" data-label-like="{{#str}}pillliked, ltool_like{{/str}}"
+            data-label-dislike="{{#str}}pilldisliked, ltool_like{{/str}}"
+            data-label-superlike="{{#str}}pillsuperliked, ltool_like{{/str}}">
+            <i class="fa {{pillicon}}" aria-hidden="true"></i>
+            <span class="ltlike-pill-label">{{pilllabel}}</span>
+            <span class="ltlike-pill-total" {{^positivetotal}}hidden{{/positivetotal}}>· <span>{{positivetotal}}</span></span>
+        </button>
+        <button type="button" class="ltlike-pill-more" aria-haspopup="true" aria-expanded="false" aria-controls="ltlike-group"
+            aria-label="{{#str}}choosereaction, ltool_like{{/str}}" title="{{#str}}choosereaction, ltool_like{{/str}}">
+            <i class="fa fa-chevron-down" aria-hidden="true"></i>
+        </button>
+    </div>
     <div class="ltlike-group" id="ltlike-group" role="group" aria-label="{{reactionhovername}}">
         {{#reactions}}
         <div class="ltlike-item ltlike-item-{{type}}{{#superlike}} ltlike-superlike{{/superlike}}">
@@ -73,7 +92,7 @@
             </button>
             {{#cancount}}
             <span class="ltlike-count{{#canviewusers}} ltlike-count-clickable{{/canviewusers}}"
-                id="ltlike-count-{{type}}" data-reaction="{{type}}"
+                id="ltlike-count-{{type}}" data-reaction="{{type}}" {{#iszero}}hidden{{/iszero}}
                 {{#canviewusers}}role="button" tabindex="0" aria-label="{{#str}}viewlikeusers, ltool_like{{/str}}"{{/canviewusers}}>
                 <span aria-hidden="true">{{count}}</span>
                 <span class="sr-only visually-hidden">{{countlabel}}</span>

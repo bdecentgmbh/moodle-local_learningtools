@@ -69,3 +69,22 @@ Feature: Like learning tool lets users rate a page with capability-gated results
     Then ".ltlike-users" "css_element" should exist
     And I should see "Liked this page" in the ".ltlike-users" "css_element"
     And I should see "Student One" in the ".ltlike-users" "css_element"
+
+  @javascript
+  Scenario: In the drawer, like is one pill: a tap likes, the chevron opens the other reactions
+    Given the following config values are set as admin:
+      | buttonposition | drawer | local_learningtools |
+    And I am on the "Course 1" course page logged in as student1
+    When I open the learning tools drawer
+    Then "#learningtools-drawer .ltlike-pill-main[aria-pressed='false']" "css_element" should exist
+    And I should see "Like" in the "#learningtools-drawer .ltlike-pill-label" "css_element"
+    And I click on "#learningtools-drawer .ltlike-pill-main" "css_element"
+    And I wait until "#learningtools-drawer .ltlike-pill-main.active" "css_element" exists
+    And I should see "Liked" in the "#learningtools-drawer .ltlike-pill-label" "css_element"
+    And I click on "Choose a reaction" "button" in the "#learningtools-drawer" "css_element"
+    And I click on "#learningtools-drawer #ltlike-superlike" "css_element"
+    And I wait until "#learningtools-drawer #ltlike-superlike.active" "css_element" exists
+    And I should see "Super liked" in the "#learningtools-drawer .ltlike-pill-label" "css_element"
+    And I click on "#learningtools-drawer .ltlike-pill-main" "css_element"
+    And I wait until "#learningtools-drawer .ltlike-pill-main[aria-pressed='false']" "css_element" exists
+    And I should see "Like" in the "#learningtools-drawer .ltlike-pill-label" "css_element"

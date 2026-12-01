@@ -30,7 +30,9 @@ define([
         root: '.ltlikeinfo',
         button: '.ltlike-btn',
         launcher: '.ltlike-launcher',
-        countClickable: '.ltlike-count-clickable'
+        countClickable: '.ltlike-count-clickable',
+        pillMain: '.ltlike-pill-main',
+        pillMore: '.ltlike-pill-more'
     };
 
     var OPEN_CLASS = 'ltlike-open';
@@ -44,10 +46,9 @@ define([
      */
     var setFlyout = function(info, open) {
         info.classList.toggle(OPEN_CLASS, open);
-        var launcher = info.querySelector(SELECTORS.launcher);
-        if (launcher) {
-            launcher.setAttribute('aria-expanded', open ? 'true' : 'false');
-        }
+        info.querySelectorAll(SELECTORS.launcher + ', ' + SELECTORS.pillMore).forEach(function(toggle) {
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
     };
 
     /**
@@ -80,7 +81,11 @@ define([
         });
         if (focused) {
             e.preventDefault();
-            var launcher = focused.querySelector(SELECTORS.launcher);
+            // The launcher in the floating button, the pill's chevron in the drawer: whichever shows.
+            var launcher = Array.from(focused.querySelectorAll(SELECTORS.launcher + ', ' + SELECTORS.pillMore))
+                .find(function(toggle) {
+                    return toggle.offsetParent !== null;
+                });
             if (launcher) {
                 launcher.focus();
             }
@@ -127,12 +132,36 @@ define([
                 icon.className = 'fa ' + (response.reaction === 'dislike' ? 'fa-thumbs-down' : 'fa-thumbs-up');
             }
         }
+        // The drawer pill: the user's reaction and the number of likes and super likes.
+        var pill = root.querySelector(SELECTORS.pillMain);
+        if (pill) {
+            var reaction = response.reaction || '';
+            pill.classList.toggle('active', reaction !== '');
+            pill.setAttribute('aria-pressed', reaction !== '' ? 'true' : 'false');
+            var pillicon = pill.querySelector('i');
+            if (pillicon) {
+                var icons = {dislike: 'fa-thumbs-down', superlike: 'fa-star'};
+                pillicon.className = 'fa ' + (icons[reaction] || 'fa-thumbs-up');
+            }
+            var label = pill.querySelector('.ltlike-pill-label');
+            if (label) {
+                label.textContent = pill.getAttribute('data-label-' + (reaction || 'none'));
+            }
+            var total = pill.querySelector('.ltlike-pill-total');
+            if (total && response.cancount && response.counts) {
+                var positive = (parseInt(response.counts.like, 10) || 0) + (parseInt(response.counts.superlike, 10) || 0);
+                total.hidden = positive === 0;
+                total.querySelector('span').textContent = positive;
+            }
+        }
         if (response.cancount && response.counts) {
             Object.keys(response.counts).forEach(function(type) {
                 var el = root.querySelector('#ltlike-count-' + type);
                 if (!el) {
                     return;
                 }
+                // Counts of 0 are hidden, so there is no empty list of users to open.
+                el.hidden = parseInt(response.counts[type], 10) === 0;
                 var num = el.querySelector('[aria-hidden="true"]');
                 if (num) {
                     num.textContent = response.counts[type];
@@ -212,8 +241,18 @@ define([
             // Delegated handlers, so they work whether the buttons are server-rendered
             // (drawer) or injected into the page later by the floating button.
             document.addEventListener('click', function(e) {
-                // The launcher (floating button only) just opens/closes the reaction flyout.
-                var launcher = e.target.closest(SELECTORS.root + ' ' + SELECTORS.launcher);
+                // The drawer pill: a tap likes, or removes the user's reaction.
+                var pillmain = e.target.closest(SELECTORS.root + ' ' + SELECTORS.pillMain);
+                if (pillmain) {
+                    e.preventDefault();
+                    var quick = pillmain.classList.contains('active') ? '' : pillmain.getAttribute('data-quick');
+                    closeAllFlyouts();
+                    saveLike(pillmain.closest(SELECTORS.root), contextid, params, quick);
+                    return;
+                }
+                // The launcher (floating button) and the pill's chevron (drawer) open/close the reactions.
+                var launcher = e.target.closest(SELECTORS.root + ' ' + SELECTORS.launcher + ', ' +
+                    SELECTORS.root + ' ' + SELECTORS.pillMore);
                 if (launcher) {
                     e.preventDefault();
                     var info = launcher.closest(SELECTORS.root);
@@ -226,7 +265,12 @@ define([
                 if (btn) {
                     // Toggle off if the active reaction is clicked again.
                     var chosen = btn.classList.contains('active') ? '' : btn.getAttribute('data-reaction');
-                    saveLike(btn.closest(SELECTORS.root), contextid, params, chosen);
+                    var btninfo = btn.closest(SELECTORS.root);
+                    // In the drawer the reactions are a picker: close it once one is chosen.
+                    if (btninfo.querySelector(SELECTORS.pillMore)) {
+                        setFlyout(btninfo, false);
+                    }
+                    saveLike(btninfo, contextid, params, chosen);
                     return;
                 }
                 var count = e.target.closest(SELECTORS.root + ' ' + SELECTORS.countClickable);

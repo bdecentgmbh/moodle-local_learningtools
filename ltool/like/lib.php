@@ -258,6 +258,7 @@ function ltool_like_get_template_context($data) {
         $count = isset($data['counts'][$type]) ? (int) $data['counts'][$type] : 0;
         $reactions[] = [
             'type' => $type,
+            'iszero' => ($count === 0),
             'icon' => $icons[$type],
             'label' => get_string('reaction' . $type . 'label', 'ltool_like'),
             'isactive' => $isactive,
@@ -276,6 +277,14 @@ function ltool_like_get_template_context($data) {
     $current = (string) $data['currentreaction'];
     $data['hasreaction'] = ($current !== '');
     $data['launchericon'] = ($current === 'dislike') ? 'fa-thumbs-down' : 'fa-thumbs-up';
+
+    // The drawer shows one pill: a tap likes or removes the reaction, the chevron opens all reactions.
+    $enabled = ltool_like_get_enabled_reactions();
+    $data['quickreaction'] = in_array('like', $enabled) ? 'like' : (string) reset($enabled);
+    $data['pillicon'] = ['dislike' => 'fa-thumbs-down', 'superlike' => 'fa-star'][$current] ?? 'fa-thumbs-up';
+    $data['pilllabel'] = get_string($current === '' ? 'pilllike' : 'pill' . $current . 'd', 'ltool_like');
+    $positive = (int) ($data['counts']['like'] ?? 0) + (int) ($data['counts']['superlike'] ?? 0);
+    $data['positivetotal'] = !empty($data['cancount']) ? $positive : 0;
     return $data;
 }
 

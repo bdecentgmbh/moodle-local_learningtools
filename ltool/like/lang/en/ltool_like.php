@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['choosereaction'] = 'Choose a reaction';
 $string['enabledislike'] = 'Show the dislike reaction';
 $string['enabledislike_desc'] = 'Allow users to dislike the page.';
 $string['enablelike'] = 'Show the like reaction';
@@ -40,6 +41,10 @@ $string['like:viewcount'] = 'View the reaction counts on a page';
 $string['like:viewlikes'] = 'View the list of users who reacted on a page';
 $string['like:viewownlike'] = 'View own reaction';
 $string['noreactionusers'] = 'Nobody has reacted yet.';
+$string['pilldisliked'] = 'Disliked';
+$string['pilllike'] = 'Like';
+$string['pillliked'] = 'Liked';
+$string['pillsuperliked'] = 'Super liked';
 $string['pluginname'] = 'Learning Tools Like';
 $string['privacy:metadata:like:contextid'] = 'The ID of the context of the page';
 $string['privacy:metadata:like:contextlevel'] = 'The context level of the page';

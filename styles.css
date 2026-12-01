@@ -344,17 +344,109 @@ body:has(.learningtools-action-info:not(.floating-button-left)) #page-footer .bt
     display: none;
 }
 
-/* Compact reactions: outline icons in their semantic colours, the user's own reaction filled. */
+/*
+ * Like in the drawer: one pill like the other tools. A tap likes (or removes the reaction); the chevron,
+ * or hovering the pill, opens the reactions as a small picker with their counts.
+ */
+.learningtools-drawer-app .lt-drawer-tools > div.ltlikeinfo {
+    padding-right: 0.25rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-main i {
+    color: var(--bs-link-color, #0f6cbf);
+    font-size: 1rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-total {
+    color: var(--bs-secondary-color, #6a737b);
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-more {
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    color: var(--bs-secondary-color, #6a737b);
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-more:hover {
+    background: var(--bs-tertiary-bg, #f1f3f5);
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-more i {
+    font-size: 0.75rem;
+}
+
+/* The pill is "on" once the user has reacted. */
+.learningtools-drawer-app .lt-drawer-tools > div.ltlikeinfo:has(.ltlike-pill-main.active) {
+    border-color: var(--bs-link-color, #0f6cbf);
+    background: var(--bs-primary-bg-subtle, #e7f1fa);
+    color: var(--bs-primary-text-emphasis, #0b4f8a);
+    font-weight: 600;
+}
+
+/* The picker. */
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-group {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    z-index: 5;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 1.25rem;
+    background: var(--bs-body-bg, #fff);
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
+    font-weight: 400;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo.ltlike-open:not(.ltlike-dismissed) .ltlike-group {
+    display: flex;
+}
+
+@media (hover: hover) {
+    .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo:hover:not(.ltlike-dismissed) .ltlike-group {
+        display: flex;
+    }
+}
+
+[data-bs-theme="dark"] .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-group {
+    box-shadow: 0 0 0 1px var(--bs-border-color, #495057);
+}
+
+/* Reactions in the picker: outline icons in their semantic colours, the user's own filled. */
 .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-btn {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 2rem;
+    height: 2rem;
     border-color: transparent;
     background: transparent;
     transform: none;
 }
 
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-btn:hover {
+    background: var(--bs-tertiary-bg, #f1f3f5);
+}
+
 .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-btn i {
-    font-size: 0.95rem;
+    font-size: 1rem;
 }
 
 .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-item-dislike .ltlike-btn > i {

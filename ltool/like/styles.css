@@ -14,6 +14,11 @@
     display: none;
 }
 
+/* The single like pill with its reaction picker is only used in the drawer (see local_learningtools styles). */
+.ltlike-pill {
+    display: none;
+}
+
 /*
  * Inside the floating action button every tool is a single round button in a narrow vertical
  * column. The like tool therefore collapses its three reactions behind one launcher button and
