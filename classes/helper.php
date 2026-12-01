@@ -51,10 +51,38 @@ class helper {
 
         return $OUTPUT->render_from_template('local_learningtools/drawer', [
             'contextid' => $PAGE->context->id,
+            'pagecontext' => self::get_page_context(),
             'toolbuttons' => $toolbuttons,
             'hastools' => $toolbuttons !== '',
             'shownotes' => $shownotes,
+            'notesurl' => (new \moodle_url('/local/learningtools/ltool/note/list.php'))->out(false),
             'autosave' => (bool) get_config('local_learningtools', 'autosavenotes'),
         ]);
+    }
+
+    /**
+     * What the drawer is about: the activity, or the course, of the current page.
+     *
+     * Tells students where a note or bookmark will be saved.
+     *
+     * @return array|null Title, subtitle and icon URL, or null outside courses.
+     */
+    public static function get_page_context(): ?array {
+        global $PAGE, $SITE;
+        $course = $PAGE->course;
+        if (empty($course->id) || $course->id == $SITE->id) {
+            return null;
+        }
+        $coursename = format_string($course->fullname, true, ['context' => \context_course::instance($course->id)]);
+        $cm = $PAGE->cm;
+        if ($cm && $cm->uservisible) {
+            return [
+                'title' => $cm->get_formatted_name(),
+                'subtitle' => $coursename . ' · ' . get_section_name($course, $cm->sectionnum),
+                'iconurl' => $cm->get_icon_url()->out(false),
+                'modname' => (string) $cm->get_module_type_name(),
+            ];
+        }
+        return ['title' => $coursename, 'subtitle' => '', 'iconurl' => '', 'modname' => ''];
     }
 }

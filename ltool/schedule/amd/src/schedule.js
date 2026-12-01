@@ -20,10 +20,9 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
- define(['jquery', 'core/fragment', 'core/modal_save_cancel', 'core/str', 'core/modal_events', 'core/notification'],
- function($, Fragment, ModalSaveCancel, String, ModalEvents, Notification) {
-
-    /* global ltools */
+ define(['jquery', 'core/fragment', 'core/modal_save_cancel', 'core/str', 'core/modal_events', 'core/notification',
+    'local_learningtools/notify'],
+ function($, Fragment, ModalSaveCancel, String, ModalEvents, Notification, Notify) {
 
     /**
      * Controls Schedule tool action.
@@ -33,13 +32,18 @@
         var self = this;
         var scheduleInfo = document.querySelector(".ltoolschedule-info #ltoolschedule-action");
         if (scheduleInfo) {
-            // Hover color.
+            // Hover color of the floating button's label (the drawer has its own styles).
             var schedulehovercolor = scheduleInfo.getAttribute("data-hovercolor");
             var schedulefontcolor = scheduleInfo.getAttribute("data-fontcolor");
-            if (schedulehovercolor && schedulefontcolor) {
+            var schedulelabel = document.querySelector('#ltoolschedule-info p');
+            if (schedulehovercolor && schedulefontcolor && schedulelabel && scheduleInfo.closest('.floating-button')) {
                 scheduleInfo.addEventListener("mouseover", function() {
-                    document.querySelector('#ltoolschedule-info p').style.background = schedulehovercolor;
-                    document.querySelector('#ltoolschedule-info p').style.color = schedulefontcolor;
+                    schedulelabel.style.background = schedulehovercolor;
+                    schedulelabel.style.color = schedulefontcolor;
+                });
+                scheduleInfo.addEventListener("mouseout", function() {
+                    schedulelabel.style.background = '';
+                    schedulelabel.style.color = '';
                 });
             }
             scheduleInfo.addEventListener('click', function() {
@@ -72,18 +76,7 @@
                     var schedulenameinfo = document.querySelectorAll("#ltoolschedule-editorbox input[name='schedulename']")[0];
                     if (schedulenameinfo.value) {
                         self.submitFormData(params.contextid);
-                        var successinfo = String.get_string('successtoolschedule', 'local_learningtools');
-                        $.when(successinfo).done(function(localizedEditString) {
-                            Notification.addNotification({
-                                message: localizedEditString,
-                                type: "success"
-                            });
-                        });
-                        if (ltools.disappertimenotify != 0) {
-                            setTimeout(function() {
-                                document.querySelector("span.notifications").innerHTML = "";
-                            }, ltools.disappertimenotify);
-                        }
+                        Notify.show(String.get_string('successtoolschedule', 'local_learningtools'), 'success');
                     }
                     modal.hide();
                 });

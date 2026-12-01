@@ -17,55 +17,89 @@
 {{!
     @template local_learningtools/drawer
 
-    The Learning Tools right-hand drawer. Reuses the core/drawer panel; shows the Notes
-    tool expanded (lazy loaded) and the other tools as buttons.
+    The Learning Tools right-hand drawer, on the core/drawer panel: a header bar, the page the tools
+    apply to, the tools as labelled buttons that show their state, and the user's notes on this page
+    with a compose box that opens on demand (the editor and the notes are lazy loaded by JS).
+    It is a modal dialogue: the JS keeps the keyboard focus inside while it is open, and Escape,
+    the close button and the backdrop close it and return to the navbar toggle.
 
     Example context (json):
     {
         "contextid": 1,
+        "pagecontext": {"title": "Quiz 2: Photosynthesis", "subtitle": "Biology 101 · Unit 3",
+            "iconurl": "https://example.com/theme/image.php/boost/quiz/1/monologo", "modname": "Quiz"},
         "toolbuttons": "<div class=\"ltbookmarksinfo\"></div>",
         "hastools": true,
         "shownotes": true,
+        "notesurl": "https://example.com/local/learningtools/ltool/note/list.php",
         "autosave": false
     }
 }}
 {{< core/drawer}}
+    {{$drawerid}}learningtools-drawer-panel{{/drawerid}}
     {{$tabindex}}-1{{/tabindex}}
     {{$role}}dialog{{/role}}
     {{$drawerattributes}}aria-modal="true" aria-labelledby="learningtools-drawer-header"{{/drawerattributes}}
     {{$drawercontent}}
         <div id="learningtools-drawer" class="learningtools-drawer-app" data-region="learningtools-drawer"
-            data-contextid="{{contextid}}" data-autosave="{{#autosave}}1{{/autosave}}{{^autosave}}0{{/autosave}}"
-            role="region" tabindex="0">
-            <div class="closewidget text-end pe-2">
-                <a class="text-dark btn-link" data-action="closedrawer" href="#"
-                    title="{{#cleanstr}}closebuttontitle{{/cleanstr}}"
-                    aria-label="{{#cleanstr}}closebuttontitle{{/cleanstr}}">
+            data-contextid="{{contextid}}" data-autosave="{{#autosave}}1{{/autosave}}{{^autosave}}0{{/autosave}}">
+            <div class="lt-drawer-header">
+                <h2 id="learningtools-drawer-header" class="lt-drawer-heading">
+                    {{#str}}learningtoolsdrawer, local_learningtools{{/str}}
+                </h2>
+                <button type="button" class="btn btn-icon lt-drawer-close" data-action="closedrawer"
+                    title="{{#cleanstr}}closebuttontitle{{/cleanstr}}" aria-label="{{#cleanstr}}closebuttontitle{{/cleanstr}}">
                     {{#pix}}i/window_close, core{{/pix}}
-                </a>
-            </div>
-            <h2 id="learningtools-drawer-header" class="lt-drawer-heading px-2 d-none d-md-block">
-                {{#str}}learningtoolsdrawer, local_learningtools{{/str}}
-            </h2>
-            {{#hastools}}
-                <div class="lt-drawer-tools list-learningtools px-2">
-                    {{{toolbuttons}}}
-                </div>
-            {{/hastools}}
-            {{#shownotes}}
-            <div class="lt-drawer-notes px-2" data-region="lt-drawer-notes" data-contextid="{{contextid}}">
-                <div class="lt-drawer-notes-loading text-center p-3" data-region="lt-drawer-notes-loading">
-                    {{#pix}}i/loading, core{{/pix}}
-                </div>
-            </div>
-            {{^autosave}}
-            <div class="lt-drawer-note-actions text-end px-2 pb-2 mt-2">
-                <button type="button" class="btn btn-primary" data-action="lt-drawer-save-note">
-                    {{#str}}savechanges, core{{/str}}
                 </button>
             </div>
-            {{/autosave}}
-            {{/shownotes}}
+            <div class="lt-drawer-body">
+                {{#pagecontext}}
+                <div class="lt-drawer-context">
+                    {{#iconurl}}
+                    <span class="lt-drawer-context-icon"><img src="{{iconurl}}" alt="{{modname}}" class="icon"></span>
+                    {{/iconurl}}
+                    <div class="lt-drawer-context-text">
+                        <div class="lt-drawer-context-title">{{title}}</div>
+                        {{#subtitle}}<div class="lt-drawer-context-subtitle">{{subtitle}}</div>{{/subtitle}}
+                    </div>
+                </div>
+                {{/pagecontext}}
+                {{#hastools}}
+                <div class="lt-drawer-tools list-learningtools">
+                    {{{toolbuttons}}}
+                </div>
+                {{/hastools}}
+                {{#shownotes}}
+                <div class="lt-drawer-section">
+                    <h3 class="lt-drawer-section-title">
+                        {{#str}}drawermynotes, local_learningtools{{/str}}
+                        <span class="lt-drawer-notecount" data-region="lt-drawer-notecount"></span>
+                    </h3>
+                    <a href="{{notesurl}}">{{#str}}drawerallnotes, local_learningtools{{/str}}</a>
+                </div>
+                <button type="button" class="lt-drawer-compose-placeholder" data-action="lt-drawer-compose">
+                    {{#str}}drawerwritenote, local_learningtools{{/str}}
+                </button>
+                <div class="lt-drawer-composer" data-region="lt-drawer-composer">
+                    <div class="lt-drawer-notes" data-region="lt-drawer-notes" data-contextid="{{contextid}}"></div>
+                    {{^autosave}}
+                    <div class="lt-drawer-note-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" data-action="lt-drawer-cancel-note">
+                            {{#str}}cancel, core{{/str}}
+                        </button>
+                        <button type="button" class="btn btn-primary btn-sm" data-action="lt-drawer-save-note">
+                            {{#str}}savechanges, core{{/str}}
+                        </button>
+                    </div>
+                    {{/autosave}}
+                </div>
+                <div class="lt-drawer-timeline" data-region="lt-drawer-timeline">
+                    <div class="lt-drawer-notes-loading text-center p-3" data-region="lt-drawer-notes-loading">
+                        {{#pix}}i/loading, core{{/pix}}
+                    </div>
+                </div>
+                {{/shownotes}}
+            </div>
         </div>
     {{/drawercontent}}
 {{/ core/drawer}}

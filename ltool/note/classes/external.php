@@ -24,13 +24,14 @@
  */
 namespace ltool_note;
 
-defined('MOODLE_INTERNAL') || die();
-require_once($CFG->libdir . '/externallib.php');
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_value;
 
 /**
  * Define external class.
  */
-class external extends \external_api {
+class external extends external_api {
     /**
      * Parameters defintion to get added user note.
      *
@@ -38,10 +39,10 @@ class external extends \external_api {
      */
     public static function save_usernote_parameters() {
 
-        return new \external_function_parameters(
+        return new external_function_parameters(
             [
-                'contextid' => new \external_value(PARAM_INT, 'The context id for the course'),
-                'formdata' => new \external_value(PARAM_RAW, 'The data from the user notes'),
+                'contextid' => new external_value(PARAM_INT, 'The context id for the course'),
+                'formdata' => new external_value(PARAM_RAW, 'The data from the user notes'),
             ]
         );
     }
@@ -75,6 +76,6 @@ class external extends \external_api {
      * Return parameters define for save notes status.
      */
     public static function save_usernote_returns() {
-        return new \external_value(PARAM_INT, 'Count of Page user notes');
+        return new external_value(PARAM_INT, 'Count of Page user notes');
     }
 }

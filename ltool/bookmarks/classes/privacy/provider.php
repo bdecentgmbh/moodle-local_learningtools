@@ -57,6 +57,7 @@ class provider implements
             'pageurl' => 'privacy:metadata:bookmarks:pageurl',
             'itemtype' => 'privacy:metadata:bookmarks:itemtype',
             'itemid' => 'privacy:metadata:bookmarks:itemid',
+            'timecreated' => 'privacy:metadata:bookmarks:timecreated',
             'timemodified' => 'privacy:metadata:bookmarks:timemodified',
         ];
         $collection->add_database_table('ltool_bookmarks_data', $bookmarksmetadata, 'privacy:metadata:bookmarksmetadata');

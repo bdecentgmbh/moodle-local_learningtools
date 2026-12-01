@@ -15,64 +15,65 @@
     along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 }}
 {{!
-    @template ltool_note/List of the user context notes list template.
+    @template ltool_note/usernotes
+
+    The current user's notes on a page, newest first: in the drawer and in the "Take notes" dialog.
+    Notes of several days are grouped under day headings; older days are behind one "Show older" button.
 
     Example context (json):
     {
-        "reactionurl_dislike" : "http://moodleurl/local/learningtools/ltool/note/lib.php"
+        "usernotes": true,
+        "grouped": true,
+        "hasolder": true,
+        "olderscount": 1,
+        "records": [
+            {"title": "Today", "count": 1, "older": false, "notes": [
+                {"note": "<p>Chlorophyll absorbs red and blue light.</p>", "time": "10:42",
+                 "edit": "<a href=\"#\">Edit</a>", "delete": "<a href=\"#\">Delete</a>"}
+            ]},
+            {"title": "Friday, 28 November 2026", "count": 1, "older": true, "notes": [
+                {"note": "<p>Ask about the Calvin cycle.</p>", "time": "16:03"}
+            ]}
+        ]
     }
 }}
-
-{{! Popup Notes list }}
 {{#usernotes}}
-  <div class="usernotes-mainbody" id="accordion"> 
+<div class="usernotes-mainbody lt-notes-timeline" data-region="lt-notes-timeline">
     {{#records}}
-    	<div class="{{#grouped}}card{{/grouped}}">
-          {{! Card header - only shown when notes span more than one day }}
-          {{#grouped}}
-          <div class="card-header" id="headingOne">
-            <h5 class="mb-0">
-              <button class="btn btn-link" data-toggle="collapse" data-bs-toggle="collapse" data-target="#collapse-{{range}}" data-bs-target="#collapse-{{range}}" aria-expanded="true" aria-controls="collapse-{{range}}">
-                {{title}}
-              </button>
-            </h5>
-          </div>
-          {{/grouped}}
-          {{! End of Card header }}
-
-          <div id="collapse-{{range}}" class="{{#grouped}}collapse {{#active}}show{{/active}}{{/grouped}}" aria-labelledby="headingOne" data-parent="#accordion" data-bs-parent="#accordion">
-          	{{#notes}}
-            {{#.}}
-            {{! Card body }}
-            <div class="card-body">
-              <div class="content-block">
+    <section class="lt-notes-day" {{#older}}hidden data-region="lt-notes-older"{{/older}}>
+        {{#grouped}}
+        <h3 class="lt-notes-daylabel">
+            <span>{{title}}</span>
+            <span class="lt-notes-daycount" aria-hidden="true">{{count}}</span>
+        </h3>
+        {{/grouped}}
+        {{#notes}}
+        <div class="card-body lt-note">
+            <div class="content-block">
                 <div class="desc-block">
-                 {{{note}}}
-                </div>  
-                {{! Title block }}
+                    {{{note}}}
+                </div>
                 <div class="title-block">
-                  <div class="details-block">
-                    <span class="calendar-block text-muted small">{{time}}</span>{{! Calendar block }}
-                  </div>
+                    <span class="calendar-block text-muted small">{{time}}</span>
                 </div>
                 <div class="action-block">
-                    <div class="edit-action">{{! Edit link icon }}
-                      {{{edit}}}
-                    </div>
-
-                    <div class="delete-action"> {{! Delete link icon }}
-                      {{{delete}}}
-                    </div>
+                    <div class="edit-action">{{{edit}}}</div>
+                    <div class="delete-action">{{{delete}}}</div>
                 </div>
-
-              </div>
             </div>
-            {{! End of Card body }}
-            {{/.}}
-            {{/notes}}
-          </div>
         </div>
+        {{/notes}}
+    </section>
     {{/records}}
-  </div>
-
+    {{#hasolder}}
+    <button type="button" class="btn btn-link lt-notes-showolder" data-action="lt-notes-showolder">
+        {{#str}}showoldernotes, ltool_note, {{olderscount}}{{/str}}
+    </button>
+    {{/hasolder}}
+</div>
+{{#js}}
+require(['ltool_note/timeline'], function(Timeline) {
+    Timeline.init();
+});
+{{/js}}
 {{/usernotes}}

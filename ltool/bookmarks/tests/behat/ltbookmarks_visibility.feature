@@ -23,7 +23,7 @@ Feature: Check the Bookmarks ltool add/edit delete and list viewes.
     Given I log in as "student1"
     And I click on FAB button
     And I click on "#ltbookmarksinfo" "css_element"
-    Then I should see "This page bookmarked successfully"
+    Then I should see "This page has been bookmarked."
     And ".fa-bookmark.marked" "css_element" should exist
     Then I click on "#ltbookmarksinfo" "css_element"
     And ".fa-bookmark.marked" "css_element" should not exist
@@ -35,13 +35,13 @@ Feature: Check the Bookmarks ltool add/edit delete and list viewes.
     Given I log in as "student1"
     And I click on FAB button
     And I click on "#ltbookmarksinfo" "css_element"
-    Then I should see "This page bookmarked successfully"
+    Then I should see "This page has been bookmarked."
     # Add second note.
     When I am on "Course 1" course homepage
     # When I click on "Site home" "link"
     And I click on FAB button
     And I click on "#ltbookmarksinfo" "css_element"
-    Then I should see "This page bookmarked successfully"
+    Then I should see "This page has been bookmarked."
     # List page.
     Then I follow "Profile" in the user menu
     And I click on "Bookmarks" "link"

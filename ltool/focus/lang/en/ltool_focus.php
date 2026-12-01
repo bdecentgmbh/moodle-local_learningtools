@@ -25,8 +25,8 @@
 defined("MOODLE_INTERNAL") || die();
 
 $string['exitfocusmode'] = 'Exit focus mode';
-$string['focus:createfocus'] = "Create the Focus tool";
+$string['focus:createfocus'] = "Use focus mode";
 $string['focusmodecssextra'] = 'Additional focus mode CSS';
 $string['focusmodecssextra_desc'] = 'CSS that applies only while focus mode is on, in addition to the built-in focus mode styles, which hide the navigation bar, the drawers and the footer and centre the content. Leave empty to use only the built-in styles.';
 $string['pluginname'] = "Learning Tools Focus mode";
-$string['privacy:metadata'] = 'The Focus tool only displays existing data.';
+$string['privacy:metadata'] = 'The focus mode tool does not store any personal data.';

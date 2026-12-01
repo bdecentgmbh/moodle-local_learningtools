@@ -29,13 +29,13 @@ Feature: Check the Note ltool add/edit delete and list viewes.
     # And I set the following fields to these values:
     # | ltnoteeditor | Test note 1 |
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
     And I should see "1" in the "#ltnote-action" "css_element"
     Then I click on "#ltnoteinfo" "css_element"
     And I should see "Test note 1" in the ".list-context-existnotes" "css_element"
     And I set the field "ltnoteeditor" to "Test note 1"
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
     And I should see "2" in the "#ltnote-action" "css_element"
     Then I click on "#ltnoteinfo" "css_element"
 

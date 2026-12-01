@@ -31,8 +31,9 @@ define([
     'core/modal_backdrop',
     'core/ajax',
     'core/notification',
-    'core/str'
-], function($, Drawer, DrawerEvents, PubSub, Fragment, Templates, ModalBackdrop, Ajax, Notification, Str) {
+    'core/str',
+    'local_learningtools/notify'
+], function($, Drawer, DrawerEvents, PubSub, Fragment, Templates, ModalBackdrop, Ajax, Notification, Str, Notify) {
 
     'use strict';
 
@@ -40,8 +41,16 @@ define([
         drawer: '#learningtools-drawer',
         toggle: '#learningtools-drawer-toggle',
         notesRegion: '[data-region="lt-drawer-notes"]',
+        timeline: '[data-region="lt-drawer-timeline"]',
+        noteCount: '[data-region="lt-drawer-notecount"]',
+        notesList: '.list-context-existnotes',
+        note: '.lt-note',
+        composeButton: '[data-action="lt-drawer-compose"]',
+        cancelButton: '[data-action="lt-drawer-cancel-note"]',
         closeButton: '[data-action="closedrawer"]',
         saveButton: '[data-action="lt-drawer-save-note"]',
+        focusable: 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), '
+            + 'textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])',
         noteForm: '.ltoolusernotes form',
         noteBadge: '.ltnoteinfo span'
     };
@@ -101,6 +110,72 @@ define([
     };
 
     /**
+     * Close the drawer and return the keyboard focus to the navbar toggle.
+     *
+     * Used by the close button, the backdrop and Escape (the toggle itself is handled by core/drawer).
+     *
+     * @param {jQuery} root The drawer root element.
+     */
+    var closeDrawer = function(root) {
+        if (!root.length || !Drawer.isVisible(root)) {
+            return;
+        }
+        Drawer.hide(root);
+        var toggle = document.querySelector(SELECTORS.toggle);
+        if (toggle) {
+            toggle.setAttribute('aria-expanded', 'false');
+            toggle.focus();
+        }
+    };
+
+    /**
+     * The elements of the drawer the keyboard can reach.
+     *
+     * @param {HTMLElement} root The drawer root element.
+     * @return {HTMLElement[]} The elements, in document order.
+     */
+    var getFocusable = function(root) {
+        return Array.prototype.filter.call(root.querySelectorAll(SELECTORS.focusable), function(el) {
+            return el.getClientRects().length > 0 && window.getComputedStyle(el).visibility !== 'hidden';
+        });
+    };
+
+    /**
+     * Keyboard handling of the open drawer: Escape closes it and Tab stays inside it, as it is a modal dialogue.
+     *
+     * @param {jQuery} root The drawer root element.
+     * @param {KeyboardEvent} e The keydown event.
+     */
+    var handleKeydown = function(root, e) {
+        if (!Drawer.isVisible(root)) {
+            return;
+        }
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeDrawer(root);
+            return;
+        }
+        if (e.key !== 'Tab') {
+            return;
+        }
+        var focusable = getFocusable(root[0]);
+        if (!focusable.length) {
+            e.preventDefault();
+            return;
+        }
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
+        var active = document.activeElement;
+        if (e.shiftKey && (active === first || active === root[0])) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && active === last) {
+            e.preventDefault();
+            first.focus();
+        }
+    };
+
+    /**
      * Lazily create the backdrop shown behind the drawer; clicking it closes the drawer.
      *
      * @param {jQuery} root The drawer root element.
@@ -116,7 +191,7 @@ define([
                 }
                 backdrop.getAttachmentPoint().get(0).addEventListener('click', function(e) {
                     e.preventDefault();
-                    Drawer.hide(root);
+                    closeDrawer(root);
                 });
                 return backdrop;
             });
@@ -142,11 +217,12 @@ define([
         }
         var params = window.ltool_note_config || {};
         params.contextid = contextid;
-        // Keep the drawer editor compact; the recent notes scroll above it.
-        params.rows = 6;
+        // A compact editor: it opens above the notes when the user starts writing.
+        params.rows = 4;
         Fragment.loadFragment('ltool_note', 'get_note_form', contextid, params)
             .done(function(html, js) {
                 Templates.replaceNodeContents(region, html, js);
+                showTimeline(region);
                 lastSavedContent = '';
                 attachAutosave(contextid);
             })
@@ -187,6 +263,60 @@ define([
     };
 
     /**
+     * Move the notes list of the fragment below the compose box and show how many notes there are.
+     *
+     * The fragment returns the editor and the notes list together (it is shared with the notes dialog);
+     * in the drawer the editor opens on demand above the notes.
+     *
+     * @param {HTMLElement} region The region the fragment was loaded into.
+     */
+    var showTimeline = function(region) {
+        var timeline = document.querySelector(SELECTORS.timeline);
+        var count = document.querySelector(SELECTORS.noteCount);
+        if (!timeline) {
+            return;
+        }
+        var list = region.querySelector(SELECTORS.notesList);
+        timeline.innerHTML = '';
+        if (list) {
+            timeline.appendChild(list);
+        }
+        if (count) {
+            var notes = timeline.querySelectorAll(SELECTORS.note).length;
+            count.textContent = notes ? '· ' + notes : '';
+        }
+    };
+
+    /**
+     * Open or close the compose box.
+     *
+     * @param {HTMLElement} drawerContent The drawer content element.
+     * @param {Boolean} open Whether to open it.
+     */
+    var setComposing = function(drawerContent, open) {
+        drawerContent.classList.toggle('lt-composing', open);
+        var editor = getNoteEditor();
+        if (open) {
+            if (editor) {
+                editor.focus();
+            } else {
+                var textarea = document.querySelector(SELECTORS.noteForm + ' textarea[name="ltnoteeditor"]');
+                if (textarea) {
+                    textarea.focus();
+                }
+            }
+            return;
+        }
+        if (editor) {
+            editor.setContent('');
+        }
+        var compose = drawerContent.querySelector(SELECTORS.composeButton);
+        if (compose) {
+            compose.focus();
+        }
+    };
+
+    /**
      * Save the note currently in the drawer editor.
      *
      * @param {Number} contextid The page context id.
@@ -206,10 +336,19 @@ define([
                     badge.classList.add('ticked');
                     badge.innerHTML = response;
                 }
-                Str.get_string('successnotemessage', 'local_learningtools').done(function(message) {
-                    Notification.addNotification({message: message, type: 'success'});
-                });
-                // Reload the notes so the freshly saved note appears.
+                var countDescription = document.getElementById('ltnote-countdesc');
+                if (countDescription && response) {
+                    Str.get_string('pagenotescount', 'ltool_note', response).then(function(text) {
+                        countDescription.textContent = text;
+                        return text;
+                    }).catch(Notification.exception);
+                }
+                Notify.show(Str.get_string('successnotemessage', 'local_learningtools'), 'success');
+                // Close the compose box and reload the notes so the freshly saved note appears.
+                var drawerContent = document.querySelector(SELECTORS.drawer);
+                if (drawerContent) {
+                    drawerContent.classList.remove('lt-composing');
+                }
                 notesLoaded = false;
                 loadNotes(contextid);
             },
@@ -238,11 +377,25 @@ define([
         }
         $(drawerContent).on('click', SELECTORS.closeButton, function(e) {
             e.preventDefault();
-            Drawer.hide(root);
+            closeDrawer(root);
         });
+        if (root.length) {
+            root[0].addEventListener('keydown', function(e) {
+                handleKeydown(root, e);
+            });
+        }
         $(drawerContent).on('click', SELECTORS.saveButton, function(e) {
             e.preventDefault();
             saveNote(contextid);
+        });
+        $(drawerContent).on('click', SELECTORS.composeButton, function(e) {
+            e.preventDefault();
+            loadNotes(contextid);
+            setComposing(drawerContent, true);
+        });
+        $(drawerContent).on('click', SELECTORS.cancelButton, function(e) {
+            e.preventDefault();
+            setComposing(drawerContent, false);
         });
 
         // Show/hide the backdrop in step with the drawer (like the messaging drawer).

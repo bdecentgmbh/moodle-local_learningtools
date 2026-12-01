@@ -61,16 +61,24 @@
             }
         }
         var toolaction = document.getElementById("tool-action-button");
-        if (toolaction !== null) {
+        var toollist = document.getElementById("learningtools-list");
+        if (toolaction !== null && toollist !== null) {
             toolaction.addEventListener("click", function() {
-                var list = document.getElementsByClassName("list-learningtools")[0];
-                if (list) {
-                    if (list.classList.contains('show')) {
-                        list.classList.remove('show');
-                    } else {
-                        list.classList.add('show');
-                    }
+                var open = !toollist.classList.contains('show');
+                toollist.classList.toggle('show', open);
+                toolaction.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+            // Escape closes the list and returns to the toggle. Listening on the window lets the
+            // tools inside the list (e.g. the like flyout) handle Escape first and prevent this.
+            window.addEventListener("keydown", function(e) {
+                if (e.key !== 'Escape' || e.defaultPrevented || !toollist.classList.contains('show')
+                        || toolaction.style.display === 'none' || !e.target.closest
+                        || !e.target.closest('.floating-button')) {
+                    return;
                 }
+                toollist.classList.remove('show');
+                toolaction.setAttribute('aria-expanded', 'false');
+                toolaction.focus();
             });
         }
         // Visible of learningtools.

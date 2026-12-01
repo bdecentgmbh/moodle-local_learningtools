@@ -115,7 +115,7 @@ final class ltool_note_test extends \advanced_testcase {
     }
 
     /**
-     * Notes are only grouped under collapsible date headings when they span more than one day.
+     * Notes are only grouped under day headings when they span more than one day.
      * @covers ::ltool_note_get_contextuser_notes
      * @return void
      */
@@ -133,13 +133,53 @@ final class ltool_note_test extends \advanced_testcase {
             'user' => $data['user'],
             'pageurl' => $data['pageurl'],
         ];
-        $this->assertStringNotContainsString('card-header', ltool_note_get_contextuser_notes($args));
+        $this->assertStringNotContainsString('lt-notes-daylabel', ltool_note_get_contextuser_notes($args));
 
         // Move one note to the previous day: the notes now span two days and must be grouped.
         $first = $DB->get_records('ltool_note_data', ['contextid' => $this->context->id], 'id ASC', '*', 0, 1);
         $first = reset($first);
         $DB->set_field('ltool_note_data', 'timecreated', $first->timecreated - DAYSECS - 100, ['id' => $first->id]);
-        $this->assertStringContainsString('card-header', ltool_note_get_contextuser_notes($args));
+        $html = ltool_note_get_contextuser_notes($args);
+        $this->assertStringContainsString('lt-notes-daylabel', $html);
+        $this->assertStringContainsString(get_string('today', 'calendar'), $html);
+        $this->assertStringContainsString(get_string('yesterday', 'calendar'), $html);
+    }
+
+    /**
+     * The newest two days of notes are open, or more days until five notes show; older days are hidden.
+     * @covers ::ltool_note_get_contextuser_notes
+     * @covers ::ltool_note_day_label
+     * @return void
+     */
+    public function test_older_days_are_hidden(): void {
+        global $DB, $PAGE;
+        $PAGE->set_url('/');
+        $data = $this->create_note();
+        $args = [
+            'contextid' => $data['contextid'],
+            'pagetype' => $data['pagetype'],
+            'pageurl' => $data['pageurl'],
+        ];
+        // One note on each of the last seven days.
+        for ($i = 0; $i < 7; $i++) {
+            ltool_note_user_save_notes($this->context->id, $data);
+        }
+        $ids = array_keys($DB->get_records('ltool_note_data', ['contextid' => $this->context->id], 'id ASC', 'id'));
+        foreach (array_values($ids) as $daysago => $id) {
+            $DB->set_field('ltool_note_data', 'timecreated', time() - $daysago * DAYSECS, ['id' => $id]);
+        }
+        $html = ltool_note_get_contextuser_notes($args);
+        // Five days (five notes) are open, the two oldest are behind the button.
+        $this->assertSame(2, substr_count($html, 'data-region="lt-notes-older"'));
+        $this->assertStringContainsString(get_string('showoldernotes', 'ltool_note', 2), $html);
+
+        // Labels: weekday within a week, then the date.
+        $today = usergetmidnight(time());
+        $this->assertSame(userdate($today - 3 * DAYSECS, '%A'), ltool_note_day_label($today - 3 * DAYSECS, $today));
+        $this->assertSame(
+            userdate($today - 8 * DAYSECS, get_string('strftimedaydate', 'langconfig')),
+            ltool_note_day_label($today - 8 * DAYSECS, $today)
+        );
     }
 
     /**

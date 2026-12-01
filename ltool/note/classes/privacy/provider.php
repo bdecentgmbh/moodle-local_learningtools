@@ -58,6 +58,7 @@ class provider implements
             'pagetitle' => 'privacy:metadata:note:pagetitle',
             'pageurl' => 'privacy:metadata:note:pageurl',
             'note' => 'privacy:metadata:note:note',
+            'printstatus' => 'privacy:metadata:note:printstatus',
             'itemtype' => 'privacy:metadata:note:itemtype',
             'itemid' => 'privacy:metadata:note:itemid',
             'timecreated' => 'privacy:metadata:note:timecreated',

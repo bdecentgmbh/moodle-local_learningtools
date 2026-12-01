@@ -22,8 +22,8 @@
  */
 define([
     'jquery', 'core/modal_save_cancel', 'core/modal_events', 'core/fragment',
-    'core/ajax', 'core/notification', 'core/str'
-], function($, ModalSaveCancel, ModalEvents, Fragment, Ajax, Notification, Str) {
+    'core/ajax', 'core/notification', 'core/str', 'local_learningtools/notify'
+], function($, ModalSaveCancel, ModalEvents, Fragment, Ajax, Notification, Str, Notify) {
 
     'use strict';
 
@@ -33,15 +33,29 @@ define([
     };
 
     /**
-     * Flash a validation message to the user.
+     * Show a validation error under a field of the form and move the focus to the field.
      *
+     * @param {jQuery} field The select or textarea.
      * @param {String} key The string key in ltool_report.
      */
-    var warn = function(key) {
+    var showError = function(field, key) {
+        var error = $('#' + field.attr('id') + '-error');
+        field.addClass('is-invalid').attr({'aria-invalid': 'true', 'aria-describedby': error.attr('id')});
+        field.trigger('focus');
         Str.get_string(key, 'ltool_report').then(function(message) {
-            Notification.addNotification({message: message, type: 'error'});
+            error.text(message);
             return message;
         }).catch(Notification.exception);
+    };
+
+    /**
+     * Remove the validation error of a field.
+     *
+     * @param {jQuery} field The select or textarea.
+     */
+    var clearError = function(field) {
+        field.removeClass('is-invalid').removeAttr('aria-invalid aria-describedby');
+        $('#' + field.attr('id') + '-error').text('');
     };
 
     /**
@@ -72,7 +86,7 @@ define([
             methodname: 'ltool_report_submit_report',
             args: {contextid: contextid, formdata: JSON.stringify(formdata)},
             done: function(response) {
-                Notification.addNotification({message: response.message, type: response.notificationtype});
+                Notify.show(response.message, response.notificationtype);
                 modal.hide();
             },
             fail: function(ex) {
@@ -115,25 +129,38 @@ define([
                     root.find('.ltreport-issuedesc').text(option ? (option.getAttribute('data-description') || '') : '');
                 });
 
-                // Return from the review step to the form.
+                // A field that was corrected is no longer marked as invalid.
+                root.on('change input', '[name="issuetype"], [name="description"]', function() {
+                    var field = $(this);
+                    if (field.hasClass('is-invalid') && field.val() && field.val().trim()) {
+                        clearError(field);
+                    }
+                });
+
+                // Return from the review step to the form, with the focus on its first field.
                 root.on('click', '.ltreport-back', function() {
                     step = 'form';
                     root.find('.ltreport-step-review').attr('hidden', 'hidden');
                     root.find('.ltreport-step-form').removeAttr('hidden');
                     modal.setSaveButtonText(strings[1]);
+                    root.find('[name="issuetype"]').trigger('focus');
                 });
 
                 root.on(ModalEvents.save, function(e) {
                     e.preventDefault();
                     if (step === 'form') {
-                        var issuetype = root.find('[name="issuetype"]').val();
-                        var description = root.find('[name="description"]').val();
+                        var issuetypefield = root.find('[name="issuetype"]');
+                        var descriptionfield = root.find('[name="description"]');
+                        var issuetype = issuetypefield.val();
+                        var description = descriptionfield.val();
+                        clearError(issuetypefield);
+                        clearError(descriptionfield);
                         if (!issuetype) {
-                            warn('selectissuetype');
+                            showError(issuetypefield, 'selectissuetype');
                             return;
                         }
                         if (!description || !description.trim()) {
-                            warn('nodescription');
+                            showError(descriptionfield, 'nodescription');
                             return;
                         }
                         // Populate and show the read-only review step.

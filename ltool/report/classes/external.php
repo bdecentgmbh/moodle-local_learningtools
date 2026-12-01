@@ -23,24 +23,25 @@
  */
 namespace ltool_report;
 
-defined('MOODLE_INTERNAL') || die();
-
-require_once($CFG->libdir . '/externallib.php');
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_single_structure;
+use core_external\external_value;
 
 /**
  * External API for submitting an issue report.
  */
-class external extends \external_api {
+class external extends external_api {
     /**
      * Parameters for submit_report.
      *
-     * @return \external_function_parameters
+     * @return external_function_parameters
      */
     public static function submit_report_parameters() {
-        return new \external_function_parameters(
+        return new external_function_parameters(
             [
-                'contextid' => new \external_value(PARAM_INT, 'The page context id'),
-                'formdata' => new \external_value(PARAM_RAW, 'JSON encoded page identity, issue type and description'),
+                'contextid' => new external_value(PARAM_INT, 'The page context id'),
+                'formdata' => new external_value(PARAM_RAW, 'JSON encoded page identity, issue type and description'),
             ]
         );
     }
@@ -74,14 +75,14 @@ class external extends \external_api {
     /**
      * Return structure for submit_report.
      *
-     * @return \external_single_structure
+     * @return external_single_structure
      */
     public static function submit_report_returns() {
-        return new \external_single_structure(
+        return new external_single_structure(
             [
-                'success' => new \external_value(PARAM_BOOL, 'Whether the report was submitted'),
-                'message' => new \external_value(PARAM_TEXT, 'Notification message'),
-                'notificationtype' => new \external_value(PARAM_TEXT, 'Notification type'),
+                'success' => new external_value(PARAM_BOOL, 'Whether the report was submitted'),
+                'message' => new external_value(PARAM_TEXT, 'Notification message'),
+                'notificationtype' => new external_value(PARAM_TEXT, 'Notification type'),
             ]
         );
     }

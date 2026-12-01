@@ -21,13 +21,12 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/modal_events', 'core/ajax', 'core/notification', 'core/utils', "core/config"],
-    function ($, ModalSaveCancel, String, Fragment, ModalEvents, Ajax, notification, Utils, Config) {
-
-    /* global ltools, ltool_note_config */
+define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/modal_events', 'core/ajax',
+    'core/notification', 'core/utils', "core/config", 'local_learningtools/notify'],
+    function($, ModalSaveCancel, String, Fragment, ModalEvents, Ajax, notification, Utils, Config, Notify) {
 
     // Store reference to print window
-    var printWindow = null
+    var printWindow = null;
 
     /**
      * Controls notes tool action.
@@ -35,19 +34,19 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
      */
     function learningToolNoteAction(contextid) {
         // Get configuration from global variable
-        const params = window.ltool_note_config || {}
+        const params = window.ltool_note_config || {};
 
         showModalLttool(contextid, params);
         var sorttypefilter = document.querySelector(".ltnote-sortfilter i#notessorttype");
         if (sorttypefilter) {
-            sorttypefilter.addEventListener("click", function () {
+            sorttypefilter.addEventListener("click", function() {
                 var sorttype = this.getAttribute('data-type');
                 noteSortActionPage(sorttype);
             });
         }
 
         // Content designer note.
-        $(document).on('click', '.content-designer-learningtool-note', function (e) {
+        $(document).on('click', '.content-designer-learningtool-note', function() {
             var button = $(this);
             var itemType = button.data('itemtype');
             var itemId = button.data('itemid');
@@ -85,8 +84,6 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
                 } else {
                     activeSearch(clearIcon);
                     var search = searchinput.value.trim();
-                    // If you have a search function, you can call it here.
-                    console.log(searchinput.value.trim());
                     performSearch(search, contextid, params);
                 }
             }, 1000));
@@ -101,19 +98,19 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
      * @param {object} params The parameters
      */
     function performSearch(searchTerm, contextid, params) {
-        var notesContainer = document.querySelector(".ltool-notes-container, .note-list-container, .ltool-notes-grid")
+        var notesContainer = document.querySelector(".ltool-notes-container, .note-list-container, .ltool-notes-grid");
 
         if (!notesContainer) {
             // If no container found, reload page with search parameter
-            var currentUrl = new URL(window.location.href)
-            currentUrl.searchParams.set("search", searchTerm)
-            window.location.href = currentUrl.toString()
-            return
+            var currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set("search", searchTerm);
+            window.location.href = currentUrl.toString();
+            return;
         }
 
         // Show loading indicator
         notesContainer.innerHTML =
-            '<div class="text-center p-4"><i class="fa fa-spinner fa-spin fa-2x"></i><p class="mt-2">Searching notes...</p></div>'
+            '<div class="text-center p-4"><i class="fa fa-spinner fa-spin fa-2x"></i><p class="mt-2">Searching notes...</p></div>';
 
         // Prepare fragment parameters
         var fragmentParams = {
@@ -123,22 +120,22 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
             activity: 0,
             filter: "",
             print: false,
-        }
+        };
 
         // Load search results using fragment
         Fragment.loadFragment("ltool_note", "get_notes_list", contextid, fragmentParams)
             .then((html) => {
-                notesContainer.innerHTML = html
+                notesContainer.innerHTML = html;
                 // Update URL without reloading page
-                var currentUrl = new URL(window.location.href)
-                currentUrl.searchParams.set("search", searchTerm)
-                window.history.pushState({}, "", currentUrl.toString())
+                var currentUrl = new URL(window.location.href);
+                currentUrl.searchParams.set("search", searchTerm);
+                window.history.pushState({}, "", currentUrl.toString());
+                return html;
             })
-            .catch((error) => {
-                console.error("Search error:", error)
+            .catch(() => {
                 notesContainer.innerHTML =
-                    '<div class="alert alert-danger">Error loading search results. Please try again.</div>'
-            })
+                    '<div class="alert alert-danger">Error loading search results. Please try again.</div>';
+            });
     }
 
     /**
@@ -189,9 +186,15 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
     }
 
 
+    /**
+     * Show the notes dialog.
+     * @param {int} contextid context id
+     * @param {object} params page parameters
+     * @param {boolean} contentDesigner whether the note is for a Content Designer chapter
+     */
     function modalshowHandler(contextid, params, contentDesigner = false) {
         var newnote = String.get_string('newnote', 'local_learningtools');
-        $.when(newnote).done(function (localizedEditString) {
+        $.when(newnote).done(function(localizedEditString) {
             // Add class.
             var ltoolnotebody = document.getElementsByTagName('body')[0];
             if (!ltoolnotebody.classList.contains('learningtool-note')) {
@@ -202,15 +205,15 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
                 title: localizedEditString + getPopoutAction(),
                 body: getnoteaction(contextid, params),
                 large: true
-            }).then(function (modal) {
+            }).then(function(modal) {
 
                 modal.show();
 
-                modal.getRoot().on(ModalEvents.hidden, function () {
+                modal.getRoot().on(ModalEvents.hidden, function() {
                     modal.destroy();
                 });
 
-                modal.getRoot().on(ModalEvents.save, function (e) {
+                modal.getRoot().on(ModalEvents.save, function(e) {
                     e.preventDefault();
                     $(e.target).find("button[data-action=save]").attr("disabled", true);
                     modal.getRoot().find('form').submit();
@@ -221,7 +224,7 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
                     submitFormData(modal, contextid, params, contentDesigner);
                 });
 
-                modal.getRoot().on('click', '#popout-action', function () {
+                modal.getRoot().on('click', '#popout-action', function() {
                     var pageurlobj = params.pageurl.split("&");
                     var pageurljson = JSON.stringify(pageurlobj);
                     var url = M.cfg.wwwroot + "/local/learningtools/ltool/note/pop_out.php?contextid=" +
@@ -237,7 +240,7 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
                 return modal;
             }).catch(notification.exception);
         });
-    };
+    }
 
     /**
      * Display the modal popup.
@@ -249,20 +252,39 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
 
         var notesinfo = document.querySelector(".ltnoteinfo #ltnote-action");
         if (notesinfo) {
-            notesinfo.addEventListener("click", function () {
+            notesinfo.addEventListener("click", function() {
                 params.itemtype = '';
                 params.itemid = 0;
                 modalshowHandler(contextid, params);
             });
-            // Hover color.
+            // Hover color of the floating button's label (the drawer has its own styles).
             var notehovercolor = notesinfo.getAttribute("data-hovercolor");
             var notefontcolor = notesinfo.getAttribute("data-fontcolor");
-            if (notehovercolor && notefontcolor) {
-                notesinfo.addEventListener("mouseover", function () {
-                    document.querySelector('#ltnoteinfo p').style.background = notehovercolor;
-                    document.querySelector('#ltnoteinfo p').style.color = notefontcolor;
+            var notelabel = document.querySelector('#ltnoteinfo p');
+            if (notehovercolor && notefontcolor && notelabel && notesinfo.closest('.floating-button')) {
+                notesinfo.addEventListener("mouseover", function() {
+                    notelabel.style.background = notehovercolor;
+                    notelabel.style.color = notefontcolor;
+                });
+                notesinfo.addEventListener("mouseout", function() {
+                    notelabel.style.background = '';
+                    notelabel.style.color = '';
                 });
             }
+        }
+    }
+
+    /**
+     * Tell screen reader users how many notes the page has, after a note was saved.
+     * @param {int} count number of the user's notes on this page
+     */
+    function updateNoteCount(count) {
+        var description = document.getElementById('ltnote-countdesc');
+        if (description) {
+            String.get_string('pagenotescount', 'ltool_note', count).then(function(text) {
+                description.textContent = text;
+                return text;
+            }).catch(notification.exception);
         }
     }
 
@@ -297,8 +319,8 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
      * @return {string} popout html
      */
     function getPopoutAction() {
-        var popouthtml = "<div class='popout-block'><button type='submit' id='popout-action'"
-            + "name='popoutsubmit'>Pop out</button> <i class='fa fa-window-restore'></i></div>";
+        var popouthtml = "<div class='popout-block'><button type='button' id='popout-action'"
+            + "name='popoutsubmit'>Pop out</button> <i class='fa fa-window-restore' aria-hidden='true'></i></div>";
         return popouthtml;
     }
 
@@ -306,7 +328,9 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
      * Submit the modal data form.
      * @param {object} modal object
      * @param {int} contextid context id
-     * @return {void} ajax respoltoolsnse.
+     * @param {object} params page parameters
+     * @param {boolean} contentDesigner whether the note is for a Content Designer chapter
+     * @return {void} ajax response.
      */
     function submitFormData(modal, contextid, params, contentDesigner = false) {
         var modalform = document.querySelectorAll('.ltoolusernotes form')[0];
@@ -314,14 +338,14 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
         var notesuccess = String.get_string('successnotemessage', 'local_learningtools');
         Ajax.call([{
             methodname: 'ltool_note_save_usernote',
-            args: { contextid: contextid, formdata: formData },
-            done: function (response) {
+            args: {contextid: contextid, formdata: formData},
+            done: function(response) {
                 // Insert data into notes badge.
                 if (response) {
                     // Check if this is a content designer note by looking for the trigger button
                     if (contentDesigner) {
                         // Try to refresh the chapter if content designer is available
-                        require(['mod_contentdesigner/elements'], function (Elements) {
+                        require(['mod_contentdesigner/elements'], function(Elements) {
                             var chapterId = params.itemid;
                             if (chapterId) {
                                 Elements.removeWarning();
@@ -334,22 +358,12 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
                             noteinfo.classList.add('ticked');
                         }
                         noteinfo.innerHTML = response;
+                        updateNoteCount(response);
                     }
                 }
 
                 modal.hide();
-                $.when(notesuccess).done(function (localizedEditString) {
-                    notification.addNotification({
-                        message: localizedEditString,
-                        type: "success"
-                    });
-                });
-
-                if (ltools.disappertimenotify != 0) {
-                    setTimeout(function () {
-                        document.querySelector("span.notifications").innerHTML = "";
-                    }, ltools.disappertimenotify);
-                }
+                Notify.show(notesuccess, 'success');
             },
         }]);
     }
@@ -375,49 +389,53 @@ define(['jquery', 'core/modal_save_cancel', 'core/str', 'core/fragment', 'core/m
     function notePrintHandler(args) {
       // Prevent multiple print windows
       if (printWindow && !printWindow.closed) {
-        printWindow.focus()
-        return true
+        printWindow.focus();
+        return true;
       }
 
       // Create URL for print page
-      var printUrl = Config.wwwroot + "/local/learningtools/ltool/note/print.php"
-      var params = new URLSearchParams()
+      var printUrl = Config.wwwroot + "/local/learningtools/ltool/note/print.php";
+      var params = new URLSearchParams();
 
-      params.append("contextid", args.contextid)
-      params.append("courseid", args.course || 0)
-      params.append("sesskey", args.sesskey)
+      params.append("contextid", args.contextid);
+      params.append("courseid", args.course || 0);
+      params.append("sesskey", args.sesskey);
 
       // Add current filter parameters if they exist
-      var currentUrl = new URL(window.location.href)
-      var search = currentUrl.searchParams.get("search") || ""
-      var filter = currentUrl.searchParams.get("filter") || ""
-      var sectionid = currentUrl.searchParams.get("sectionid") || 0
-      var activity = currentUrl.searchParams.get("activity") || 0
+      var currentUrl = new URL(window.location.href);
+      var search = currentUrl.searchParams.get("search") || "";
+      var filter = currentUrl.searchParams.get("filter") || "";
+      var sectionid = currentUrl.searchParams.get("sectionid") || 0;
+      var activity = currentUrl.searchParams.get("activity") || 0;
 
-      if (search) params.append("search", search)
-      if (filter) params.append("filter", filter)
-      if (sectionid) params.append("sectionid", sectionid)
-      if (activity) params.append("activity", activity)
+      if (search) {
+ params.append("search", search);
+}
+      if (filter) {
+ params.append("filter", filter);
+}
+      if (sectionid) {
+ params.append("sectionid", sectionid);
+}
+      if (activity) {
+ params.append("activity", activity);
+}
 
-      var fullUrl = printUrl + "?" + params.toString()
+      var fullUrl = printUrl + "?" + params.toString();
 
       // Open print page in new window and store reference
       printWindow = window.open(
         fullUrl,
         "printNotes",
         "width=1000,height=700,scrollbars=yes,resizable=yes,toolbar=no,location=no,status=no",
-      )
+      );
 
       // Focus the print window
       if (printWindow) {
-        printWindow.focus()
+        printWindow.focus();
       }
 
-      return true
-    }
-
-    function getnotescontents(contextid, params) {
-        return Fragment.loadFragment('ltool_note', 'get_notes_contents', contextid, params);
+      return true;
     }
 
     return {

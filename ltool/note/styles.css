@@ -165,18 +165,18 @@
 }
 
 /*Modal popup css*/
-.learningtool-note .modal .modal-dialog .modal-header h5.modal-title {
+.learningtool-note .modal .modal-dialog .modal-header .modal-title {
     width: 100%;
 }
 
-.learningtool-note .modal .modal-dialog .modal-header h5.modal-title .popout-block {
+.learningtool-note .modal .modal-dialog .modal-header .modal-title .popout-block {
     float: right;
     display: flex;
 }
 
-.learningtool-note .modal .modal-dialog .modal-header h5.modal-title .popout-block #popout-action {
+.learningtool-note .modal .modal-dialog .modal-header .modal-title .popout-block #popout-action {
     font-size: 13px;
-    color: #000;
+    color: inherit;
     margin-right: 5px;
     display: inline-block;
     vertical-align: middle;
@@ -184,10 +184,10 @@
     background: none;
 }
 
-.learningtool-note .modal .modal-dialog .modal-header h5.modal-title .popout-block i {
+.learningtool-note .modal .modal-dialog .modal-header .modal-title .popout-block i {
     font-size: 13px;
     line-height: 24px;
-    color: #000;
+    color: inherit;
     display: inline-block;
 }
 
@@ -197,45 +197,11 @@
 
 .learningtool-note .modal .modal-body .ltoolusernotes form .editor_atto .editor_atto_content_wrap .editor_atto_content,
 .learningtool-note .modal .modal-body .ltoolusernotes form .editor_atto .editor_atto + textarea {
-    border: 1px solid #ccc;
+    border: 1px solid var(--bs-border-color, #ccc);
 }
 
 .learningtool-note .modal .modal-body .list-context-existnotes {
     margin-top: 20px;
-}
-
-.learningtool-note .modal .modal-body .list-context-existnotes h3 {
-    margin-bottom: 20px;
-}
-
-.learningtool-note .modal .modal-body .list-context-existnotes .usernotes-mainbody .card {
-    margin-bottom: 5px;
-    border: 1px solid #ccc;
-}
-
-.learningtool-note .modal .modal-body .list-context-existnotes .usernotes-mainbody .card .card-header {
-    padding: 0;
-    border-bottom: 0;
-    background: #efefef;
-}
-
-.learningtool-note .modal .modal-body .list-context-existnotes .usernotes-mainbody .card .card-header h5 button {
-    width: 100%;
-    color: #000;
-    font-weight: bold;
-    text-align: left;
-    text-decoration: none;
-}
-
-.learningtool-note .modal .modal-body .list-context-existnotes .usernotes-mainbody .card .card-header h5 button:after {
-    content: '\f102';
-    font-family: var(--fa-style-family, "Font Awesome 6 Free", "Font Awesome 6 Brands", fontawesome);
-    font-weight: 700;
-    float: right;
-}
-
-.learningtool-note .modal .modal-body .list-context-existnotes .usernotes-mainbody .card .card-header h5 button.collapsed:after {
-    content: '\f103';
 }
 
 /* Note item layout is shared by the modal and the drawer via .list-context-existnotes
@@ -245,9 +211,9 @@
 }
 
 
-/*floating button*/
+/* Floating button: dark enough for white text and icons (at least 4.5:1). */
 .local-learningtools .floating-button div.ltnoteinfo button {
-    background: #17a2b8;
+    background: #117a8b;
 }
 
 .local-learningtools .floating-button div.ltnoteinfo button span {
@@ -258,8 +224,9 @@
     display: block;
 }
 
-.local-learningtools .floating-button div.ltnoteinfo button:hover p {
-    background: #17a2b8;
+.local-learningtools .floating-button div.ltnoteinfo:hover p,
+.local-learningtools .floating-button div.ltnoteinfo:focus-within p {
+    background: #117a8b;
 }
 
 #page-local-learningtools-ltool-note-editlist .mform .form-group {
@@ -295,7 +262,7 @@
     align-items: center;
     margin-bottom: 30px;
     padding-bottom: 20px;
-    border-bottom: 2px solid #e9ecef;
+    border-bottom: 2px solid var(--bs-border-color, #e9ecef);
 }
 
 .ltool-note-print-title {
@@ -310,36 +277,9 @@
 }
 
 .ltool-note-print-btn {
-    font-size: 14px;
-    font-weight: 500;
-    border: none;
-    border-radius: 6px;
-    padding: 10px 20px;
-    cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    transition: all 0.2s ease;
-}
-
-.ltool-note-print-btn-primary {
-    color: white;
-    background: #007bff;
-}
-
-.ltool-note-print-btn-primary:hover {
-    background: #0056b3;
-    transform: translateY(-1px);
-}
-
-.ltool-note-print-btn-secondary {
-    color: white;
-    background: #6c757d;
-}
-
-.ltool-note-print-btn-secondary:hover {
-    background: #545b62;
-    transform: translateY(-1px);
 }
 
 .ltool-notes-container .ltool-notes-grid .note-card {
@@ -427,7 +367,7 @@
 
 /* Loading state */
 .ltool-note-print-loading {
-    color: #6c757d;
+    color: var(--bs-secondary-color, #6c757d);
     text-align: center;
     padding: 40px;
 }

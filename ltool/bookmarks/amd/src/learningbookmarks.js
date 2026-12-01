@@ -21,10 +21,10 @@
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
-    function(String, Ajax, notification, $) {
+define(['core/str', 'core/ajax', 'core/notification', 'jquery', 'local_learningtools/notify'],
+    function(String, Ajax, notification, $, Notify) {
 
-    /* global ltools, pagebookmarks */
+    /* global pagebookmarks */
 
     /**
      * Controls bookmarks tool action.
@@ -33,14 +33,7 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
      */
     function learningToolBookmarksAction(contextid, params) {
 
-        var bookmarkmarked = document.getElementById('bookmarks-marked');
-        if (bookmarkmarked) {
-            if (pagebookmarks) {
-                bookmarkmarked.classList.add('marked');
-            } else {
-                bookmarkmarked.classList.remove('marked');
-            }
-        }
+        setMarked(!!pagebookmarks);
 
         var bookmarksform = document.getElementById('ltbookmarks-action');
         if (bookmarksform) {
@@ -48,13 +41,18 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
                 e.preventDefault();
                 submitFormdata(contextid, params);
             });
-            // Hover color.
+            // Hover color of the floating button's label (the drawer has its own styles).
             var bookmarkshovercolor = bookmarksform.getAttribute("data-hovercolor");
             var bookmarksfontcolor = bookmarksform.getAttribute("data-fontcolor");
-            if (bookmarkshovercolor && bookmarksfontcolor) {
+            var bookmarkslabel = document.querySelector('#ltbookmarksinfo p');
+            if (bookmarkshovercolor && bookmarksfontcolor && bookmarkslabel && bookmarksform.closest('.floating-button')) {
                 bookmarksform.addEventListener("mouseover", function() {
-                    document.querySelector('#ltbookmarksinfo p').style.background = bookmarkshovercolor;
-                    document.querySelector('#ltbookmarksinfo p').style.color = bookmarksfontcolor;
+                    bookmarkslabel.style.background = bookmarkshovercolor;
+                    bookmarkslabel.style.color = bookmarksfontcolor;
+                });
+                bookmarksform.addEventListener("mouseout", function() {
+                    bookmarkslabel.style.background = '';
+                    bookmarkslabel.style.color = '';
                 });
             }
 
@@ -98,6 +96,21 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
                 var sorttype = this.getAttribute("data-type");
                 bookmarksSortActionPage(sorttype);
             });
+        }
+    }
+
+    /**
+     * Show whether the page is bookmarked, on the icon and to screen readers.
+     * @param {bool} marked whether the page is bookmarked
+     */
+    function setMarked(marked) {
+        var bookmarkmarked = document.getElementById('bookmarks-marked');
+        if (bookmarkmarked) {
+            bookmarkmarked.classList.toggle('marked', marked);
+        }
+        var bookmarkbutton = document.getElementById('ltbookmarks-action');
+        if (bookmarkbutton) {
+            bookmarkbutton.setAttribute('aria-pressed', marked ? 'true' : 'false');
         }
     }
 
@@ -161,6 +174,7 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
      * Bookmarks submit the form data.
      * @param {int} contextid context id.
      * @param {object} formData form instance data.
+     * @param {jQuery|null} button the Content Designer bookmark button, if it was used.
      * @return {void} ajax response
      */
     function submitFormdata(contextid, formData, button = null) {
@@ -174,13 +188,8 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
             args: {contextid: contextid, formdata: Formdata},
             done: function(response) {
 
-                notification.addNotification({
-                    message: response.bookmarksmsg,
-                    type: response.notificationtype
-                });
+                Notify.show(response.bookmarksmsg, response.notificationtype);
 
-
-                let bookmarkmarked = document.getElementById('bookmarks-marked');
                 if (response.bookmarksstatus) {
                     if (button) {
                         require(['mod_contentdesigner/elements'], function(Elements) {
@@ -191,7 +200,7 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
                             }
                         });
                     } else {
-                        bookmarkmarked.classList.add('marked');
+                        setMarked(true);
                     }
                 } else {
                     if (button) {
@@ -203,16 +212,9 @@ define(['core/str', 'core/ajax', 'core/notification', 'jquery'],
                             }
                         });
                     } else {
-                        bookmarkmarked.classList.remove('marked');
+                        setMarked(false);
                     }
                 }
-
-                if (ltools.disappertimenotify != 0) {
-                    setTimeout(function() {
-                        document.querySelector("span.notifications").innerHTML = "";
-                    }, ltools.disappertimenotify);
-                }
-
             },fail: function(error) {
                 notification.exception(error);
             }
