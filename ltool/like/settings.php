@@ -39,16 +39,16 @@ if ($hassiteconfig) {
     $likeinfo = new \ltool_like\like();
     $page->add(new admin_setting_configcolourpicker(
         "ltool_like/likeiconbackcolor",
-        get_string('iconbackcolor', 'local_learningtools', "like"),
-        '',
+        get_string('iconbackcolor', 'local_learningtools', get_string('pluginname', 'ltool_like')),
+        get_string('iconbackcolor_desc', 'local_learningtools'),
         $likeinfo->get_tool_iconbackcolor()
     ));
 
     // Define icon colour.
     $page->add(new admin_setting_configcolourpicker(
         "ltool_like/likeiconcolor",
-        get_string('iconcolor', 'local_learningtools', "like"),
-        '',
+        get_string('iconcolor', 'local_learningtools', get_string('pluginname', 'ltool_like')),
+        get_string('iconcolor_desc', 'local_learningtools'),
         '#fff'
     ));
 
@@ -56,7 +56,7 @@ if ($hassiteconfig) {
     $page->add(new admin_setting_configcheckbox(
         "ltool_like/sticky",
         get_string('sticky', 'local_learningtools'),
-        '',
+        get_string('sticky_desc', 'local_learningtools'),
         0
     ));
 }

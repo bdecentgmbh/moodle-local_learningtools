@@ -26,17 +26,19 @@ defined('MOODLE_INTERNAL') || die;
 if ($hassiteconfig) {
     // Define icon background color.
     $name = "ltool_focus/focusiconbackcolor";
-    $title = get_string('iconbackcolor', 'local_learningtools', "focus");
+    $title = get_string('iconbackcolor', 'local_learningtools', get_string('pluginname', 'ltool_focus'));
     $focusinfo = new \ltool_focus\focus();
     $default = $focusinfo->get_tool_iconbackcolor();
-    $setting = new admin_setting_configcolourpicker($name, $title, '', $default);
+    $description = get_string('iconbackcolor_desc', 'local_learningtools');
+    $setting = new admin_setting_configcolourpicker($name, $title, $description, $default);
     $page->add($setting);
 
     // Define icon color.
     $name = "ltool_focus/focusiconcolor";
-    $title = get_string('iconcolor', 'local_learningtools', "focus");
+    $title = get_string('iconcolor', 'local_learningtools', get_string('pluginname', 'ltool_focus'));
     $default = '#fff';
-    $setting = new admin_setting_configcolourpicker($name, $title, '', $default);
+    $description = get_string('iconcolor_desc', 'local_learningtools');
+    $setting = new admin_setting_configcolourpicker($name, $title, $description, $default);
     $page->add($setting);
 
     // Additional focus mode CSS. The focus mode styles themselves are in styles.css.
@@ -50,6 +52,7 @@ if ($hassiteconfig) {
     $name = "ltool_focus/sticky";
     $title = get_string('sticky', 'local_learningtools');
     $default = 0;
-    $setting = new admin_setting_configcheckbox($name, $title, '', $default);
+    $description = get_string('sticky_desc', 'local_learningtools');
+    $setting = new admin_setting_configcheckbox($name, $title, $description, $default);
     $page->add($setting);
 }

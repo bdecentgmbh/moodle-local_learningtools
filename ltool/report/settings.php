@@ -89,16 +89,16 @@ if ($hassiteconfig) {
     // Define icon background colour.
     $page->add(new admin_setting_configcolourpicker(
         "ltool_report/reporticonbackcolor",
-        get_string('iconbackcolor', 'local_learningtools', "report"),
-        '',
+        get_string('iconbackcolor', 'local_learningtools', get_string('pluginname', 'ltool_report')),
+        get_string('iconbackcolor_desc', 'local_learningtools'),
         $reportinfo->get_tool_iconbackcolor()
     ));
 
     // Define icon colour.
     $page->add(new admin_setting_configcolourpicker(
         "ltool_report/reporticoncolor",
-        get_string('iconcolor', 'local_learningtools', "report"),
-        '',
+        get_string('iconcolor', 'local_learningtools', get_string('pluginname', 'ltool_report')),
+        get_string('iconcolor_desc', 'local_learningtools'),
         '#fff'
     ));
 
@@ -106,7 +106,7 @@ if ($hassiteconfig) {
     $page->add(new admin_setting_configcheckbox(
         "ltool_report/sticky",
         get_string('sticky', 'local_learningtools'),
-        '',
+        get_string('sticky_desc', 'local_learningtools'),
         0
     ));
 }

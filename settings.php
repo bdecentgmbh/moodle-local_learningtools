@@ -95,15 +95,17 @@ if ($hassiteconfig) {
         // Define show when active.
         $name = "local_learningtools/showactive";
         $title = get_string('alwaysactive', 'local_learningtools');
+        $desc = get_string('alwaysactive_desc', 'local_learningtools');
         $default = 0;
-        $setting = new admin_setting_configcheckbox($name, $title, '', $default);
+        $setting = new admin_setting_configcheckbox($name, $title, $desc, $default);
         $page->add($setting);
 
         // Select categories.
         $categories = \core_course_category::make_categories_list();
         $name = "local_learningtools/visiblecategories";
         $title = get_string('visiblecategories', 'local_learningtools');
-        $setting = new admin_setting_configmultiselect($name, $title, '', null, $categories);
+        $desc = get_string('visiblecategories_desc', 'local_learningtools');
+        $setting = new admin_setting_configmultiselect($name, $title, $desc, null, $categories);
         $page->add($setting);
 
         // Disable specific activity types.
@@ -113,22 +115,25 @@ if ($hassiteconfig) {
         if (!empty($modules)) {
             $name = "local_learningtools/disablemod";
             $title = get_string('disablemodules', 'local_learningtools');
-            $setting = new admin_setting_configmultiselect($name, $title, '', null, $modules);
+            $desc = get_string('disablemodules_desc', 'local_learningtools');
+            $setting = new admin_setting_configmultiselect($name, $title, $desc, null, $modules);
             $page->add($setting);
         }
 
         // Fab button icon background color.
         $name = "local_learningtools/fabiconbackcolor";
         $title = get_string('fabiconbackcolor', 'local_learningtools');
+        $desc = get_string('fabiconbackcolor_desc', 'local_learningtools');
         $default = "#0f6fc5";
-        $setting = new admin_setting_configcolourpicker($name, $title, '', $default);
+        $setting = new admin_setting_configcolourpicker($name, $title, $desc, $default);
         $page->add($setting);
 
         // Fab button icon color.
         $name = "local_learningtools/fabiconcolor";
         $title = get_string('fabiconcolor', 'local_learningtools');
+        $desc = get_string('fabiconcolor_desc', 'local_learningtools');
         $default = "#fff";
-        $setting = new admin_setting_configcolourpicker($name, $title, '', $default);
+        $setting = new admin_setting_configcolourpicker($name, $title, $desc, $default);
         $page->add($setting);
         $page->add(new admin_setting_heading(
             'learningtoolsusermenu',

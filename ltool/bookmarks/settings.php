@@ -26,24 +26,27 @@ defined('MOODLE_INTERNAL') || die;
 if ($hassiteconfig) {
     // Define icon background color.
     $name = "ltool_bookmarks/bookmarksiconbackcolor";
-    $title = get_string('iconbackcolor', 'local_learningtools', "bookmarks");
+    $title = get_string('iconbackcolor', 'local_learningtools', get_string('pluginname', 'ltool_bookmarks'));
     $bookmarksinfo = new \ltool_bookmarks\bookmarks();
     $default = $bookmarksinfo->get_tool_iconbackcolor();
-    $setting = new admin_setting_configcolourpicker($name, $title, '', $default);
+    $description = get_string('iconbackcolor_desc', 'local_learningtools');
+    $setting = new admin_setting_configcolourpicker($name, $title, $description, $default);
     $page->add($setting);
 
     // Define icon color.
     $name = "ltool_bookmarks/bookmarksiconcolor";
-    $title = get_string('iconcolor', 'local_learningtools', "bookmarks");
+    $title = get_string('iconcolor', 'local_learningtools', get_string('pluginname', 'ltool_bookmarks'));
     $default = '#fff';
-    $setting = new admin_setting_configcolourpicker($name, $title, '', $default);
+    $description = get_string('iconcolor_desc', 'local_learningtools');
+    $setting = new admin_setting_configcolourpicker($name, $title, $description, $default);
     $page->add($setting);
 
     // Define Sticky.
     $name = "ltool_bookmarks/sticky";
     $title = get_string('sticky', 'local_learningtools');
     $default = 0;
-    $setting = new admin_setting_configcheckbox($name, $title, '', $default);
+    $description = get_string('sticky_desc', 'local_learningtools');
+    $setting = new admin_setting_configcheckbox($name, $title, $description, $default);
     $page->add($setting);
 
     // Learners' own overview page of their bookmarks.
