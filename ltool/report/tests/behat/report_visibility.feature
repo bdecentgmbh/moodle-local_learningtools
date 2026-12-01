@@ -28,7 +28,7 @@ Feature: Report learning tool lets users report issues from any page
     And I press "Continue"
     And I should see "The video on this page will not play."
     When I press "Confirm and send"
-    Then I should see "Thank you! Your report has been sent."
+    Then I should see "Thank you. Your report has been sent."
 
   @javascript
   Scenario: The student can go back from the review to edit the report
@@ -49,7 +49,7 @@ Feature: Report learning tool lets users report issues from any page
     And I click on "#ltreport-launcher" "css_element"
     And I set the field "issuetype" to "Technical issue"
     And I press "Continue"
-    Then I should see "Please describe the issue."
+    Then I should see "Describe the issue."
     And "#ltreport-description" "css_element" should be visible
 
   @javascript

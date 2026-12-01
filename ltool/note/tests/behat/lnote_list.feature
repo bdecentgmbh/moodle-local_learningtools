@@ -94,7 +94,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I click on " .note-card:nth-child(1) .note-actions button" "css_element"
     And I click on "Delete" "link" in the " .note-card:nth-child(1) .note-actions .dropdown-menu" "css_element"
     And "Confirm" "dialogue" should be visible
-    Then I should see "Are you absolutely sure you want to completely delete the Note, including their Note and data?"
+    Then I should see "Are you sure you want to permanently delete this note?"
     And "Delete" "button" should exist in the "Confirm" "dialogue"
     When I click on "Delete" "button" in the "Confirm" "dialogue"
     And I wait until the page is ready
@@ -169,7 +169,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     When I select "Assign1" from the "activity-filter" singleselect
     And I should see "Assignment module Test note 1" in the ".note-card:nth-child(1) .note-content p" "css_element"
     And I should not see "Quiz module Test note 1"
-    When I select "All Activities" from the "activity-filter" singleselect
+    When I select "All activities" from the "activity-filter" singleselect
     And I should see "Assignment module Test note 1" in the ".note-card:nth-child(1) .note-content p" "css_element"
     And I should see "Quiz module Test note 1" in the ".note-card:nth-child(2) .note-content p" "css_element"
     And I should see "Module Test note 1" in the ".note-card:nth-child(3) .note-content p" "css_element"
