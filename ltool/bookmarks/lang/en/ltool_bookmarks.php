@@ -24,12 +24,14 @@
 
 defined("MOODLE_INTERNAL") || die();
 
+$string['bookmarked'] = 'Bookmarked';
 $string['bookmarks'] = "Bookmarks";
 $string['bookmarks:createbookmarks'] = "Create bookmarks";
 $string['bookmarks:managebookmarks'] = "Manage other users' bookmarks";
 $string['bookmarks:manageownbookmarks'] = "Manage own bookmarks";
 $string['bookmarks:viewbookmarks'] = "View other users' bookmarks";
 $string['bookmarks:viewownbookmarks'] = "View own bookmarks";
+$string['bookmarkthispage'] = 'Bookmark this page';
 $string['pluginname'] = "Learning Tools Bookmarks";
 $string['privacy:metadata:bookmarks:contextid'] = 'The ID of the context of the bookmarked page';
 $string['privacy:metadata:bookmarks:contextlevel'] = 'The context level of the bookmarked page';

@@ -332,8 +332,54 @@ body:has(.learningtools-action-info:not(.floating-button-left)) #page-footer .bt
 
 .learningtools-drawer-app .lt-drawer-tools > div > p {
     margin: 0;
+    /* Some tools colour their floating-button label inline; in the drawer the label is plain text. */
+    background: transparent !important; /* stylelint-disable-line declaration-no-important */
+    color: inherit !important; /* stylelint-disable-line declaration-no-important */
     font-size: 0.8125rem;
     white-space: nowrap;
+}
+
+/* The like launcher only belongs in the floating button; the drawer shows the reactions themselves. */
+.learningtools-drawer-app .lt-drawer-tools > div > button.ltlike-launcher {
+    display: none;
+}
+
+/* Compact reactions: outline icons in their semantic colours, the user's own reaction filled. */
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-btn {
+    width: 1.75rem;
+    height: 1.75rem;
+    border-color: transparent;
+    background: transparent;
+    transform: none;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-btn i {
+    font-size: 0.95rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-item-dislike .ltlike-btn > i {
+    color: #b02a37;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-item-like .ltlike-btn > i {
+    color: #2e7d32;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike .ltlike-thumb {
+    color: var(--bs-body-color, #2f3a4a);
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-btn.active {
+    background: var(--bs-primary-bg-subtle, #e7f1fa);
+    box-shadow: inset 0 0 0 1px var(--bs-link-color, #0f6cbf);
+}
+
+[data-bs-theme="dark"] .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-item-dislike .ltlike-btn > i {
+    color: #ea868f;
+}
+
+[data-bs-theme="dark"] .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-item-like .ltlike-btn > i {
+    color: #75b798;
 }
 
 /* The like tool shows its reactions with their counts, which explain themselves. */

@@ -197,3 +197,13 @@
     display: block;
     right: -7px;
 }
+
+/* The label reads "Add bookmark" or, once the page is bookmarked, "Bookmarked". */
+.ltbookmarksinfo .ltbookmarks-label-on,
+.ltbookmarksinfo:has(i.marked) .ltbookmarks-label-add {
+    display: none;
+}
+
+.ltbookmarksinfo:has(i.marked) .ltbookmarks-label-on {
+    display: inline;
+}

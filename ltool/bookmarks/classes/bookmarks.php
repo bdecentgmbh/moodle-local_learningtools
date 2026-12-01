@@ -94,6 +94,8 @@ class bookmarks extends \local_learningtools\learningtools {
         $data['sesskey'] = sesskey();
         $data['ltbookmark'] = true;
         $data['bookmarkhovername'] = get_string('addbookmark', 'local_learningtools');
+        $data['bookmarkedname'] = get_string('bookmarked', 'ltool_bookmarks');
+        $data['bookmarkthispage'] = get_string('bookmarkthispage', 'ltool_bookmarks');
         $pageurl = local_learningtools_clean_mod_assign_userlistid($PAGE->url->out(false), $PAGE->cm);
         $data['pageurl'] = $pageurl;
         $data['pagebookmarks'] = ltool_bookmarks_check_page_bookmarks_exist($PAGE->context->id, $pageurl, $USER->id);
