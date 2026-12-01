@@ -34,6 +34,7 @@ define([
     };
 
     var OPEN_CLASS = 'ltlike-open';
+    var DISMISSED_CLASS = 'ltlike-dismissed';
 
     /**
      * Open or close the floating-button reaction flyout.
@@ -56,6 +57,53 @@ define([
         document.querySelectorAll(SELECTORS.root + '.' + OPEN_CLASS).forEach(function(info) {
             setFlyout(info, false);
         });
+    };
+
+    /**
+     * Escape: dismiss the floating-button reaction flyouts that show (opened, hovered or focused)
+     * and return the focus to their launcher.
+     *
+     * @param {KeyboardEvent} e The keydown event.
+     */
+    var dismissFlyouts = function(e) {
+        var focused = null;
+        document.querySelectorAll('.floating-button ' + SELECTORS.root).forEach(function(info) {
+            var shown = info.classList.contains(OPEN_CLASS) || info.matches(':hover') || info.contains(document.activeElement);
+            if (!shown || info.classList.contains(DISMISSED_CLASS)) {
+                return;
+            }
+            setFlyout(info, false);
+            info.classList.add(DISMISSED_CLASS);
+            if (info.contains(document.activeElement) || !focused) {
+                focused = info;
+            }
+        });
+        if (focused) {
+            e.preventDefault();
+            var launcher = focused.querySelector(SELECTORS.launcher);
+            if (launcher) {
+                launcher.focus();
+            }
+        }
+    };
+
+    /**
+     * A dismissed flyout can show again once the pointer and the focus have left its widget.
+     *
+     * @param {Event} e The mouseout or focusout event.
+     */
+    var resetDismissed = function(e) {
+        var info = e.target.closest && e.target.closest(SELECTORS.root + '.' + DISMISSED_CLASS);
+        if (!info || (e.relatedTarget && info.contains(e.relatedTarget))) {
+            return;
+        }
+        if (e.type === 'mouseout' && info.contains(document.activeElement)) {
+            return;
+        }
+        if (e.type === 'focusout' && info.matches(':hover')) {
+            return;
+        }
+        info.classList.remove(DISMISSED_CLASS);
     };
 
     /**
@@ -169,7 +217,9 @@ define([
                 if (launcher) {
                     e.preventDefault();
                     var info = launcher.closest(SELECTORS.root);
-                    setFlyout(info, !info.classList.contains(OPEN_CLASS));
+                    var open = !info.classList.contains(OPEN_CLASS) || info.classList.contains(DISMISSED_CLASS);
+                    info.classList.remove(DISMISSED_CLASS);
+                    setFlyout(info, open);
                     return;
                 }
                 var btn = e.target.closest(SELECTORS.root + ' ' + SELECTORS.button);
@@ -191,7 +241,7 @@ define([
             });
             document.addEventListener('keydown', function(e) {
                 if (e.key === 'Escape') {
-                    closeAllFlyouts();
+                    dismissFlyouts(e);
                     return;
                 }
                 if (e.key !== 'Enter' && e.key !== ' ') {
@@ -203,6 +253,8 @@ define([
                     openUsersModal(count.closest(SELECTORS.root));
                 }
             });
+            document.addEventListener('mouseout', resetDismissed);
+            document.addEventListener('focusout', resetDismissed);
         }
     };
 });

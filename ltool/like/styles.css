@@ -46,8 +46,8 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #5cb85c;
-    border: 2px solid #fff;
+    background: #3d8b3d;
+    border: 2px solid var(--bs-body-bg, #fff);
 }
 
 /* The reactions become a flyout bar anchored just to the left of the launcher. */
@@ -62,7 +62,7 @@
     justify-content: flex-end;
     align-items: center;
     gap: 10px;
-    background: #fff;
+    background: var(--bs-body-bg, #fff);
     border-radius: 30px;
     box-shadow: 0 4px 16px rgb(0, 0, 0, 0.2);
     transform-origin: right center;
@@ -91,6 +91,18 @@
     }
 }
 
+/* Escape dismisses the flyout, even while it has the pointer or the focus, until both have left. */
+.learningtools-action-info .floating-button .ltlikeinfo.ltlike-dismissed .ltlike-group {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* On a dark page the shadow does not show, so a ring sets the flyout apart. */
+[data-bs-theme="dark"] .learningtools-action-info .floating-button .ltlikeinfo .ltlike-group {
+    box-shadow: 0 0 0 1px var(--bs-border-color, #495057);
+}
+
 /* Compact reaction items in the flyout: thumb on top, count beneath. */
 .learningtools-action-info .floating-button .ltlikeinfo .ltlike-group .ltlike-item {
     flex-direction: column;
@@ -105,10 +117,14 @@
     box-shadow: 0 2px 4px rgb(0, 0, 0, 0.2);
 }
 
+[data-bs-theme="dark"] .learningtools-action-info .floating-button .ltlikeinfo .ltlike-group .ltlike-btn {
+    box-shadow: 0 0 0 1px var(--bs-border-color, #495057);
+}
+
 .learningtools-action-info .floating-button .ltlikeinfo .ltlike-group .ltlike-count {
     font-size: 0.72rem;
     line-height: 1;
-    color: #333;
+    color: var(--bs-body-color, #333);
 }
 
 /*
@@ -195,7 +211,7 @@
 }
 
 .ltlikeinfo .ltlike-btn:focus-visible {
-    outline: 2px solid #0f6cbf;
+    outline: 2px solid var(--bs-focus-ring-color, #0f6cbf);
     outline-offset: 2px;
 }
 
@@ -207,8 +223,9 @@
     background: #d9534f;
 }
 
+/* Dark enough for the white thumb (at least 3:1). */
 .ltlikeinfo .ltlike-item-like .ltlike-btn {
-    background: #5cb85c;
+    background: #3d8b3d;
 }
 
 .ltlikeinfo .ltlike-superlike .ltlike-btn {
@@ -226,6 +243,10 @@
     transform: scale(1.05);
 }
 
+[data-bs-theme="dark"] .ltlikeinfo .ltlike-btn.active {
+    box-shadow: 0 0 0 2px #fff inset, 0 0 0 4px rgba(255, 255, 255, 0.6);
+}
+
 .ltlikeinfo .ltlike-btn i {
     font-size: 18px;
 }
@@ -238,12 +259,19 @@
 }
 
 .ltlikeinfo .ltlike-count-clickable {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* A target of at least 24 by 24 pixels. */
+    min-width: 24px;
+    min-height: 24px;
     cursor: pointer;
     text-decoration: underline dotted;
 }
 
 .ltlikeinfo .ltlike-count-clickable:focus-visible {
-    outline: 2px solid #0f6cbf;
+    outline: 2px solid var(--bs-focus-ring-color, #0f6cbf);
+    outline-offset: 2px;
 }
 
 /* Super like: colourful composite icon with sparkle stars. */
@@ -336,7 +364,8 @@
 @media (prefers-reduced-motion: reduce) {
     .ltlikeinfo .ltlike-btn,
     .ltlikeinfo .ltlike-superlike-icon,
-    .ltlikeinfo .ltlike-star {
+    .ltlikeinfo .ltlike-star,
+    .learningtools-action-info .floating-button .ltlikeinfo .ltlike-group {
         animation: none;
         transition: none;
     }
