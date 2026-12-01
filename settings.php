@@ -56,6 +56,20 @@ if ($hassiteconfig) {
         $setting = new admin_setting_configselect($name, $title, $desc, 'bottomright', $choices);
         $page->add($setting);
 
+        // How the tools are labelled in the drawer.
+        $setting = new admin_setting_configselect(
+            'local_learningtools/drawerlabels',
+            get_string('drawerlabels', 'local_learningtools'),
+            get_string('drawerlabels_desc', 'local_learningtools'),
+            'icontext',
+            [
+                'icontext' => get_string('drawerlabels:icontext', 'local_learningtools'),
+                'icon' => get_string('drawerlabels:icon', 'local_learningtools'),
+                'text' => get_string('drawerlabels:text', 'local_learningtools'),
+            ]
+        );
+        $page->add($setting);
+
         // Automatically save notes (drawer): no save button, saves on blur / drawer close.
         $setting = new admin_setting_configcheckbox(
             'local_learningtools/autosavenotes',

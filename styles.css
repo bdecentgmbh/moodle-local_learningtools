@@ -191,6 +191,54 @@ body:has(.learningtools-action-info:not(.floating-button-left)) #page-footer .bt
 }
 
 /*
+ * The drawer panel starts at the top of the page, over the navbar (Moodle's right-hand drawers start
+ * below it) and under dialogs, so the notes get the full height. On phones it takes the full width.
+ */
+#learningtools-drawer-panel.drawer {
+    top: 0;
+    bottom: 0;
+    height: auto;
+    z-index: 1031;
+}
+
+@media (max-width: 575.98px) {
+    #learningtools-drawer-panel.drawer {
+        width: 100%;
+    }
+}
+
+/* In focus mode, the exit button gives way while the drawer is open (it would cover the close button). */
+body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
+    display: none;
+}
+
+/* Tool labels, see the "Labels of the tools in the drawer" setting: icon and text (default), icon only, text only. */
+.learningtools-drawer-app.lt-labels-icon .lt-drawer-tools > div > p {
+    display: none;
+}
+
+.learningtools-drawer-app.lt-labels-icon .lt-drawer-tools .ltlike-pill-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.learningtools-drawer-app.lt-labels-icon .lt-drawer-tools > div {
+    min-width: 2.5rem;
+    justify-content: center;
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+}
+
+.learningtools-drawer-app.lt-labels-text .lt-drawer-tools > div > button > i,
+.learningtools-drawer-app.lt-labels-text .lt-drawer-tools .ltlike-pill-main > i {
+    display: none;
+}
+
+/*
  * Learning Tools drawer: a header bar, the page the tools apply to, the tools as labelled buttons
  * that show their state, then the user's notes on this page with a compose box that opens on demand.
  */

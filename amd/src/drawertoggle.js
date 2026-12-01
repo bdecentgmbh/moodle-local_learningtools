@@ -365,6 +365,14 @@ define([
             return;
         }
         var contextid = drawerContent.getAttribute('data-contextid');
+        // Icon-only labels: every tool button gets a tooltip with its name.
+        if (drawerContent.classList.contains('lt-labels-icon')) {
+            drawerContent.querySelectorAll('.lt-drawer-tools button').forEach(function(button) {
+                if (!button.title) {
+                    button.title = button.getAttribute('aria-label') || button.textContent.trim();
+                }
+            });
+        }
         autosave = drawerContent.getAttribute('data-autosave') === '1';
         var root = Drawer.getDrawerRoot($(drawerContent));
         var toggle = $(SELECTORS.toggle);

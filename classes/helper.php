@@ -59,6 +59,7 @@ class helper {
             'notesurl' => overview::page_enabled('note') ?
                 (new \moodle_url('/local/learningtools/ltool/note/list.php'))->out(false) : '',
             'autosave' => (bool) get_config('local_learningtools', 'autosavenotes'),
+            'labelstyle' => self::get_label_style(),
         ]);
     }
 
@@ -86,5 +87,15 @@ class helper {
             ];
         }
         return ['title' => $coursename, 'subtitle' => '', 'iconurl' => '', 'modname' => ''];
+    }
+
+    /**
+     * How the tools are labelled in the drawer: icon and text (default), icon only or text only.
+     *
+     * @return string icontext, icon or text
+     */
+    public static function get_label_style(): string {
+        $style = get_config('local_learningtools', 'drawerlabels');
+        return in_array($style, ['icontext', 'icon', 'text'], true) ? $style : 'icontext';
     }
 }

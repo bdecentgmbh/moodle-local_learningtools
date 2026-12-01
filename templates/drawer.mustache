@@ -32,7 +32,8 @@
         "hastools": true,
         "shownotes": true,
         "notesurl": "https://example.com/local/learningtools/ltool/note/list.php",
-        "autosave": false
+        "autosave": false,
+        "labelstyle": "icontext"
     }
 }}
 {{< core/drawer}}
@@ -41,7 +42,7 @@
     {{$role}}dialog{{/role}}
     {{$drawerattributes}}aria-modal="true" aria-labelledby="learningtools-drawer-header"{{/drawerattributes}}
     {{$drawercontent}}
-        <div id="learningtools-drawer" class="learningtools-drawer-app" data-region="learningtools-drawer"
+        <div id="learningtools-drawer" class="learningtools-drawer-app lt-labels-{{labelstyle}}" data-region="learningtools-drawer"
             data-contextid="{{contextid}}" data-autosave="{{#autosave}}1{{/autosave}}{{^autosave}}0{{/autosave}}">
             <div class="lt-drawer-header">
                 <h2 id="learningtools-drawer-header" class="lt-drawer-heading">
