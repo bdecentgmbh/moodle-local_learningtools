@@ -937,9 +937,14 @@ body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
 
 .ltool-overview-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.ltool-overview-header .ltool-overview-count {
+    margin-bottom: 0;
 }
 
 .ltool-overview-heading {
