@@ -24,14 +24,15 @@
  */
 namespace ltool_bookmarks;
 
-defined('MOODLE_INTERNAL') || die();
-
-require_once($CFG->libdir . '/externallib.php');
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_single_structure;
+use core_external\external_value;
 
 /**
  * define external class.
  */
-class external extends \external_api {
+class external extends external_api {
     /**
      * Parameters defintion to get added user bookmarks.
      *
@@ -39,10 +40,10 @@ class external extends \external_api {
      */
     public static function save_userbookmarks_parameters() {
 
-        return new \external_function_parameters(
+        return new external_function_parameters(
             [
-                'contextid' => new \external_value(PARAM_INT, 'The context id for the course'),
-                'formdata' => new \external_value(PARAM_RAW, 'The data from the user bookmarks'),
+                'contextid' => new external_value(PARAM_INT, 'The context id for the course'),
+                'formdata' => new external_value(PARAM_RAW, 'The data from the user bookmarks'),
             ]
         );
     }
@@ -77,11 +78,11 @@ class external extends \external_api {
      */
     public static function save_userbookmarks_returns() {
 
-        return new \external_single_structure(
+        return new external_single_structure(
             [
-                'bookmarksstatus' => new \external_value(PARAM_BOOL, 'save bookmarks status'),
-                'bookmarksmsg' => new \external_value(PARAM_TEXT, 'bookmarks message'),
-                'notificationtype' => new \external_value(PARAM_TEXT, 'Notification type'),
+                'bookmarksstatus' => new external_value(PARAM_BOOL, 'save bookmarks status'),
+                'bookmarksmsg' => new external_value(PARAM_TEXT, 'bookmarks message'),
+                'notificationtype' => new external_value(PARAM_TEXT, 'Notification type'),
             ]
         );
     }

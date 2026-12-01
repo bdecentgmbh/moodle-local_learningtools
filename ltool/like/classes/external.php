@@ -23,24 +23,25 @@
  */
 namespace ltool_like;
 
-defined('MOODLE_INTERNAL') || die();
-
-require_once($CFG->libdir . '/externallib.php');
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_single_structure;
+use core_external\external_value;
 
 /**
  * External API for saving a user reaction.
  */
-class external extends \external_api {
+class external extends external_api {
     /**
      * Parameters for save_userlike.
      *
-     * @return \external_function_parameters
+     * @return external_function_parameters
      */
     public static function save_userlike_parameters() {
-        return new \external_function_parameters(
+        return new external_function_parameters(
             [
-                'contextid' => new \external_value(PARAM_INT, 'The page context id'),
-                'formdata' => new \external_value(PARAM_RAW, 'JSON encoded page identity and chosen reaction'),
+                'contextid' => new external_value(PARAM_INT, 'The page context id'),
+                'formdata' => new external_value(PARAM_RAW, 'JSON encoded page identity and chosen reaction'),
             ]
         );
     }
@@ -74,21 +75,21 @@ class external extends \external_api {
     /**
      * Return structure for save_userlike.
      *
-     * @return \external_single_structure
+     * @return external_single_structure
      */
     public static function save_userlike_returns() {
-        return new \external_single_structure(
+        return new external_single_structure(
             [
-                'reaction' => new \external_value(PARAM_ALPHA, 'The user\'s reaction, or empty when removed'),
-                'message' => new \external_value(PARAM_TEXT, 'Notification message'),
-                'notificationtype' => new \external_value(PARAM_TEXT, 'Notification type'),
-                'cancount' => new \external_value(PARAM_BOOL, 'Whether the user may see the counts'),
-                'canviewusers' => new \external_value(PARAM_BOOL, 'Whether the user may see who reacted'),
-                'counts' => new \external_single_structure(
+                'reaction' => new external_value(PARAM_ALPHA, 'The user\'s reaction, or empty when removed'),
+                'message' => new external_value(PARAM_TEXT, 'Notification message'),
+                'notificationtype' => new external_value(PARAM_TEXT, 'Notification type'),
+                'cancount' => new external_value(PARAM_BOOL, 'Whether the user may see the counts'),
+                'canviewusers' => new external_value(PARAM_BOOL, 'Whether the user may see who reacted'),
+                'counts' => new external_single_structure(
                     [
-                        'dislike' => new \external_value(PARAM_INT, 'Dislike count'),
-                        'like' => new \external_value(PARAM_INT, 'Like count'),
-                        'superlike' => new \external_value(PARAM_INT, 'Super like count'),
+                        'dislike' => new external_value(PARAM_INT, 'Dislike count'),
+                        'like' => new external_value(PARAM_INT, 'Like count'),
+                        'superlike' => new external_value(PARAM_INT, 'Super like count'),
                     ],
                     'Aggregate counts (only present when cancount is true)',
                     VALUE_OPTIONAL
