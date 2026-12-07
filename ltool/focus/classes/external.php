@@ -53,13 +53,13 @@ class external extends external_api {
      */
     public static function save_userfocusmode($status) {
         global $SESSION;
-        require_login();
-        $context = \context_system::instance();
-        require_capability('ltool/focus:createfocus', $context);
         $params = self::validate_parameters(
             self::save_userfocusmode_parameters(),
             ['status' => $status]
         );
+        $context = \context_system::instance();
+        self::validate_context($context);
+        require_capability('ltool/focus:createfocus', $context);
         $SESSION->focusmode = $params['status'];
         // Track the sesskey that enabled focus mode so \ltool_focus\focus::is_active() can tell a
         // genuine in-session focus state from stale session data left over after a new login.

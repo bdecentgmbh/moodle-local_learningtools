@@ -454,44 +454,6 @@ function ltool_note_render_actions(
 }
 
 /**
- * Get notes edit records
- * @param object $row record
- * @param array $params page url params
- * @return string edit note html
- */
-function ltool_note_edit_note_record($row, $params = []) {
-    global $OUTPUT;
-    $stredit = get_string('edit');
-    $buttons = [];
-    $returnurl = new moodle_url('/local/learningtools/ltool/note/editlist.php');
-    $optionyes = ['edit' => $row->id, 'sesskey' => sesskey()];
-    $optionyes = array_merge($optionyes, $params);
-    $url = new moodle_url($returnurl, $optionyes);
-    $buttons[] = \html_writer::link($url, $OUTPUT->pix_icon('t/edit', $stredit));
-    $buttonhtml = implode(' ', $buttons);
-    return $buttonhtml;
-}
-
-/**
- * Get notes delete records
- * @param object $row note record
- * @param array $params page url params
- * @return string delete note html
- */
-function ltool_note_delete_note_record($row, $params = []) {
-
-    global $OUTPUT;
-    $strdelete = get_string('delete');
-    $buttons = [];
-    $returnurl = new moodle_url('/local/learningtools/ltool/note/deletelist.php');
-    $optionyes = ['delete' => $row->id, 'sesskey' => sesskey()];
-    $optionyes = array_merge($optionyes, $params);
-    $url = new moodle_url($returnurl, $optionyes);
-    $buttons[] = \html_writer::link($url, $OUTPUT->pix_icon('t/delete', $strdelete));
-    $buttonhtml = implode(' ', $buttons);
-    return $buttonhtml;
-}
-/**
  * Access the delete note user capability.
  * @param int $id note id.
  * @return bool|string return status.
@@ -641,33 +603,6 @@ function ltool_note_delete_module_note($module) {
     if ($DB->record_exists('ltool_note_data', ['coursemodule' => $module])) {
         $DB->delete_records('ltool_note_data', ['coursemodule' => $module]);
     }
-}
-
-/**
- * Get the Notes course module include with section.
- * @param object $data instance of the page.
- * @param object $record notes record
- * @return string instance of coursemodule name.
- */
-function ltool_note_get_module_coursesection($data, $record) {
-    $coursename = local_learningtools_get_course_name($data->courseid);
-    $section = local_learningtools_get_mod_section($data->courseid, $data->coursemodule);
-    $modulename = $record->pagetitle;
-    return $coursename . ' / ' . $section . ' / ' . $modulename;
-}
-
-/**
- * Get the Notes content designer chapter name include with section.
- * @param object $data instance of the page.
- * @param object $record notes record
- * @return string instance of chapter name.
- */
-function local_learningtools_get_chapter_name($data, $record) {
-    $coursename = local_learningtools_get_course_name($data->courseid);
-    $section = local_learningtools_get_mod_section($data->courseid, $data->coursemodule);
-    $chaptertitle = local_learningtools_get_chapter_title($record->itemid, $data->coursemodule);
-    $modulename = $record->pagetitle . " | " . $chaptertitle;
-    return $coursename . ' / ' . $section . ' / ' . $modulename;
 }
 
 /**

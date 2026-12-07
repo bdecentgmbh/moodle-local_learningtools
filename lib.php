@@ -110,35 +110,6 @@ function local_learningtools_extend_settings_navigation($settingnav, $context) {
 }
 
 /**
- * Get the type of instance.
- * @param object $record list of the page info.
- * @return object instance object.
- */
-function local_learningtools_check_instanceof_block($record) {
-
-    $data = new stdClass();
-    if ($record->contextlevel == CONTEXT_SYSTEM) { // System level.
-        $data->instance = 'system';
-    } else if ($record->contextlevel == CONTEXT_USER) { // User level.
-        $data->instance = 'user';
-    } else if ($record->contextlevel == CONTEXT_COURSE) {  // Course level.
-        $data->instance = 'course';
-        $data->courseid = $record->course;
-        $data->contextid = $record->contextid;
-    } else if ($record->contextlevel == CONTEXT_MODULE) { // Mod level.
-        $data->instance = 'mod';
-        $data->courseid = $record->course;
-        $data->contextid = $record->contextid;
-        $data->coursemodule = local_learningtools_get_coursemodule_id($record);
-    } else if ($record->contextlevel == CONTEXT_BLOCK) { // Context blocklevel.
-        $data->instance = 'block';
-    } else {
-        $data->instance = '';
-    }
-    return $data;
-}
-
-/**
  * Get the course module id.
  * @param int $contextid context id
  * @param int $contextlevel context level
@@ -294,50 +265,6 @@ function local_learningtools_can_access_learner(string $capability, int $userid,
 }
 
 /**
- * Get the courses name.
- * @param array $courses courseids
- * @param string $url page url
- * @param int $selectcourse selected course id
- * @param int $userid user id.
- * @param int $usercourseid  course id.
- * @return array list of the course info.
- */
-function local_learningtools_get_courses_name($courses, $url = '', $selectcourse = 0, $userid = 0, $usercourseid = 0) {
-    $courseids = [];
-    $courseinfo = [];
-    $courseids = $courses;
-    if (!empty($courseids)) {
-        foreach ($courseids as $courseid) {
-            $course = get_course($courseid);
-            $course = new core_course_list_element($course);
-            if ($url) {
-                $list = [];
-                $list['id'] = $course->id;
-                $list['name'] = $course->get_formatted_name();
-                $urlparams = ['selectcourse' => $course->id];
-                if ($userid) {
-                    $urlparams['userid'] = $userid;
-                }
-                if ($usercourseid) {
-                    $urlparams['courseid'] = $usercourseid;
-                }
-                $url = new moodle_url($url, $urlparams);
-                $list['url'] = $url->out(false);
-                if ($course->id == $selectcourse) {
-                    $list['selected'] = "selected";
-                } else {
-                    $list['selected'] = "";
-                }
-                $courseinfo[] = $list;
-            } else {
-                $courseinfo[$course->id] = $course->get_formatted_name();
-            }
-        }
-    }
-    return $courseinfo;
-}
-
-/**
  * Get the course name.
  * @param int $courseid course id
  * @return string course name
@@ -389,48 +316,6 @@ function local_learningtools_get_module_name($data, $mod = false) {
         return $report->name;
     }
     return "";
-}
-
-/**
- * Get the course module current section.
- * @param int $courseid course id
- * @param int $modid coursemodule id
- * @return string|bool section name.
- */
-function local_learningtools_get_mod_section($courseid, $modid) {
-    global $DB;
-
-    $sections = $DB->get_records('course_sections', ['course' => $courseid]);
-    $sectionname = [];
-    $sectionmod = [];
-    if (!empty($sections)) {
-        foreach ($sections as $key => $value) {
-            $sequence = '';
-            if (!empty($value->name)) {
-                $sectionname[$value->id] = $value->name;
-            } else {
-                if ($value->section == 0) {
-                    $sectionname[$value->id] = get_string('general', 'local_learningtools');
-                } else {
-                    $sectionname[$value->id] = get_string('topic', 'local_learningtools', $value->section);
-                }
-            }
-            if ($value->sequence) {
-                $sequence = explode(',', $value->sequence);
-            }
-            $sectionmod[$value->id] = isset($sequence) ? $sequence : '';
-        }
-    }
-    if ($sectionname && $sectionmod) {
-        foreach ($sectionmod as $key => $value) {
-            if (!empty($value)) {
-                if (is_numeric(array_search($modid, $value))) {
-                    return $sectionname[$key];
-                }
-            }
-        }
-    }
-    return '';
 }
 
 /**
@@ -867,36 +752,6 @@ function local_learningtools_has_viewtool_capability_role($assignedroles, string
     $roleshascaps = get_roles_with_capability($capability);
     $result = array_intersect($roles, array_keys($roleshascaps));
     return !empty($result) ? true : false;
-}
-
-/**
- * Get the tool instance view url.
- * @param object $row list of the tool record
- * @return string view html
- */
-function local_learningtools_get_instance_tool_view_url($row) {
-    global $OUTPUT;
-    $data = local_learningtools_check_instanceof_block($row);
-    if (!isset($data->instance)) {
-        return '';
-    }
-    if ($data->instance == 'course') {
-        $courseurl = new moodle_url('/course/view.php', ['id' => $data->courseid]);
-        $viewurl = $OUTPUT->single_button($courseurl, get_string('viewcourse', 'local_learningtools'), 'get');
-    } else {
-        // Records stored before page urls were validated may hold any url: only link local ones.
-        $pageurl = local_learningtools_clean_pageurl($row->pageurl);
-        if ($pageurl === '') {
-            return '';
-        }
-        if ($data->instance == 'mod') {
-            $buttonstr = ($row->itemtype == 'chapter') ? 'viewchapter' : 'viewactivity';
-        } else {
-            $buttonstr = 'viewpage';
-        }
-        $viewurl = $OUTPUT->single_button(new moodle_url($pageurl), get_string($buttonstr, 'local_learningtools'), 'get');
-    }
-    return $viewurl;
 }
 
 /**

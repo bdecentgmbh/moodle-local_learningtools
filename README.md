@@ -2,7 +2,7 @@
 Learning Tools provides the learner with a set of useful tools, like bookmarks or notes. 
 
 # Requirements
-This plugin requires Moodle 3.9+
+This plugin requires Moodle 4.5 and supports Moodle 4.5 to 5.3.
 
 # Motivation for this plugin
 This plugin was built to help students to improve the user experience of students "working"/"learning" in moodle by providing tools that users are used to from modern platforms.

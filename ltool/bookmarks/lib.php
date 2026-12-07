@@ -320,17 +320,6 @@ function ltool_bookmarks_delete_module_bookmarks($module) {
 }
 
 /**
- * Get the bookmarks course module include with section.
- * @param object $data instance of the page.
- * @return string instance of coursemodule name.
- */
-function ltool_bookmarks_get_bookmarks_module_coursesection($data) {
-    $coursename = local_learningtools_get_course_name($data->courseid);
-    $section = local_learningtools_get_mod_section($data->courseid, $data->coursemodule);
-    return $coursename . ' / ' . $section;
-}
-
-/**
  * The message after a bookmark is added or removed.
  *
  * It only points to the bookmarks page (Profile > Learning Tools > Bookmarks) when that page is enabled.

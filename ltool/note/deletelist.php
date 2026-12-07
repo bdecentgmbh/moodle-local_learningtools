@@ -87,7 +87,6 @@ if ($delete && confirm_sesskey()) {
             $event = \ltool_note\event\ltnote_deleted::create($deleteeventparams);
             $event->trigger();
 
-            \core\session\manager::gc(); // Remove stale sessions.
             redirect(
                 $returnurl,
                 get_string('notedeleted', 'ltool_note'),
@@ -95,7 +94,6 @@ if ($delete && confirm_sesskey()) {
                 \core\output\notification::NOTIFY_SUCCESS
             );
         } else {
-            \core\session\manager::gc(); // Remove stale sessions.
             redirect(
                 $returnurl,
                 get_string('deletednotmessage', 'local_learningtools'),

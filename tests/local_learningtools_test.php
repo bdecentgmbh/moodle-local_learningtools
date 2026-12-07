@@ -92,25 +92,6 @@ final class local_learningtools_test extends \advanced_testcase {
     }
 
     /**
-     * Test function local_learningtools_get_courses_name which returns list of course names from list of course ids.
-     * @covers ::local_learningtools_get_courses_name
-     * @return void
-     */
-    public function test_local_learningtools_get_courses_name(): void {
-        // Create multiple courses.
-        foreach (range(0, 3) as $count) {
-            $course  = $this->generator->create_course();
-            $courseids[] = $course->id;
-            $courses[$course->id] = $course;
-        }
-
-        $courseinfo = local_learningtools_get_courses_name($courseids);
-        foreach ($courseinfo as $courseid => $coursename) {
-            $this->assertEquals($courses[$courseid]->fullname, $coursename);
-        }
-    }
-
-    /**
      * Test the function get_students_incouser which returns the list of enroled users in course.
      * @covers ::local_learningtools_get_students_incourse
      * @return void

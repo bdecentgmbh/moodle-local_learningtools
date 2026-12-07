@@ -82,22 +82,6 @@ final class security_test extends \advanced_testcase {
     }
 
     /**
-     * Stored records with a foreign page url get no view button.
-     *
-     * @covers ::local_learningtools_get_instance_tool_view_url
-     */
-    public function test_view_url_ignores_foreign_pageurl(): void {
-        global $PAGE;
-        $this->resetAfterTest();
-        $PAGE->set_url('/');
-        $row = (object) ['contextlevel' => CONTEXT_USER, 'itemtype' => '', 'pageurl' => 'javascript:alert(1)'];
-        $this->assertEquals('', local_learningtools_get_instance_tool_view_url($row));
-
-        $row->pageurl = '/user/profile.php';
-        $this->assertStringContainsString('/user/profile.php', local_learningtools_get_instance_tool_view_url($row));
-    }
-
-    /**
      * The location of a record comes from its context.
      *
      * @covers ::local_learningtools_get_context_location

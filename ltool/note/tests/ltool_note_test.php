@@ -110,8 +110,6 @@ final class ltool_note_test extends \advanced_testcase {
         ];
         $count = ltool_note_get_userpage_countnotes($args);
         $this->assertEquals(2, $count);
-        $notes = local_learningtools_check_instanceof_block((object) $data);
-        $this->assertEquals('course', $notes->instance);
     }
 
     /**
