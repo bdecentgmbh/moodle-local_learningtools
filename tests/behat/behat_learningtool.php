@@ -68,4 +68,17 @@ class behat_learningtool extends behat_base {
         $this->execute("behat_general::wait_until_the_page_is_ready");
         $this->execute("behat_general::should_be_visible", ['#learningtools-drawer', 'css_element']);
     }
+
+    /**
+     * Disable every Learning Tool except one.
+     *
+     * @Given only the :tool learning tool is enabled
+     * @param string $tool Short name of the tool, e.g. bookmarks
+     */
+    public function only_the_learning_tool_is_enabled(string $tool): void {
+        global $DB;
+        $DB->set_field_select('local_learningtools_products', 'status', 0, 'shortname <> ?', [$tool]);
+        $DB->set_field('local_learningtools_products', 'status', 1, ['shortname' => $tool]);
+        \cache_helper::purge_all();
+    }
 }

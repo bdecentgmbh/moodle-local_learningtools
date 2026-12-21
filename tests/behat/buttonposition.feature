@@ -165,6 +165,17 @@ Feature: Configure the Learning Tools button position
     And I should not see "Drawer note edited"
 
   @javascript
+  Scenario: A single tool shows in the navbar like the other navbar icons
+    Given the following config values are set as admin:
+      | buttonposition | drawer | local_learningtools |
+    And only the "bookmarks" learning tool is enabled
+    And I log in as "student1"
+    Then "#learningtools-drawer-toggle" "css_element" should not exist
+    And ".learningtools-navbar-alwaysvisible .lt-navbar-tool #ltbookmarksinfo" "css_element" should exist
+    And I click on ".learningtools-navbar-alwaysvisible #ltbookmarks-action" "css_element"
+    And I wait until ".learningtools-navbar-alwaysvisible #bookmarks-marked.marked" "css_element" exists
+
+  @javascript
   Scenario: An always visible tool sits in the navbar while the drawer is closed
     Given the following config values are set as admin:
       | buttonposition | drawer | local_learningtools |

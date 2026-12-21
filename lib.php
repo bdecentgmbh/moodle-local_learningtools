@@ -505,6 +505,7 @@ function local_learningtools_render_navbar_output(\renderer_base $renderer) {
         $tool = reset($tools);
         return $renderer->render_from_template('local_learningtools/navbar_single', [
             'tool' => $tool->render_template(),
+            'toolstyle' => \local_learningtools\helper::get_tool_colour_style(key($tools), $tool),
         ]);
     }
     return $renderer->render_from_template('local_learningtools/navbar_icon', [

@@ -276,13 +276,21 @@ function ltool_like_get_template_context($data) {
     // The floating-button launcher mirrors the user's current reaction (neutral thumb when none).
     $current = (string) $data['currentreaction'];
     $data['hasreaction'] = ($current !== '');
-    $data['launchericon'] = ($current === 'dislike') ? 'fa-thumbs-down' : 'fa-thumbs-up';
 
     // The drawer shows one pill: a tap likes or removes the reaction, the chevron opens all reactions.
     $enabled = ltool_like_get_enabled_reactions();
     $data['quickreaction'] = in_array('like', $enabled) ? 'like' : (string) reset($enabled);
     $data['pillicon'] = ['dislike' => 'fa-thumbs-down', 'superlike' => 'fa-star'][$current] ?? 'fa-thumbs-up';
     $data['pilllabel'] = get_string($current === '' ? 'pilllike' : 'pill' . $current . 'd', 'ltool_like');
+    // The launcher shows the reaction like the pill does (a star for a super like), and names it.
+    $data['launchericon'] = $data['pillicon'];
+    $data['launchersuperlike'] = ($current === 'superlike');
+    $hovername = $data['reactionhovername'] ?? get_string('ratethispage', 'ltool_like');
+    $data['launcherlabel'] = $current === '' ? $hovername : get_string(
+        'launcherlabel',
+        'ltool_like',
+        (object) ['tool' => $hovername, 'reaction' => $data['pilllabel']]
+    );
     $positive = (int) ($data['counts']['like'] ?? 0) + (int) ($data['counts']['superlike'] ?? 0);
     $data['positivetotal'] = !empty($data['cancount']) ? $positive : 0;
     return $data;

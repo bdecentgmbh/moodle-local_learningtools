@@ -34,6 +34,10 @@ Feature: Like learning tool lets users rate a page with capability-gated results
     When I click on "#ltlike-superlike" "css_element"
     Then "#ltlike-superlike.active" "css_element" should exist
     And "#ltlike-like.active" "css_element" should not exist
+    # The launcher shows a super like differently from a like, and names it.
+    And "#ltlike-launcher.ltlike-launcher-superlike .fa-star" "css_element" should exist
+    And "#ltlike-launcher[title='Rate this page (Super liked)']" "css_element" should exist
+    And "#ltlike-superlike[title='Super like this page']" "css_element" should exist
     When I click on "#ltlike-superlike" "css_element"
     Then "#ltlike-superlike.active" "css_element" should not exist
     And "#ltlike-superlike[aria-pressed='false']" "css_element" should exist

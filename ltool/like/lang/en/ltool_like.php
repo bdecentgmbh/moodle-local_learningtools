@@ -35,6 +35,7 @@ $string['eventltlikecreated'] = 'Reaction added';
 $string['eventltlikedeleted'] = 'Reaction removed';
 $string['eventltlikeupdated'] = 'Reaction changed';
 $string['invalidreaction'] = 'Invalid reaction.';
+$string['launcherlabel'] = '{$a->tool} ({$a->reaction})';
 $string['like'] = 'Like';
 $string['like:createlike'] = 'Add or change own reaction';
 $string['like:viewcount'] = 'View the reaction counts on a page';

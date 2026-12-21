@@ -117,4 +117,35 @@ class report extends \local_learningtools\learningtools {
     public function render_template() {
         return ltool_report_render_template($this->get_tool_records());
     }
+
+    /**
+     * The roles that receive an issue type by default: the teachers of the page for content errors and
+     * questions (as the form promises), nobody for the others, so they go to the support user.
+     * Role ids differ per site, so they are resolved by archetype.
+     *
+     * @param string $issuetype Issue type key
+     * @return int[] Role ids
+     */
+    public static function default_roles(string $issuetype): array {
+        $archetypes = [
+            'content' => ['editingteacher'],
+            'question' => ['editingteacher', 'teacher'],
+        ];
+        $roleids = [];
+        foreach ($archetypes[$issuetype] ?? [] as $archetype) {
+            $roleids = array_merge($roleids, array_keys(get_archetype_roles($archetype)));
+        }
+        return array_map('intval', $roleids);
+    }
+
+    /**
+     * Store the default recipient roles for the issue types that have none yet.
+     */
+    public static function apply_default_roles(): void {
+        foreach (['content', 'question'] as $type) {
+            if ((string)get_config('ltool_report', 'roles' . $type) === '') {
+                set_config('roles' . $type, implode(',', self::default_roles($type)), 'ltool_report');
+            }
+        }
+    }
 }

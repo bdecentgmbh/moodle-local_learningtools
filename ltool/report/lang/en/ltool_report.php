@@ -27,7 +27,24 @@ defined('MOODLE_INTERNAL') || die();
 $string['alsosupport'] = 'Also send to the support user';
 $string['alsosupport_desc'] = 'Send a copy of every report to the site support user, in addition to the recipient roles.';
 $string['back'] = 'Back';
+$string['confirmbody'] = 'Thank you for your report. It has been sent, and nothing more needs to be done on your part.
+
+Issue type: {$a->issuetype}
+Page: {$a->pagetitle}
+Link: {$a->pageurl}
+
+Your description:
+{$a->description}';
+$string['confirmbodyhtml'] = '<p>Thank you for your report. It has been sent, and nothing more needs to be done on your part.</p>
+<ul>
+<li><strong>Issue type:</strong> {$a->issuetype}</li>
+<li><strong>Page:</strong> <a href="{$a->pageurl}">{$a->pagetitle}</a></li>
+</ul>
+<p><strong>Your description:</strong></p>
+<p>{$a->description}</p>';
 $string['confirmsend'] = 'Confirm and send';
+$string['confirmsmall'] = 'Your report ({$a->issuetype}) on “{$a->pagetitle}” has been sent.';
+$string['confirmsubject'] = 'Your report has been sent ({$a->issuetype}): {$a->pagetitle}';
 $string['continuereport'] = 'Continue';
 $string['description'] = 'Description';
 $string['descriptionplaceholder'] = 'Describe the issue you encountered on this page.';
@@ -68,7 +85,7 @@ $string['messagesmall'] = '{$a->user} reported an issue ({$a->issuetype}) on “
 $string['messagesubject'] = 'New report ({$a->issuetype}): {$a->pagetitle}';
 $string['nodescription'] = 'Describe the issue.';
 $string['pluginname'] = 'Report';
-$string['privacy:metadata:core_message'] = 'Issue reports are sent as notifications to the configured recipients, and a copy is sent to the reporter.';
+$string['privacy:metadata:core_message'] = 'Issue reports are sent as notifications to the configured recipients, and the reporter gets a confirmation.';
 $string['privacy:metadata:report:contextid'] = 'The ID of the context of the page.';
 $string['privacy:metadata:report:contextlevel'] = 'The context level of the page.';
 $string['privacy:metadata:report:course'] = 'The course the page belonged to.';

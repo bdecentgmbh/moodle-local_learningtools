@@ -18,13 +18,16 @@
     @template local_learningtools/navbar_single
 
     Navbar launcher used when only one Learning Tool is available: the tool renders itself
-    directly (its own button + behaviour), so the drawer is not used.
+    directly (its own button + behaviour), so the drawer is not used. It is wrapped like an
+    always visible tool, so it looks like the other navbar icons, not like the floating button.
 
     Example context (json):
     {
-        "tool": "<div class=\"ltbookmarksinfo\"><button id=\"ltbookmarks-action\"></button></div>"
+        "tool": "<div class=\"ltbookmarksinfo\"><button id=\"ltbookmarks-action\"></button></div>",
+        "toolstyle": "--lt-tool-fill: #0f6fc5; --lt-tool-accent-light: #0f6fc5;"
     }
 }}
-<div class="popover-region learningtools-navbar learningtools-navbar-single" data-region="learningtools-navbar">
-    {{{tool}}}
+<div class="popover-region learningtools-navbar learningtools-navbar-single learningtools-navbar-alwaysvisible"
+    data-region="learningtools-navbar">
+    <span class="lt-navbar-tool" style="{{toolstyle}}">{{{tool}}}</span>
 </div>

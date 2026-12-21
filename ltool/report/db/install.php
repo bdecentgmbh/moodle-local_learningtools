@@ -31,4 +31,6 @@ function xmldb_ltool_report_install() {
     global $CFG;
     require_once($CFG->dirroot . '/local/learningtools/lib.php');
     local_learningtools_add_learningtools_plugin('report');
+    // The settings page cannot store role defaults during the first install, its choices are empty then.
+    \ltool_report\report::apply_default_roles();
 }

@@ -1,8 +1,15 @@
 # Changelog
 
-## 1.4 (2026120200)
+## 1.4 (2026122100)
 
 Supports Moodle 4.5 to 5.3.
+
+### Upgrade notes
+
+- **Time management has been removed.** After upgrading, go to Site administration ▸ Plugins ▸ Plugins
+  overview, find *Time management* (shown as "Missing from disk") and click Uninstall to remove its data.
+- Non-editing teachers no longer have the Email, Invite and Force activity tools by default; the upgrade
+  removes these permissions from the non-editing teacher role. Allow them again in the role if you want.
 
 ### New
 
@@ -14,7 +21,9 @@ Supports Moodle 4.5 to 5.3.
   in the drawer and the Take notes dialog; older days are behind one "Show older notes" button.
 - **Like** tool: react to a page with like, dislike or superlike, with counts and the list of users. LT-371
 - **Report** tool: report a problem with a page (content, question, accessibility) to the course's teachers
-  or support, with a review step. LT-372
+  or support, with a review step. By default content errors go to the page's teachers, questions to its
+  teachers and non-editing teachers, technical and accessibility issues to the support user; the reporter
+  gets a confirmation. LT-372
 - **Information** tool, formerly pro, is now free.
 - **My notes and My bookmarks pages** rebuilt: a heading with a count, search, course filter, sorting,
   notes grouped by day (in the user's timezone)
@@ -60,6 +69,10 @@ Supports Moodle 4.5 to 5.3.
   last one down now does nothing.
 - The schedule tool shows its confirmation only after the event was created, and an error otherwise.
 - Hard-coded English texts in the notes search and dialog are translatable.
+- Saving in the Invite and Custom styles dialogs no longer makes the browser ask "Leave site?" or "Reload
+  site?"; the success message shows on the next page.
+- The "New settings" page no longer lists *Visible categories* and *Disable activity types* after every
+  install; *Visible categories* sits directly below *Learning Tools visibility*.
 
 ### Security
 
@@ -78,6 +91,8 @@ Supports Moodle 4.5 to 5.3.
   that course (managers with the capability above the course keep full access).
 - The schedule tool creates events through a web service instead of a fragment.
 - Email tool: non-editing teachers no longer have ltool/email:createemail by default (removed on upgrade).
+- Force activity tool: non-editing teachers no longer have ltool/forceactivity:createforceactivity by default
+  (removed on upgrade), like the other tools that change the course for all students.
 - Invite tool privacy: deleting a user's data also removes them as the inviter of other users' invitations.
 
 ### Removed

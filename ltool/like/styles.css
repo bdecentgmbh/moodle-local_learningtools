@@ -56,6 +56,20 @@
     border: 2px solid var(--bs-body-bg, #fff);
 }
 
+/* A super like: a gold dot with a star, so it differs from a like at a glance. */
+.learningtools-action-info .floating-button .ltlike-launcher.ltlike-launcher-superlike::after {
+    content: "\2605";
+    width: 16px;
+    height: 16px;
+    top: 1px;
+    right: 1px;
+    font-size: 10px;
+    line-height: 12px;
+    text-align: center;
+    color: #fff;
+    background: #b8860b;
+}
+
 /* The reactions become a flyout bar anchored just to the left of the launcher. */
 .learningtools-action-info .floating-button .ltlikeinfo .ltlike-group {
     position: absolute;
@@ -125,6 +139,16 @@
 
 [data-bs-theme="dark"] .learningtools-action-info .floating-button .ltlikeinfo .ltlike-group .ltlike-btn:not(.active) {
     box-shadow: 0 0 0 1px var(--bs-border-color, #495057);
+}
+
+/* The user's own reaction in the flyout: a ring in the theme colour around the button, and slightly larger. */
+.learningtools-action-info .floating-button .ltlikeinfo .ltlike-group .ltlike-btn.active {
+    box-shadow: 0 0 0 2px var(--bs-body-bg, #fff), 0 0 0 4px var(--bs-primary, #0f6cbf);
+    transform: scale(1.1);
+}
+
+[data-bs-theme="dark"] .learningtools-action-info .floating-button .ltlikeinfo .ltlike-group .ltlike-btn.active {
+    box-shadow: 0 0 0 2px var(--bs-body-bg, #212529), 0 0 0 4px var(--bs-primary-text-emphasis, #6ea8fe);
 }
 
 .learningtools-action-info .floating-button .ltlikeinfo .ltlike-group .ltlike-count {

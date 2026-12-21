@@ -57,7 +57,7 @@ if ($hassiteconfig) {
             "ltool_report/roles{$type}",
             get_string('settingroles', 'ltool_report', $label),
             get_string('settingroles_desc', 'ltool_report', $label),
-            [],
+            \ltool_report\report::default_roles($type),
             $roleoptions
         ));
     }

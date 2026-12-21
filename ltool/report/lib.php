@@ -82,14 +82,8 @@ function ltool_report_get_recipients(\context $context, $issuetype) {
     }
 
     // Fallback to the support user when the issue type routed to nobody.
-    if (empty($recipients)) {
-        $support = \core_user::get_support_user();
-        $recipients[$support->id] = $support;
-    }
-
-    // Optional: also send every report to the support user.
-    if (get_config('ltool_report', 'alsosupport')) {
-        $support = \core_user::get_support_user();
+    if (empty($recipients) || get_config('ltool_report', 'alsosupport')) {
+        $support = ltool_report_get_support_user();
         $recipients[$support->id] = $support;
     }
 
@@ -116,6 +110,18 @@ function ltool_report_get_recipients(\context $context, $issuetype) {
     }
 
     return $recipients;
+}
+
+/**
+ * The support user as a recipient. Core's support user has no mail format, so it would get the plain
+ * text version of the report while everybody else gets HTML.
+ *
+ * @return stdClass
+ */
+function ltool_report_get_support_user() {
+    $support = clone(\core_user::get_support_user());
+    $support->mailformat = 1;
+    return $support;
 }
 
 /**
@@ -183,9 +189,17 @@ function ltool_report_user_submit_report($contextid, $data) {
     ])->trigger();
 
     $recipients = ltool_report_get_recipients($context, $issuetype);
-    // Always send the reporter a confirmation copy of their own report.
-    $recipients[$USER->id] = \core_user::get_user($USER->id);
     ltool_report_send_report_notifications($recipients, $record, $USER, $context);
+    // The reporter gets a confirmation, unless they received the report itself.
+    if (!isset($recipients[$USER->id])) {
+        ltool_report_send_report_notifications(
+            [$USER->id => \core_user::get_user($USER->id)],
+            $record,
+            $USER,
+            $context,
+            true
+        );
+    }
 
     return [
         'success' => true,
@@ -231,9 +245,16 @@ function ltool_report_rate_limit_reached(int $userid): bool {
  * @param stdClass $record the stored report record
  * @param stdClass $reporter the user who submitted the report
  * @param \context $context the page context
+ * @param bool $confirmation Whether this is the reporter's confirmation, worded for the sender
  * @return void
  */
-function ltool_report_send_report_notifications($recipients, $record, $reporter, \context $context) {
+function ltool_report_send_report_notifications(
+    $recipients,
+    $record,
+    $reporter,
+    \context $context,
+    bool $confirmation = false
+) {
     $a = (object) [
         'user' => fullname($reporter),
         'issuetype' => get_string('issuetype_' . $record->issuetype, 'ltool_report'),
@@ -241,12 +262,13 @@ function ltool_report_send_report_notifications($recipients, $record, $reporter,
         'pageurl' => $record->pageurl,
         'description' => $record->description,
     ];
-    $subject = get_string('messagesubject', 'ltool_report', $a);
-    $smallmessage = get_string('messagesmall', 'ltool_report', $a);
-    $fullmessage = get_string('messagebody', 'ltool_report', $a);
+    $prefix = $confirmation ? 'confirm' : 'message';
+    $subject = get_string($prefix . 'subject', 'ltool_report', $a);
+    $smallmessage = get_string($prefix . 'small', 'ltool_report', $a);
+    $fullmessage = get_string($prefix . 'body', 'ltool_report', $a);
     // The html body must not carry the user's input as markup.
     $ahtml = (object) array_map('s', (array) $a);
-    $fullmessagehtml = get_string('messagebodyhtml', 'ltool_report', $ahtml);
+    $fullmessagehtml = get_string($prefix . 'bodyhtml', 'ltool_report', $ahtml);
 
     foreach ($recipients as $recipient) {
         $message = new \core\message\message();

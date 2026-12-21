@@ -124,16 +124,24 @@ define([
             btn.setAttribute('aria-pressed', isactive ? 'true' : 'false');
         });
         // Mirror the chosen reaction on the floating-button launcher.
+        var pill = root.querySelector(SELECTORS.pillMain);
         var launcher = root.querySelector(SELECTORS.launcher);
         if (launcher) {
-            launcher.classList.toggle('active', !!response.reaction);
+            var current = response.reaction || '';
+            launcher.classList.toggle('active', current !== '');
+            launcher.classList.toggle('ltlike-launcher-superlike', current === 'superlike');
             var icon = launcher.querySelector('i');
             if (icon) {
-                icon.className = 'fa ' + (response.reaction === 'dislike' ? 'fa-thumbs-down' : 'fa-thumbs-up');
+                icon.className = 'fa ' + ({dislike: 'fa-thumbs-down', superlike: 'fa-star'}[current] || 'fa-thumbs-up');
             }
+            // Name the reaction: "Rate this page (Super liked)".
+            var hovername = launcher.getAttribute('data-hovername');
+            var name = current && pill ? pill.getAttribute('data-label-' + current) : '';
+            var launcherlabel = name ? hovername + ' (' + name + ')' : hovername;
+            launcher.setAttribute('aria-label', launcherlabel);
+            launcher.setAttribute('title', launcherlabel);
         }
         // The drawer pill: the user's reaction and the number of likes and super likes.
-        var pill = root.querySelector(SELECTORS.pillMain);
         if (pill) {
             var reaction = response.reaction || '';
             pill.classList.toggle('active', reaction !== '');

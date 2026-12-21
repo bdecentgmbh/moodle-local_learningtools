@@ -251,5 +251,45 @@ final class buttonposition_test extends \advanced_testcase {
         $this->assertStringContainsString('learningtools-navbar-single', $output);
         $this->assertStringContainsString('ltbookmarks', $output);
         $this->assertStringNotContainsString('learningtools-drawer-toggle', $output);
+        // Wrapped like an always visible tool, so it gets the navbar icon style, not the floating button's.
+        $this->assertStringContainsString('learningtools-navbar-alwaysvisible', $output);
+        $this->assertStringContainsString('lt-navbar-tool', $output);
+    }
+
+    /**
+     * The navbar takes the "Always visible" tools first, then active ones; Resume course and Like never
+     * take a slot for being active.
+     *
+     * @covers \local_learningtools\helper::get_navbar_tools
+     */
+    public function test_navbar_tools_always_visible_first(): void {
+        $active = new class {
+            /**
+             * Active on every page.
+             *
+             * @return string
+             */
+            public function tool_active_condition() {
+                return 'active';
+            }
+        };
+        $tools = [
+            'bookmarks' => $active,
+            'focus' => new \stdClass(),
+            'like' => $active,
+            'resumecourse' => $active,
+            'schedule' => new \stdClass(),
+            'email' => $active,
+        ];
+        set_config('sticky', 1, 'ltool_focus');
+        set_config('sticky', 1, 'ltool_schedule');
+        set_config('showactive', 1, 'local_learningtools');
+
+        $navbar = \local_learningtools\helper::get_navbar_tools($tools);
+        $this->assertEquals(['focus', 'schedule', 'bookmarks'], array_keys($navbar));
+
+        set_config('showactive', 0, 'local_learningtools');
+        $navbar = \local_learningtools\helper::get_navbar_tools($tools);
+        $this->assertEquals(['focus', 'schedule'], array_keys($navbar));
     }
 }

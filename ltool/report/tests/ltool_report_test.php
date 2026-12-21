@@ -123,7 +123,7 @@ final class ltool_report_test extends \advanced_testcase {
      * @covers ::ltool_report_get_recipients
      */
     public function test_recipients_no_role_fallback_support(): void {
-        $recipients = ltool_report_get_recipients($this->context, 'question');
+        $recipients = ltool_report_get_recipients($this->context, 'technical');
         $support = \core_user::get_support_user();
 
         $this->assertEquals([$support->id], array_keys($recipients));
@@ -220,14 +220,64 @@ final class ltool_report_test extends \advanced_testcase {
         $events = $this->filter_report_events($eventsink);
         $this->assertInstanceOf('\ltool_report\event\ltreport_submitted', reset($events));
 
-        // The configured role holder and the reporter (confirmation copy) are both notified.
+        // The configured role holder gets the report, the reporter a confirmation worded for them.
         $messages = $messagesink->get_messages();
         $this->assertCount(2, $messages);
-        $recipientids = array_map(function ($message) {
-            return $message->useridto;
-        }, $messages);
-        $this->assertContains($teacher->id, $recipientids);
-        $this->assertContains($student->id, $recipientids);
+        $subjects = [];
+        foreach ($messages as $message) {
+            $subjects[$message->useridto] = $message->subject;
+        }
+        $this->assertStringStartsWith('New report', $subjects[$teacher->id]);
+        $this->assertStringStartsWith('Your report has been sent', $subjects[$student->id]);
+    }
+
+    /**
+     * A reporter who receives the report itself gets no extra confirmation.
+     *
+     * @covers ::ltool_report_user_submit_report
+     */
+    public function test_submit_reporter_is_recipient(): void {
+        $teacher = $this->getDataGenerator()->create_and_enrol($this->course, 'editingteacher');
+        set_config('rolestechnical', $this->role_id('editingteacher'), 'ltool_report');
+        $this->setUser($teacher);
+        $messagesink = $this->redirectMessages();
+
+        ltool_report_user_submit_report(
+            $this->context->id,
+            $this->get_report_info('technical', 'The video will not play.', $teacher->id)
+        );
+
+        $messages = $messagesink->get_messages();
+        $this->assertCount(1, $messages);
+        $this->assertStringStartsWith('New report', reset($messages)->subject);
+    }
+
+    /**
+     * Content errors and questions go to the page's teachers by default, as the form says.
+     *
+     * @covers \ltool_report\report::default_roles
+     */
+    public function test_default_roles_teachers(): void {
+        $teacher = $this->getDataGenerator()->create_and_enrol($this->course, 'editingteacher');
+        $tutor = $this->getDataGenerator()->create_and_enrol($this->course, 'teacher');
+
+        $this->assertEquals([$teacher->id], array_keys(ltool_report_get_recipients($this->context, 'content')));
+        $question = array_keys(ltool_report_get_recipients($this->context, 'question'));
+        sort($question);
+        $this->assertEquals([$teacher->id, $tutor->id], $question);
+        $this->assertEquals([], \ltool_report\report::default_roles('technical'));
+    }
+
+    /**
+     * The support user gets the report as HTML like everybody else.
+     *
+     * @covers ::ltool_report_get_support_user
+     */
+    public function test_support_user_html(): void {
+        $recipients = ltool_report_get_recipients($this->context, 'technical');
+        $support = reset($recipients);
+        $this->assertEquals(\core_user::get_support_user()->id, $support->id);
+        $this->assertEquals(1, $support->mailformat);
     }
 
     /**
@@ -284,7 +334,7 @@ final class ltool_report_test extends \advanced_testcase {
     }
 
     /**
-     * The reporter always receives a confirmation copy, even with no configured roles.
+     * The reporter always receives a confirmation, even with no configured roles.
      *
      * @covers ::ltool_report_user_submit_report
      */

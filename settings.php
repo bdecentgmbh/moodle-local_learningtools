@@ -92,20 +92,12 @@ if ($hassiteconfig) {
         $setting = new admin_setting_configselect($name, $title, $desc, 'all', $choices);
         $page->add($setting);
 
-        // Define show when active.
-        $name = "local_learningtools/showactive";
-        $title = get_string('alwaysactive', 'local_learningtools');
-        $desc = get_string('alwaysactive_desc', 'local_learningtools');
-        $default = 0;
-        $setting = new admin_setting_configcheckbox($name, $title, $desc, $default);
-        $page->add($setting);
-
         // Select categories.
         $categories = \core_course_category::make_categories_list();
         $name = "local_learningtools/visiblecategories";
         $title = get_string('visiblecategories', 'local_learningtools');
         $desc = get_string('visiblecategories_desc', 'local_learningtools');
-        $setting = new admin_setting_configmultiselect($name, $title, $desc, null, $categories);
+        $setting = new admin_setting_configmultiselect($name, $title, $desc, [], $categories);
         $page->add($setting);
 
         // Disable specific activity types.
@@ -116,9 +108,17 @@ if ($hassiteconfig) {
             $name = "local_learningtools/disablemod";
             $title = get_string('disablemodules', 'local_learningtools');
             $desc = get_string('disablemodules_desc', 'local_learningtools');
-            $setting = new admin_setting_configmultiselect($name, $title, $desc, null, $modules);
+            $setting = new admin_setting_configmultiselect($name, $title, $desc, [], $modules);
             $page->add($setting);
         }
+
+        // Define show when active.
+        $name = "local_learningtools/showactive";
+        $title = get_string('alwaysactive', 'local_learningtools');
+        $desc = get_string('alwaysactive_desc', 'local_learningtools');
+        $default = 0;
+        $setting = new admin_setting_configcheckbox($name, $title, $desc, $default);
+        $page->add($setting);
 
         // Fab button icon background color.
         $name = "local_learningtools/fabiconbackcolor";

@@ -46,26 +46,25 @@ class helper {
         $tools = \local_learningtools_get_drawer_tools();
         // The note editor only belongs in the drawer when the note tool is enabled and permitted.
         $shownotes = isset($tools['note']);
-        $toolbuttons = '';
-        $alwaysvisible = 0;
+        $rendered = [];
         foreach ($tools as $shortname => $toolobj) {
             // Notes are shown expanded in their own region, not as a button.
             if ($shortname === 'note' || !method_exists($toolobj, 'render_template')) {
                 continue;
             }
             $html = $toolobj->render_template();
-            if (trim((string) $html) === '') {
-                continue;
+            if (trim((string) $html) !== '') {
+                $rendered[$shortname] = $html;
             }
-            // Always visible tools (and, with "Show active tools", tools in an active state) also show in
-            // the navbar on wider screens: the drawer script moves them there, so each tool exists once.
-            // Like needs room for its reactions, so it always stays in the drawer.
-            $navbar = $shortname !== 'like' && $alwaysvisible < self::MAX_NAVBAR_TOOLS
-                && self::is_always_visible($shortname, $toolobj);
-            $alwaysvisible += $navbar ? 1 : 0;
+        }
+        // Always visible tools (and, with "Show active tools", tools in an active state) also show in
+        // the navbar on wider screens: the drawer script moves them there, so each tool exists once.
+        $navbartools = self::get_navbar_tools(array_intersect_key($tools, $rendered));
+        $toolbuttons = '';
+        foreach ($rendered as $shortname => $html) {
             $toolbuttons .= \html_writer::div($html, 'lt-drawer-tool', [
-                'style' => self::get_tool_colour_style($shortname, $toolobj),
-                'data-navbar' => $navbar ? '1' : '0',
+                'style' => self::get_tool_colour_style($shortname, $tools[$shortname]),
+                'data-navbar' => isset($navbartools[$shortname]) ? '1' : '0',
             ]);
         }
 
@@ -117,6 +116,31 @@ class helper {
     public static function get_label_style(): string {
         $style = get_config('local_learningtools', 'drawerlabels');
         return in_array($style, ['icontext', 'icon', 'text'], true) ? $style : 'icontext';
+    }
+
+    /**
+     * The tools that also show in the navbar, at most MAX_NAVBAR_TOOLS: the "Always visible" ones first,
+     * then, with "Show active tools", those in an active state. Like needs room for its reactions, so it
+     * always stays in the drawer. Resume course is "active" on every page with something to resume, so it
+     * does not count as active here; it shows in the navbar only when it is set to always visible.
+     *
+     * @param array $tools Tool objects keyed by shortname, in tool order
+     * @return array Shortname => true
+     */
+    public static function get_navbar_tools(array $tools): array {
+        $sticky = [];
+        $active = [];
+        foreach ($tools as $shortname => $toolobj) {
+            if ($shortname === 'like' || $shortname === 'note') {
+                continue;
+            }
+            if (get_config('ltool_' . $shortname, 'sticky')) {
+                $sticky[$shortname] = true;
+            } else if ($shortname !== 'resumecourse' && self::is_always_visible($shortname, $toolobj)) {
+                $active[$shortname] = true;
+            }
+        }
+        return array_slice($sticky + $active, 0, self::MAX_NAVBAR_TOOLS, true);
     }
 
     /**
