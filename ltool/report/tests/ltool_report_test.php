@@ -398,6 +398,25 @@ final class ltool_report_test extends \advanced_testcase {
     }
 
     /**
+     * The floating button lists the report tool also when "Always show active tools" is on (LT-423).
+     *
+     * @covers ::local_learningtools_get_learningtools_info
+     */
+    public function test_floating_button_lists_report_with_showactive(): void {
+        global $PAGE;
+        $student = $this->getDataGenerator()->create_and_enrol($this->course, 'student');
+        $this->setUser($student);
+        $PAGE->set_url('/course/view.php', ['id' => $this->course->id]);
+        $PAGE->set_course($this->course);
+
+        set_config('showactive', 0, 'local_learningtools');
+        $this->assertStringContainsString('ltreport-launcher', local_learningtools_get_learningtools_info());
+
+        set_config('showactive', 1, 'local_learningtools');
+        $this->assertStringContainsString('ltreport-launcher', local_learningtools_get_learningtools_info());
+    }
+
+    /**
      * Keep only the ltool_report events from a sink.
      *
      * @param \core\event\manager_redirect $sink

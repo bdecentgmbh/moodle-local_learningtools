@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.4 (2026122100)
+## 1.4 (2026122200)
 
 Supports Moodle 4.5 to 5.3.
 

@@ -592,6 +592,9 @@ function local_learningtools_get_learningtools_info() {
                             } else {
                                 $contentinner .= $toolobj->render_template();
                             }
+                        } else {
+                            // Tools without an active condition (e.g. Report) are always listed.
+                            $contentinner .= $toolobj->render_template();
                         }
                     } else {
                         $contentinner .= $toolobj->render_template();

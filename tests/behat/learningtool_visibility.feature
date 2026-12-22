@@ -101,3 +101,20 @@ Feature: Check the learning tools features and manage sub plugins.
     When I am on the "Quote page" "page activity" page logged in as student1
     Then the FAB button should exist
     And ".floating-button" "css_element" should not exist in the "blockquote" "css_element"
+
+  @javascript
+  Scenario Outline: Visible categories is only shown for specific categories, with every button position
+    Given the following config values are set as admin:
+      | buttonposition | <position> | local_learningtools |
+    And I log in as "admin"
+    When I visit "/admin/settings.php?section=local_learningtools_settings"
+    Then "#admin-visiblecategories" "css_element" should not be visible
+    And I set the field "s_local_learningtools_fabbuttonvisible" to "Specific categories"
+    And "#admin-visiblecategories" "css_element" should be visible
+    And I set the field "s_local_learningtools_fabbuttonvisible" to "All courses"
+    And "#admin-visiblecategories" "css_element" should not be visible
+
+    Examples:
+      | position    |
+      | bottomright |
+      | drawer      |

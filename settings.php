@@ -99,6 +99,7 @@ if ($hassiteconfig) {
         $desc = get_string('visiblecategories_desc', 'local_learningtools');
         $setting = new admin_setting_configmultiselect($name, $title, $desc, [], $categories);
         $page->add($setting);
+        $page->hide_if('local_learningtools/visiblecategories', 'local_learningtools/fabbuttonvisible', 'neq', 'specificcate');
 
         // Disable specific activity types.
         $modules = $DB->get_records_menu('modules', ['visible' => 1], '', 'id,name');
