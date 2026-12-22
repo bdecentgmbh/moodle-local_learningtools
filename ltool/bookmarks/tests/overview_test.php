@@ -25,15 +25,17 @@ global $CFG;
 require_once($CFG->dirroot . '/local/learningtools/lib.php');
 require_once($CFG->dirroot . '/local/learningtools/ltool/bookmarks/lib.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\ltool_bookmarks\output\overview::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_learningtools\overview::class)]
 /**
  * Tests of the bookmarks overview page (My bookmarks).
  *
  * @package   ltool_bookmarks
  * @copyright bdecent GmbH 2026
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers    \ltool_bookmarks\output\overview
+ * @covers    \local_learningtools\overview
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\ltool_bookmarks\output\overview::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_learningtools\overview::class)]
 final class overview_test extends \advanced_testcase {
     /** @var \stdClass Course. */
     protected $course;

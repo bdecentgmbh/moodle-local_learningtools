@@ -25,16 +25,19 @@ global $CFG;
 require_once($CFG->dirroot . '/local/learningtools/lib.php');
 require_once($CFG->dirroot . '/local/learningtools/ltool/note/lib.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\ltool_note\output\overview::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_learningtools\overview::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_learningtools\output\overview_list::class)]
 /**
  * Tests of the notes overview page (My notes).
  *
  * @package   ltool_note
  * @copyright bdecent GmbH 2026
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers    \ltool_note\output\overview
+ * @covers    \local_learningtools\overview
+ * @covers    \local_learningtools\output\overview_list
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\ltool_note\output\overview::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_learningtools\overview::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(\local_learningtools\output\overview_list::class)]
 final class overview_test extends \advanced_testcase {
     /** @var \stdClass Course. */
     protected $course;
