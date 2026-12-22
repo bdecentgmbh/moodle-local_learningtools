@@ -95,8 +95,6 @@ jobs:
           set -euo pipefail
           VERSIONPHP='foreach (["MATURITY_ALPHA" => 50, "MATURITY_BETA" => 100, "MATURITY_RC" => 150, "MATURITY_STABLE" => 200] as $k => $v) define($k, $v); define("MOODLE_INTERNAL", 1); $plugin = new stdClass(); include "version.php";'
           RELEASE=$(php -r "${VERSIONPHP} echo \$plugin->release;")
-          # $plugin->release may be written with a leading "v" (local_learningtools: 'v1.4').
-          RELEASE="${RELEASE#v}"
           VERSION=$(php -r "${VERSIONPHP} echo \$plugin->version;")
           COMPONENT=$(php -r "${VERSIONPHP} echo \$plugin->component;")
           if [ -z "${COMPONENT}" ] || [[ "${COMPONENT}" != *_* ]]; then
