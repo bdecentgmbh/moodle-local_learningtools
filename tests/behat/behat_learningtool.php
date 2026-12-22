@@ -59,6 +59,27 @@ class behat_learningtool extends behat_base {
     }
 
     /**
+     * Wait until the Take notes dialog is shown with its editor loaded.
+     *
+     * The dialog body (the note form) is loaded with a fragment request, which can take longer than the
+     * standard Behat wait on slow CI runners, so this waits up to three times the extended timeout.
+     *
+     * @Given the notes dialog is ready
+     */
+    public function the_notes_dialog_is_ready(): void {
+        $this->spin(
+            function ($context) {
+                $page = $context->getSession()->getPage();
+                $title = $page->find('css', '.modal.show .modal-title');
+                $editor = $page->find('css', '.modal.show [name="ltnoteeditor"]');
+                return $title && $title->isVisible() && $editor;
+            },
+            [],
+            self::get_extended_timeout() * 3
+        );
+    }
+
+    /**
      * Open the Learning Tools navbar drawer and wait for it to become visible.
      *
      * @Given I open the learning tools drawer

@@ -23,7 +23,7 @@ Feature: Check the Note ltool add/edit delete and list viewes.
     Given I log in as "student1"
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Test note 1"
     # And I set the following fields to these values:

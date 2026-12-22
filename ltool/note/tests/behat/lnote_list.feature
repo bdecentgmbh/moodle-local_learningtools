@@ -28,7 +28,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I log in as "student1"
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Test note 1"
     And I press "Save changes"
@@ -36,7 +36,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I am on the "Course 1" course page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Course Test note 1"
     And I press "Save changes"
@@ -44,7 +44,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I am on the "Course 1 > Section 1" "course > section" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Section Test note 1"
     And I press "Save changes"
@@ -52,7 +52,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I am on the "Course 1 > Section 2" "course > section" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Section Test note 2"
     And I press "Save changes"
@@ -60,7 +60,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I am on the "PageName1" "page activity" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Module Test note 1"
     And I press "Save changes"
@@ -106,7 +106,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I should see "New section"
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I should see "Section Test note 2" in the ".modal-body .card-body:nth-of-type(1)" "css_element"
 
@@ -116,14 +116,14 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I am on the "Course 1 > Section 1" "course > section" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Section Test note 3"
     And I press "Save changes"
     And I am on the "Course 1 > Section 3" "course > section" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Section Test note 4"
     And I press "Save changes"
@@ -145,7 +145,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I am on the "Quiz1" "quiz activity" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Quiz module Test note 1"
     And I press "Save changes"
@@ -153,7 +153,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     When I am on the "Assign1" "assign activity" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Assignment module Test note 1"
     And I press "Save changes"
@@ -187,7 +187,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I am on the "Quiz1" "quiz activity" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Quiz module Test note 1"
     And I press "Save changes"
