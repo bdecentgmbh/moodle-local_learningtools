@@ -22,7 +22,9 @@
  * @copyright 2026, bdecent gmbh bdecent.de
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace ltool_report;
+
 defined('MOODLE_INTERNAL') || die();
 require_once(dirname(__DIR__) . '/lib.php');
 

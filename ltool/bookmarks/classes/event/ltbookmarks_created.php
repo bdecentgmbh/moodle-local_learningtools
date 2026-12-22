@@ -24,6 +24,7 @@
  */
 
 namespace ltool_bookmarks\event;
+
 /**
  * Bookmarks tool create event.
  */

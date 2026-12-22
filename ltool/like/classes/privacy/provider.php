@@ -21,6 +21,7 @@
  * @copyright 2026, bdecent gmbh bdecent.de
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace ltool_like\privacy;
 
 use context;

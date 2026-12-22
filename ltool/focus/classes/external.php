@@ -22,6 +22,7 @@
  * @category  event
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace ltool_focus;
 
 use core_external\external_api;

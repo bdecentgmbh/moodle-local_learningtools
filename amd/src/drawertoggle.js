@@ -393,7 +393,7 @@ define([
                 if (innavbar) {
                     if (tool.parentNode === wrapper) {
                         // The holder carries the tool's colours (set on the drawer wrapper) into the navbar.
-                        var holder = document.createElement('span');
+                        var holder = document.createElement('div');
                         holder.className = 'lt-navbar-tool';
                         holder.setAttribute('style', wrapper.getAttribute('style') || '');
                         holder.appendChild(tool);
@@ -446,6 +446,10 @@ define([
         placeAlwaysVisibleTools(drawerContent, root);
         var toggle = $(SELECTORS.toggle);
         if (root.length && toggle.length) {
+            // Set here, not in the template: the drawer panel is rendered separately from the navbar icon.
+            if (root[0].id) {
+                toggle.attr('aria-controls', root[0].id);
+            }
             Drawer.registerToggles(root, toggle);
             // Load the notes the first time the launcher is clicked.
             toggle.on('click', function() {

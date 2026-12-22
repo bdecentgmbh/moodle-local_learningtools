@@ -74,20 +74,20 @@ Feature: Check the learning tools features and manage sub plugins.
 
   @javascript
   Scenario: Test the subplugins order the plugin views.
-    Given I log in as "admin"
+    Given the learning tools are ordered "bookmarks, focus" first
+    And I log in as "admin"
     And I navigate to "Plugins > Local plugins > Manage Learning Tools" in site administration
     Then "table#learningtool-products" "css_element" should exist
-    # Bookmark order changed: move it below Custom styles, Email and Focus mode.
-    Then I click on ".fa-arrow-down" "css_element" in the "Bookmarks" "table_row"
-    And I click on ".fa-arrow-down" "css_element" in the "Bookmarks" "table_row"
+    And "Bookmarks" "table_row" should appear before "Focus mode" "table_row"
+    # Bookmarks down: below Focus mode.
     And I click on ".fa-arrow-down" "css_element" in the "Bookmarks" "table_row"
     And "Focus mode" "table_row" should appear before "Bookmarks" "table_row"
     And I am on "Course 1" course homepage with editing mode on
     And I click on "#tool-action-button" "css_element"
     And "#ltbookmarksinfo" "css_element" should appear after "#ltoolfocus-info" "css_element"
-    # Email order down.
+    # Focus mode down: below Bookmarks again.
     And I navigate to "Plugins > Local plugins > Manage Learning Tools" in site administration
-    Then I click on ".fa-arrow-down" "css_element" in the "Focus mode" "table_row"
+    And I click on ".fa-arrow-down" "css_element" in the "Focus mode" "table_row"
     And "Bookmarks" "table_row" should appear before "Focus mode" "table_row"
     And I am on "Course 1" course homepage with editing mode on
     And I click on "#tool-action-button" "css_element"

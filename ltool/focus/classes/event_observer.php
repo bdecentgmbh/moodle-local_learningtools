@@ -22,7 +22,9 @@
  * @category  event
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace ltool_focus;
+
 defined('MOODLE_INTERNAL') || die();
 require_once(dirname(__DIR__) . '/lib.php');
 

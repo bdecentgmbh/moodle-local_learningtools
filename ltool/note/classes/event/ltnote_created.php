@@ -24,6 +24,7 @@
  */
 
 namespace ltool_note\event;
+
 /**
  * Notes tool call to create the notes event.
  */

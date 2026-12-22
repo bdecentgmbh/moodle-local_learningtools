@@ -81,4 +81,23 @@ class behat_learningtool extends behat_base {
         $DB->set_field('local_learningtools_products', 'status', 1, ['shortname' => $tool]);
         \cache_helper::purge_all();
     }
+
+    /**
+     * Put the given tools first in the tool order, in the given order; the other tools follow in their order.
+     *
+     * Makes order tests independent of which tools are installed (the pro tools are missing in CI).
+     *
+     * @Given the learning tools are ordered :tools first
+     * @param string $tools Comma separated short names, e.g. "bookmarks, focus"
+     */
+    public function the_learning_tools_are_ordered_first(string $tools): void {
+        global $DB;
+        $first = array_map('trim', explode(',', $tools));
+        $others = $DB->get_fieldset_select('local_learningtools_products', 'shortname', '', [], 'sort ASC, id ASC');
+        $order = array_merge($first, array_values(array_diff($others, $first)));
+        foreach ($order as $index => $shortname) {
+            $DB->set_field('local_learningtools_products', 'sort', $index + 1, ['shortname' => $shortname]);
+        }
+        \cache_helper::purge_all();
+    }
 }

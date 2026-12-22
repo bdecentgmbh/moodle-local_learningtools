@@ -23,6 +23,7 @@
  */
 
 namespace ltool_bookmarks;
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot . '/local/learningtools/lib.php');

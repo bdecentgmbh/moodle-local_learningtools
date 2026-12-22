@@ -21,6 +21,7 @@
  * @copyright bdecent GmbH 2021
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 use core_user\output\myprofile\tree;
 
 defined('MOODLE_INTERNAL') || die();

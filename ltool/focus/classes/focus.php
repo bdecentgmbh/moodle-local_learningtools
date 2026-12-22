@@ -23,6 +23,7 @@
  */
 
 namespace ltool_focus;
+
 defined('MOODLE_INTERNAL') || die();
 
 require_once($CFG->dirroot . '/local/learningtools/lib.php');
