@@ -1,0 +1,212 @@
+/*Modal popup css*/
+.learningtool-note .modal .modal-dialog .modal-header .modal-title {
+    width: 100%;
+}
+
+.learningtool-note .modal .modal-dialog .modal-header .modal-title .popout-block {
+    float: right;
+    display: flex;
+}
+
+.learningtool-note .modal .modal-dialog .modal-header .modal-title .popout-block #popout-action {
+    font-size: 13px;
+    color: inherit;
+    margin-right: 5px;
+    display: inline-block;
+    vertical-align: middle;
+    border: 0;
+    background: none;
+}
+
+.learningtool-note .modal .modal-dialog .modal-header .modal-title .popout-block i {
+    font-size: 13px;
+    line-height: 24px;
+    color: inherit;
+    display: inline-block;
+}
+
+.learningtool-note .modal .modal-body .ltoolusernotes {
+    width: 100%;
+}
+
+.learningtool-note .modal .modal-body .ltoolusernotes form .editor_atto .editor_atto_content_wrap .editor_atto_content,
+.learningtool-note .modal .modal-body .ltoolusernotes form .editor_atto .editor_atto + textarea {
+    border: 1px solid var(--bs-border-color, #ccc);
+}
+
+.learningtool-note .modal .modal-body .list-context-existnotes {
+    margin-top: 20px;
+}
+
+/* Note item layout is shared by the modal and the drawer via .list-context-existnotes
+   in local_learningtools/styles.css. Here we only hide stray empty paragraphs. */
+.list-context-existnotes .content-block .desc-block p:empty {
+    display: none;
+}
+
+
+/* Floating button: dark enough for white text and icons (at least 4.5:1). */
+.local-learningtools .floating-button div.ltnoteinfo button {
+    background: #117a8b;
+}
+
+.local-learningtools .floating-button div.ltnoteinfo button span {
+    display: none;
+}
+
+.local-learningtools .floating-button div.ltnoteinfo button span.ticked {
+    display: block;
+}
+
+.local-learningtools .floating-button div.ltnoteinfo:hover p,
+.local-learningtools .floating-button div.ltnoteinfo:focus-within p {
+    background: #117a8b;
+}
+
+#page-local-learningtools-ltool-note-editlist .mform .form-group {
+    margin-right: 1rem;
+}
+
+#page-local-learningtools-ltool-note-editlist .mform .femptylabel .col-form-label {
+    flex: 0;
+}
+
+#page-local-learningtools-ltool-note-editlist .mform .felement {
+    flex: 0 0 100%;
+    max-width: 100%;
+}
+
+#page-local-learningtools-ltool-note-editlist .mform {
+    margin-top: 2rem;
+}
+
+.ltool-note-popout #page-content .activity-header {
+    display: none;
+}
+
+/* Print page styles */
+.ltool-note-print-page {
+    padding: 20px;
+    line-height: 1.6;
+}
+
+.ltool-note-print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--bs-border-color, #e9ecef);
+}
+
+.ltool-note-print-title {
+    font-size: 28px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.ltool-note-print-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.ltool-note-print-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ltool-notes-container .ltool-notes-grid .note-card {
+    margin-bottom: 30px;
+    display: flex;
+    gap: 30px;
+    justify-content: space-between;
+}
+
+.ltool-notes-container .ltool-notes-grid .note-card .note-content {
+    width: 100%;
+    border-right: 1px solid #ccc;
+    padding-right: 20px;
+}
+
+.ltool-notes-container .ltool-notes-grid .note-card .note-footer {
+    width: 100%;
+}
+
+.ltool-notes-container .ltool-notes-grid .note-card .note-footer .note-title-block {
+    display: flex;
+    justify-content: space-between;
+    /* flex-wrap: wrap; */
+}
+
+.ltool-notes-container .ltool-notes-grid .note-card .note-footer .note-title-block .note-title {
+    width: 100%;
+}
+
+.ltool-notes-container .ltool-notes-grid .note-card .note-footer .note-title-block .note-actions button {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f5f5f5;
+}
+
+.ltool-notes-container .ltool-notes-grid .note-card .note-footer .note-title-block .note-actions button i.icon {
+    margin-right: 0;
+}
+
+.ltool-notes-container .ltool-notes-grid .note-card .note-footer .note-timestamp {
+    margin-top: 10px;
+}
+
+@media (min-width: 1400px) {
+    .ltool-notes-container .ltool-notes-grid .note-card .note-footer {
+        max-width: 400px;
+    }
+}
+
+@media (max-width: 1399px) {
+    .ltool-notes-container .ltool-notes-grid .note-card .note-footer {
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 1199px) {
+    .ltool-notes-container .ltool-notes-grid .note-card .note-footer {
+        max-width: 120px;
+    }
+}
+
+@media (max-width: 991px) {
+    .ltool-notes-container .ltool-notes-grid .note-card .note-footer {
+        max-width: 200px;
+    }
+}
+
+@media (max-width: 575px) {
+    .ltool-notes-container .ltool-notes-grid .note-card .note-footer {
+        max-width: 150px;
+    }
+}
+
+/* Simple print styles - back to basics */
+@media print {
+    .ltool-note-print-actions,
+    .ltool-note-print-btn,
+    .no-print {
+        display: none;
+    }
+}
+
+/* Loading state */
+.ltool-note-print-loading {
+    color: var(--bs-secondary-color, #6c757d);
+    text-align: center;
+    padding: 40px;
+}
+
+.ltool-note-print-loading i {
+    font-size: 24px;
+    margin-bottom: 10px;
+}

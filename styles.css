@@ -1,0 +1,1293 @@
+/* focus mode header */
+.path-course-view.local-learningtools #page header {
+    display: block;
+}
+
+/* Goto top button */
+body.local-learningtools.scrolled #goto-top-link,
+.local-learningtools #goto-top-link {
+    right: 70px;
+    bottom: 20px;
+}
+
+/* Usermenu option icon */
+.local-learningtools .navbar .usermenu .dropdown .dropdown-menu a i.icon.iconsize-big {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+}
+
+/* learning tools common css */
+.path-local-learningtools #region-main {
+    padding: 10px;
+}
+
+/* Floating button */
+.learningtools-action-info .floating-button {
+    position: fixed;
+    bottom: 10px;
+    right: 10px;
+    z-index: 1005;
+    transition: 0.2s;
+}
+
+/* Bottom-left position variant. */
+.learningtools-action-info.floating-button-left .floating-button {
+    right: auto;
+    left: 10px;
+}
+
+.learningtools-action-info .floating-button > button {
+    width: 50px;
+    height: 50px;
+    line-height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: #0f6fc5;
+    box-shadow: 2px 5px 5px rgb(0, 0, 0, .2);
+    margin-bottom: 5px;
+    position: relative;
+    transition: all .5s ease;
+}
+
+.learningtools-action-info .floating-button > button:focus-visible,
+.learningtools-action-info .floating-button > div > div button:focus-visible {
+    outline: 2px solid var(--bs-focus-ring-color, #0f6cbf);
+    outline-offset: 2px;
+}
+
+.learningtools-action-info .floating-button > button i {
+    font-size: 20px;
+    color: #fff;
+}
+
+.learningtools-action-info .floating-button > button:hover {
+    box-shadow: 2px 5px 5px rgba(0, 0, 0, 0.5);
+}
+
+.learningtools-action-info .floating-button .list-learningtools {
+    display: none;
+    transition: all .5s ease;
+}
+
+.learningtools-action-info .floating-button.sticky-tool > .show + button {
+    position: absolute;
+    top: 0;
+    transition: all .5s ease;
+}
+
+.learningtools-action-info .floating-button.sticky-tool > .show + button i:before {
+    content: '\f103';
+}
+
+.learningtools-action-info .floating-button .list-learningtools.show {
+    padding-top: 55px;
+    display: block;
+    transition: all .5s ease;
+}
+
+/*
+ * With many tools on a short window the open list would run under the navbar, out of reach:
+ * it scrolls below the navbar instead. The scroll box would clip the hover labels and the shadows,
+ * so it reaches into a gutter on the label side that lets clicks pass through to the page.
+ */
+.learningtools-action-info .floating-button .list-learningtools.show:not(.lt-drawer-tools) {
+    max-height: calc(100vh - var(--navbar-height, 60px) - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    margin-left: -200px;
+    padding-left: 200px;
+    margin-right: -10px;
+    padding-right: 10px;
+    pointer-events: none;
+}
+
+.learningtools-action-info .floating-button .list-learningtools.show:not(.lt-drawer-tools) > div {
+    pointer-events: auto;
+}
+
+.learningtools-action-info.floating-button-left .floating-button .list-learningtools.show:not(.lt-drawer-tools) {
+    margin-left: -10px;
+    padding-left: 10px;
+    margin-right: -200px;
+    padding-right: 200px;
+}
+
+.learningtools-action-info .floating-button > div > div {
+    margin-bottom: 5px;
+    position: relative;
+}
+
+.learningtools-action-info .floating-button .list-learningtools > div {
+    transform: scale(0);
+}
+
+.learningtools-action-info .floating-button .list-learningtools.show > div {
+    transform: scale(1);
+}
+
+.learningtools-action-info .floating-button > div > div button {
+    width: 50px;
+    height: 50px;
+    border: 0;
+    border-radius: 50%;
+    background: #e83e8c;
+    box-shadow: 2px 5px 5px rgb(0, 0, 0, .2);
+    position: relative;
+}
+
+.learningtools-action-info .floating-button > div > div button span {
+    width: 25px;
+    height: 15px;
+    color: #fff;
+    font-size: 10px;
+    line-height: 15px;
+    background: #0f6fc5;
+    border-radius: 40%;
+    position: absolute;
+    top: 0;
+    right: -5px;
+}
+
+.learningtools-action-info .floating-button > div > div p {
+    position: absolute;
+    top: 0;
+    right: 60px;
+    display: none;
+}
+
+/* The label shows on hover and on keyboard focus. Its fallback colour has a 4.5:1 contrast with white. */
+.learningtools-action-info .floating-button > div > div:hover p,
+.learningtools-action-info .floating-button > div > div:focus-within p {
+    min-width: 130px;
+    color: #fff;
+    font-size: 13px;
+    line-height: initial;
+    text-align: center;
+    background: #c2185b;
+    display: block;
+    padding: 0 2px 3px;
+    border-radius: 5px;
+    margin-top: 13px;
+}
+
+/* On a dark page the shadows of the round buttons do not show: a ring sets them apart instead. */
+[data-bs-theme="dark"] .learningtools-action-info .floating-button button {
+    box-shadow: 0 0 0 1px var(--bs-border-color, #495057);
+}
+
+/* For the bottom-left button the hover labels must sit to the right of the icons. */
+.learningtools-action-info.floating-button-left .floating-button > div > div p {
+    right: auto;
+    left: 60px;
+}
+
+.learningtools-action-info .floating-button > div > div button i,
+.learningtools-action-info .floating-button .list-learningtools + button i {
+    font-size: 26px;
+    line-height: 43px;
+    color: #fff;
+}
+
+/* No growing, sliding or fading for users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+    .learningtools-action-info .floating-button,
+    .learningtools-action-info .floating-button > button,
+    .learningtools-action-info .floating-button .list-learningtools,
+    .learningtools-action-info .floating-button.sticky-tool > .show + button,
+    .learningtools-action-info .floating-button .list-learningtools.show,
+    .jsenabled #page.drawers.show-drawer-right .learningtools-action-info:not(.floating-button-left) .floating-button {
+        transition: none;
+    }
+
+    .learningtools-action-info .floating-button .list-learningtools > div {
+        transform: none;
+    }
+}
+
+/* Shift the footer popover icon left only when the bottom-right floating button is shown
+   (not for the bottom-left button or the navbar drawer). */
+body:has(.learningtools-action-info:not(.floating-button-left)) #page-footer .btn-footer-popover {
+    right: 5rem;
+}
+
+.jsenabled #page.drawers.show-drawer-right .learningtools-action-info:not(.floating-button-left) .floating-button {
+    bottom: 80px;
+    right: calc(315px + 2rem);
+    transition: 0.2s;
+}
+
+/*
+ * The drawer panel starts at the top of the page, over the navbar (Moodle's right-hand drawers start
+ * below it) and under dialogs, so the notes get the full height. On phones it takes the full width.
+ */
+#learningtools-drawer-panel.drawer {
+    top: 0;
+    bottom: 0;
+    height: auto;
+    z-index: 1031;
+}
+
+@media (max-width: 575.98px) {
+    #learningtools-drawer-panel.drawer {
+        width: 100%;
+    }
+}
+
+/* In focus mode, the exit button gives way while the drawer is open (it would cover the close button). */
+body:has(#learningtools-drawer-panel.drawer:not(.hidden)) .ltool-focus-exit {
+    display: none;
+}
+
+/* Tool labels, see the "Labels of the tools in the drawer" setting: icon and text (default), icon only, text only. */
+.learningtools-drawer-app.lt-labels-icon .lt-drawer-tools > .lt-drawer-tool > div > p {
+    display: none;
+}
+
+.learningtools-drawer-app.lt-labels-icon .lt-drawer-tools .ltlike-pill-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+
+.learningtools-drawer-app.lt-labels-icon .lt-drawer-tools > .lt-drawer-tool > div {
+    min-width: 2.5rem;
+    justify-content: center;
+    padding-left: 0.625rem;
+    padding-right: 0.625rem;
+}
+
+.learningtools-drawer-app.lt-labels-text .lt-drawer-tools > .lt-drawer-tool > div > button > i,
+.learningtools-drawer-app.lt-labels-text .lt-drawer-tools .ltlike-pill-main > i {
+    display: none;
+}
+
+/*
+ * Learning Tools drawer: a header bar, the page the tools apply to, the tools as labelled buttons
+ * that show their state, then the user's notes on this page with a compose box that opens on demand.
+ */
+.learningtools-drawer-app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.learningtools-drawer-app .lt-drawer-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.learningtools-drawer-app .lt-drawer-heading {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.learningtools-drawer-app .lt-drawer-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.75rem 1rem 1rem;
+}
+
+/* The page the tools apply to. */
+.learningtools-drawer-app .lt-drawer-context {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.learningtools-drawer-app .lt-drawer-context-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.375rem;
+    background: var(--bs-secondary-bg, #f1f3f5);
+}
+
+/* The activity icons are dark line drawings. */
+[data-bs-theme="dark"] .learningtools-drawer-app .lt-drawer-context-icon img {
+    filter: invert(1);
+}
+
+.learningtools-drawer-app .lt-drawer-context-icon .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+}
+
+.learningtools-drawer-app .lt-drawer-context-title {
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.learningtools-drawer-app .lt-drawer-context-subtitle {
+    color: var(--bs-secondary-color, #6a737b);
+    font-size: 0.8125rem;
+}
+
+/*
+ * Each tool sits in a wrapper that carries its colours (classes/helper.php get_tool_colour_style()):
+ * the outline and icon use the tool's background colour where it contrasts enough with the drawer
+ * (light and dark mode separately), otherwise the theme's link colour.
+ */
+.learningtools-drawer-app .lt-drawer-tool {
+    display: contents;
+    --lt-tool-accent: var(--lt-tool-accent-light, var(--bs-link-color, #0f6cbf));
+}
+
+[data-bs-theme="dark"] .learningtools-drawer-app .lt-drawer-tool {
+    --lt-tool-accent: var(--lt-tool-accent-dark, var(--bs-link-color, #8bb3da));
+}
+
+/*
+ * Tools as labelled pills. Each tool renders its floating-button markup (a button and a <p> label);
+ * here the label shows beside the icon and the button covers the whole pill. Inline colours are the
+ * floating button's and are not used in the drawer.
+ */
+.learningtools-drawer-app .lt-drawer-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2rem;
+    padding: 0.125rem 0.75rem 0.125rem 0.625rem;
+    border: 1px solid var(--lt-tool-accent);
+    border-radius: 1rem;
+    background: var(--bs-body-bg, #fff);
+    color: var(--bs-body-color, #1d2125);
+}
+
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div:hover,
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div:focus-within {
+    border-color: var(--bs-link-color, #0f6cbf);
+}
+
+/* The pill shows the focus of its button (the button covers the pill). */
+@supports selector(:has(*)) {
+    .learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div:has(> button:focus-visible) {
+        outline: 2px solid var(--bs-focus-ring-color, #0f6cbf);
+        outline-offset: 2px;
+    }
+
+    .learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div:not(.ltlikeinfo) > button:focus-visible {
+        outline: 0;
+    }
+}
+
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div > button {
+    display: inline-flex;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent !important; /* stylelint-disable-line declaration-no-important */
+    box-shadow: none;
+    color: inherit;
+}
+
+/* The tool's main button covers the pill, so the label is part of the click target. */
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div:not(.ltlikeinfo) > button:first-of-type::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 1rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div > button i {
+    color: var(--lt-tool-accent) !important; /* stylelint-disable-line declaration-no-important */
+    font-size: 1rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div > p {
+    margin: 0;
+    /* Some tools colour their floating-button label inline; in the drawer the label is plain text. */
+    background: transparent !important; /* stylelint-disable-line declaration-no-important */
+    color: inherit !important; /* stylelint-disable-line declaration-no-important */
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+/* The like launcher only belongs in the floating button; the drawer shows the reactions themselves. */
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div > button.ltlike-launcher {
+    display: none;
+}
+
+/*
+ * Like in the drawer: one pill like the other tools. A tap likes (or removes the reaction); the chevron,
+ * or hovering the pill, opens the reactions as a small picker with their counts.
+ */
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltlikeinfo {
+    padding-right: 0.25rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-main i {
+    color: var(--lt-tool-accent);
+    font-size: 1rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-total {
+    color: var(--bs-secondary-color, #6a737b);
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-more {
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    color: var(--bs-secondary-color, #6a737b);
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-more:hover {
+    background: var(--bs-tertiary-bg, #f1f3f5);
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-more i {
+    font-size: 0.75rem;
+}
+
+/* The picker. */
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-group {
+    display: none;
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    z-index: 5;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 1.25rem;
+    background: var(--bs-body-bg, #fff);
+    box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.15);
+    font-weight: 400;
+    flex-wrap: nowrap;
+    width: max-content;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo.ltlike-open:not(.ltlike-dismissed) .ltlike-group {
+    display: flex;
+}
+
+@media (hover: hover) {
+    .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo:hover:not(.ltlike-dismissed) .ltlike-group {
+        display: flex;
+    }
+}
+
+[data-bs-theme="dark"] .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-group {
+    box-shadow: 0 0 0 1px var(--bs-border-color, #495057);
+}
+
+/* Reactions in the picker: outline icons in their semantic colours, the user's own filled. */
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-btn {
+    width: 2rem;
+    height: 2rem;
+    border-color: transparent;
+    background: transparent;
+    transform: none;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-btn:hover {
+    background: var(--bs-tertiary-bg, #f1f3f5);
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-btn i {
+    font-size: 1rem;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-item-dislike .ltlike-btn > i {
+    color: #b02a37;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-item-like .ltlike-btn > i {
+    color: #2e7d32;
+}
+
+/* Super like as one star: the floating button's composite icon is drawn for a 44px button. */
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-thumb,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-star-2,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-star-3 {
+    display: none;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-star-1 {
+    position: static;
+    display: inline-block;
+    width: auto;
+    height: auto;
+    margin: 0;
+    transform: none;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-star-1 {
+    color: #b8860b;
+    font-size: 1rem;
+}
+
+[data-bs-theme="dark"] .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-superlike-icon .ltlike-star-1 {
+    color: #ffc107;
+}
+
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-btn.active {
+    background: var(--bs-primary-bg-subtle, #e7f1fa);
+    box-shadow: inset 0 0 0 1px var(--bs-link-color, #0f6cbf);
+}
+
+[data-bs-theme="dark"] .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-item-dislike .ltlike-btn > i {
+    color: #ea868f;
+}
+
+[data-bs-theme="dark"] .learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-item-like .ltlike-btn > i {
+    color: #75b798;
+}
+
+/* The like tool shows its reactions with their counts, which explain themselves. */
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltlikeinfo > p {
+    display: none;
+}
+
+/* Badges of the floating button are replaced by the "on" state of the pill. */
+.learningtools-drawer-app .lt-drawer-tools div.ltbookmarksinfo button i + span,
+.learningtools-drawer-app .lt-drawer-tools div.ltnoteinfo button span {
+    display: none;
+}
+
+/* On (page bookmarked, focus mode on, reacted): filled like the tool's floating button. */
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltbookmarksinfo:has(i.marked),
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltoolfocus-info.enable,
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltlikeinfo:has(.ltlike-pill-main.active) {
+    border-color: var(--lt-tool-fill, var(--bs-link-color, #0f6cbf));
+    background: var(--lt-tool-fill, var(--bs-primary-bg-subtle, #e7f1fa));
+    color: var(--lt-tool-on, var(--bs-primary-text-emphasis, #0b4f8a));
+    font-weight: 600;
+}
+
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltbookmarksinfo:has(i.marked) > button i,
+.learningtools-drawer-app .lt-drawer-tools > .lt-drawer-tool > div.ltoolfocus-info.enable > button i,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo .ltlike-pill-main.active i,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo:has(.ltlike-pill-main.active) .ltlike-pill-total,
+.learningtools-drawer-app .lt-drawer-tools .ltlikeinfo:has(.ltlike-pill-main.active) .ltlike-pill-more {
+    /* stylelint-disable-next-line declaration-no-important */
+    color: var(--lt-tool-on, var(--bs-primary-text-emphasis, #0b4f8a)) !important;
+}
+
+/* Always visible tools in the navbar (moved there from the drawer on wider screens). */
+.learningtools-navbar-alwaysvisible {
+    gap: 0.25rem;
+}
+
+.learningtools-navbar-alwaysvisible:empty {
+    display: none;
+}
+
+/* Like the other navbar icons: the icon in the tool's colour, filled only while the tool is on. */
+.learningtools-navbar-alwaysvisible .lt-navbar-tool {
+    display: inline-flex;
+    --lt-tool-accent: var(--lt-tool-accent-light, currentColor);
+}
+
+[data-bs-theme="dark"] .learningtools-navbar-alwaysvisible .lt-navbar-tool {
+    --lt-tool-accent: var(--lt-tool-accent-dark, currentColor);
+}
+
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div {
+    position: relative;
+    margin: 0;
+}
+
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: none;
+    background: transparent !important; /* stylelint-disable-line declaration-no-important */
+}
+
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button i {
+    color: var(--lt-tool-accent) !important; /* stylelint-disable-line declaration-no-important */
+}
+
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button:hover {
+    background: var(--bs-tertiary-bg, rgba(0, 0, 0, 0.05)) !important; /* stylelint-disable-line declaration-no-important */
+}
+
+/* On: a light tint of the tool's colour behind the icon, like an active navigation item. */
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > .ltbookmarksinfo:has(i.marked) > button,
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > .ltoolfocus-info.enable > button {
+    background: var(--bs-secondary-bg, #e9ecef) !important; /* stylelint-disable-line declaration-no-important */
+    background: color-mix(in srgb, var(--lt-tool-accent) 16%, transparent) !important; /* stylelint-disable-line */
+}
+
+html body .learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button i {
+    font-size: 1.1rem;
+}
+
+/*
+ * Labels show as tooltips; the floating button's badges (bookmarked tick, note count)
+ * are replaced by the filled state.
+ */
+.learningtools-navbar-alwaysvisible .lt-navbar-tool > div > p,
+.learningtools-navbar-alwaysvisible .lt-navbar-tool > div > button i + span,
+.learningtools-navbar-alwaysvisible .ltnoteinfo button span {
+    display: none;
+}
+
+/* My notes on this page. */
+.learningtools-drawer-app .lt-drawer-section {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+.learningtools-drawer-app .lt-drawer-section-title {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.learningtools-drawer-app .lt-drawer-notecount {
+    color: var(--bs-secondary-color, #6a737b);
+    font-weight: 400;
+}
+
+.learningtools-drawer-app .lt-drawer-section a {
+    font-size: 0.875rem;
+}
+
+/* The compose box: a placeholder that opens the editor. */
+.learningtools-drawer-app .lt-drawer-compose-placeholder {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--bs-border-color, #ced4da);
+    border-radius: 0.375rem;
+    background: var(--bs-body-bg, #fff);
+    color: var(--bs-secondary-color, #6a737b);
+    text-align: left;
+}
+
+.learningtools-drawer-app .lt-drawer-compose-placeholder:hover {
+    border-color: var(--bs-link-color, #0f6cbf);
+}
+
+.learningtools-drawer-app .lt-drawer-compose-placeholder:focus-visible {
+    outline: 2px solid var(--bs-focus-ring-color, #0f6cbf);
+    outline-offset: 2px;
+}
+
+.learningtools-drawer-app.lt-composing .lt-drawer-compose-placeholder {
+    display: none;
+}
+
+/*
+ * Collapsed with height, not display: none, so the editor can initialise while it is closed;
+ * hidden, so the keyboard does not reach the closed editor.
+ */
+.learningtools-drawer-app .lt-drawer-composer {
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+}
+
+.learningtools-drawer-app.lt-composing .lt-drawer-composer {
+    height: auto;
+    overflow: visible;
+    visibility: visible;
+}
+
+.learningtools-drawer-app .lt-drawer-notes .ltoolusernotes,
+.learningtools-drawer-app .lt-drawer-notes .ltoolusernotes form,
+.learningtools-drawer-app .lt-drawer-notes .ltoolusernotes .tox-tinymce {
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+/* A compact editor: no menu bar or status bar. */
+.learningtools-drawer-app .lt-drawer-notes .tox-menubar,
+.learningtools-drawer-app .lt-drawer-notes .tox-statusbar {
+    display: none;
+}
+
+.learningtools-drawer-app .lt-drawer-note-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+}
+
+.learningtools-drawer-app .lt-drawer-notes-loading {
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+/*
+ * Note list items, shared by the drawer and the "Take notes" modal (.list-context-existnotes).
+ * Show each note's date with its edit/delete actions on one row, keep that row tight to the
+ * note text above it, and space consecutive notes apart so a date reads as belonging to the
+ * note above rather than the note below.
+ */
+.list-context-existnotes .content-block .title-block,
+.list-context-existnotes .content-block .action-block {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+}
+
+.list-context-existnotes .content-block .action-block {
+    margin-left: 0.25rem;
+}
+
+/* "Show more" sits on the date row: keep it apart from the date. */
+.list-context-existnotes .content-block .lt-clamp-toggle {
+    margin-right: 0.75rem;
+}
+
+.list-context-existnotes .content-block .action-block .btn-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--bs-secondary-color, #6a737b);
+}
+
+.list-context-existnotes .card-body {
+    padding: 0;
+    margin-bottom: 1rem;
+}
+
+.list-context-existnotes .card-body:last-child {
+    margin-bottom: 0;
+}
+
+.list-context-existnotes .content-block .desc-block {
+    margin-bottom: 0.25rem;
+}
+
+.list-context-existnotes .content-block .desc-block > :last-child {
+    margin-bottom: 0;
+}
+
+/* Long notes cut after a number of lines (setting of the notes tool), with "Show more". */
+.lt-clamp {
+    position: relative;
+    max-height: calc(var(--lt-clamp-lines, 4) * 1.5em);
+    overflow: hidden;
+    line-height: 1.5;
+}
+
+.lt-clamp.lt-clamp-open {
+    max-height: none;
+    overflow: visible;
+}
+
+/* The last line fades out to show that the text goes on; a mask works on any background (cards, drawer, dark). */
+.lt-clamp.lt-clamp-cut:not(.lt-clamp-open) {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent);
+}
+
+/* .btn: the theme's button padding comes later in the CSS and would indent the link from the text. */
+.btn.lt-clamp-toggle {
+    padding: 0;
+    font-size: 0.8125rem;
+}
+
+/* Notes of several days: a heading per day with its count, as a divider. */
+.lt-notes-timeline .lt-notes-day + .lt-notes-day {
+    margin-top: 1rem;
+}
+
+.lt-notes-timeline .lt-notes-daylabel {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem;
+    color: var(--bs-secondary-color, #495057);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.lt-notes-timeline .lt-notes-daylabel::after {
+    content: "";
+    flex: 1 1 auto;
+    border-top: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.lt-notes-timeline .lt-notes-daycount {
+    color: var(--bs-secondary-color, #6a737b);
+    font-weight: 400;
+}
+
+.lt-notes-timeline .lt-note {
+    padding-left: 0.625rem;
+    border-left: 2px solid var(--bs-primary-border-subtle, #dbe6f1);
+}
+
+.lt-notes-timeline .lt-notes-showolder {
+    margin-top: 0.75rem;
+    padding: 0;
+    font-weight: 600;
+}
+
+.ltool-navigation.tertiary-navigation.full-width-bottom-border {
+    padding-bottom: 35px;
+    margin-bottom: 30px;
+}
+
+.ltool-navigation.tertiary-navigation.full-width-bottom-border .row {
+    gap: 20px;
+}
+
+.ltool-navigation.tertiary-navigation.ltool-navigation .navitem {
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+.tertiary-navigation .navitem:first-child {
+    margin-right: 10px;
+}
+
+.ltool-navigation.tertiary-navigation.ltool-navigation .navitem-divider {
+    margin: 10px;
+}
+
+.ltool-navigation .ltnote-sectionfilter,
+.ltool-navigation .ltnote-activityfilter {
+    max-width: 200px;
+    width: 100%;
+}
+
+/* Stack the filter label above its select. Specificity matches the generic
+   `.navitem` rule above so flex-direction/align-items take effect. */
+.ltool-navigation.tertiary-navigation.ltool-navigation .ltnote-sectionfilter,
+.ltool-navigation.tertiary-navigation.ltool-navigation .ltnote-activityfilter {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.ltool-navigation .ltnote-sectionfilter label,
+.ltool-navigation .ltnote-activityfilter label,
+.ltool-navigation .note-print-block label {
+    font-size: 12px;
+    color: #000;
+    opacity: .5;
+    margin-bottom: 0;
+}
+
+.ltool-navigation .ltnote-sectionfilter select,
+.ltool-navigation .ltnote-activityfilter select,
+.ltool-navigation .ltnote-sectionfilter select:focus,
+.ltool-navigation .ltnote-activityfilter select:focus {
+    font-weight: bold;
+    border: 0;
+    /* Keep room on the right for the form-select caret so it does not overlap the text. */
+    padding: 0 1.75rem 0 0;
+    width: 100%;
+    cursor: pointer;
+}
+
+.ltool-navigation [data-region="searchplaceholder"],
+.ltool-navigation .ltnote-activityfilter + .navitem-divider {
+    display: none;
+}
+
+.ltool-navigation .note-print-block {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* The navbar toggle of the drawer is a button that looks like the other navbar icons. */
+.learningtools-navbar #learningtools-drawer-toggle {
+    border: 0;
+    background: transparent;
+    color: inherit;
+}
+
+/* Single-tool navbar launcher: render the one available tool as a compact navbar icon. */
+.learningtools-navbar-single {
+    display: inline-flex;
+    align-items: center;
+}
+
+.learningtools-navbar-single [class$="info"] {
+    position: relative;
+    margin: 0;
+}
+
+.learningtools-navbar-single [class$="info"] > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.learningtools-navbar-single [class$="info"] > button i {
+    font-size: 1.1rem;
+}
+
+/* The floating-button hover labels are not used in the navbar. */
+.learningtools-navbar-single [class$="info"] > p {
+    display: none;
+}
+
+/* Overview pages: My notes, My bookmarks. Colours follow the theme (light and dark). */
+.ltool-overview {
+    max-width: 60rem;
+    color: var(--bs-body-color, #1d2125);
+}
+
+.ltool-overview .nav-tabs {
+    margin-bottom: 1.25rem;
+}
+
+.ltool-overview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.ltool-overview-header .ltool-overview-count {
+    margin-bottom: 0;
+}
+
+.ltool-overview-heading {
+    margin-bottom: 0.25rem;
+}
+
+.ltool-overview-count {
+    color: var(--bs-secondary-color, #6a737b);
+    margin-bottom: 1rem;
+}
+
+.ltool-overview .ltool-overview-print-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    white-space: nowrap;
+}
+
+.ltool-overview-print-button .icon {
+    margin-right: 0.375rem;
+}
+
+.ltool-overview-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.ltool-overview-searchrow {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.ltool-overview-search {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ltool-overview-search .input-group {
+    flex-wrap: nowrap;
+}
+
+/* Scoped to .ltool-overview so Bootstrap's .btn (loaded after the plugin styles) does not override it. */
+.ltool-overview .ltool-overview-filtertoggle {
+    position: relative;
+    display: none;
+    flex: 0 0 auto;
+}
+
+.ltool-overview-filtertoggle .icon {
+    margin: 0;
+}
+
+/* A dot on the filter button tells that filters are active. */
+.ltool-overview-filterdot {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--bs-primary, #0f6cbf);
+}
+
+.ltool-overview-filters {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+/* From tablet width on, the filters always show and the toggle is not needed. */
+@media (min-width: 768px) {
+    .ltool-overview-filters,
+    .ltool-overview-filters.collapse:not(.show) {
+        display: flex;
+    }
+}
+
+.ltool-overview-field {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ltool-overview-label {
+    margin: 0;
+    color: var(--bs-secondary-color, #6a737b);
+    white-space: nowrap;
+}
+
+.ltool-overview-toolbar select {
+    width: auto;
+    max-width: 16rem;
+}
+
+.ltool-overview-buttons {
+    margin-left: auto;
+}
+
+.ltool-overview-group + .ltool-overview-group {
+    margin-top: 1.5rem;
+}
+
+.ltool-overview-group-heading {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--bs-secondary-color, #6a737b);
+    margin-bottom: 0.5rem;
+}
+
+.ltool-overview-items {
+    margin: 0;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0.5rem;
+    background: var(--bs-body-bg, #fff);
+}
+
+.ltool-overview-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+}
+
+.ltool-overview-item + .ltool-overview-item {
+    border-top: 1px solid var(--bs-border-color, #dee2e6);
+}
+
+.ltool-overview-item-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.375rem;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+    color: var(--bs-body-color, #1d2125);
+}
+
+.ltool-overview-item-icon .icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* The activity icons are dark line drawings. */
+[data-bs-theme="dark"] .ltool-overview-item-icon img {
+    filter: invert(1);
+}
+
+.ltool-overview-item-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ltool-overview-item-title {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ltool-overview-item-title a {
+    color: var(--bs-link-color, #0f6cbf);
+}
+
+.ltool-overview-item-meta {
+    font-size: 0.875rem;
+    color: var(--bs-secondary-color, #6a737b);
+}
+
+.ltool-overview-item-content {
+    margin-top: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.ltool-overview-item-content p:last-child {
+    margin-bottom: 0;
+}
+
+.ltool-overview-item-actions {
+    flex: 0 0 auto;
+}
+
+.ltool-overview-item-actions .btn-icon {
+    color: var(--bs-secondary-color, #6a737b);
+}
+
+.ltool-overview-item-actions .btn-icon:hover,
+.ltool-overview-item-actions .btn-icon:focus {
+    color: var(--bs-body-color, #1d2125);
+}
+
+.ltool-overview-item a:focus-visible,
+.ltool-overview-item .btn:focus-visible,
+.ltool-overview-toolbar .btn:focus-visible {
+    outline: 2px solid var(--bs-link-color, #0f6cbf);
+    outline-offset: 2px;
+}
+
+.ltool-overview-badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+    font-weight: normal;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 1rem;
+    color: var(--bs-secondary-color, #6a737b);
+}
+
+.ltool-overview-excluded .ltool-overview-item-content {
+    color: var(--bs-secondary-color, #6a737b);
+}
+
+.ltool-overview-empty {
+    padding: 2rem 1.5rem;
+    text-align: center;
+    border: 1px dashed var(--bs-border-color, #dee2e6);
+    border-radius: 0.5rem;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.ltool-overview-empty-title {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.ltool-overview-empty-hint {
+    color: var(--bs-secondary-color, #6a737b);
+    margin-bottom: 0;
+}
+
+.ltool-overview .paging {
+    margin-top: 1rem;
+}
+
+/* Phones: search and the filter toggle in one row, filters below when opened, print as an icon. */
+@media (max-width: 767.98px) {
+    .ltool-overview .ltool-overview-filtertoggle {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .ltool-overview-filters.show,
+    .ltool-overview-filters.collapsing {
+        display: flex;
+        padding: 0.75rem;
+        border: 1px solid var(--bs-border-color, #dee2e6);
+        border-radius: 0.5rem;
+    }
+
+    .ltool-overview-filters .ltool-overview-field {
+        flex: 1 1 100%;
+    }
+
+    .ltool-overview-filters .ltool-overview-label {
+        min-width: 5.5rem;
+    }
+
+    .ltool-overview-toolbar select {
+        flex: 1 1 auto;
+        max-width: 100%;
+    }
+
+    .ltool-overview-buttons {
+        margin-left: 0;
+    }
+
+    .ltool-overview-print-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .ltool-overview-print-button .icon {
+        margin-right: 0;
+    }
+}
+
+@media print {
+    .ltool-overview-item {
+        break-inside: avoid;
+    }
+}
