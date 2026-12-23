@@ -1,0 +1,31 @@
+/*floating button*/
+.local-learningtools .floating-button div.ltbookmarksinfo button {
+    background: #343a40;
+}
+.local-learningtools .floating-button div.ltbookmarksinfo button:hover p {
+    background: #343a40;
+}
+.local-learningtools .floating-button div.ltbookmarksinfo button i + span {
+    display: none;
+}
+.local-learningtools .floating-button div.ltbookmarksinfo button i.marked + span {
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    font-size: 10px;
+    box-shadow: 2px 3px 5px rgba(0, 0, 0, 0.3);
+    border-radius: 50%;
+    background: #2e9f7f;
+    display: block;
+    right: -7px;
+}
+
+/* The label reads "Add bookmark" or, once the page is bookmarked, "Bookmarked". */
+.ltbookmarksinfo .ltbookmarks-label-on,
+.ltbookmarksinfo:has(i.marked) .ltbookmarks-label-add {
+    display: none;
+}
+
+.ltbookmarksinfo:has(i.marked) .ltbookmarks-label-on {
+    display: inline;
+}

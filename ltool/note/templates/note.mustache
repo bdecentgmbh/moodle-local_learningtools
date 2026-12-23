@@ -1,0 +1,43 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template ltool_note/Notes tools info template.
+
+    Example context (json):
+    {
+        "reactionurl_dislike" : "http://moodleurl/local/learningtools/ltool/note/lib.php",
+        "ltnote" : 1,
+        "notehovername" : "Note",
+        "icon" : "fa fa-pencil",
+        "pagenotes" : 2,
+        "iconbackcolor" : "black",
+        "iconcolor": "red"
+    }
+}}
+{{! Note list info block }}
+{{#ltnote}}
+    <div class="ltnoteinfo" id="ltnoteinfo">
+        <button type="button" id="ltnote-action" data-hovercolor="{{iconbackcolor}}"
+        data-fontcolor="{{iconcolor}}" style="background:{{iconbackcolor}};"
+        aria-label="{{notehovername}}" aria-describedby="ltnote-countdesc">
+            <i class="{{icon}}" style="color:{{iconcolor}}" aria-hidden="true"></i>
+            <span class="{{#pagenotes}}ticked{{/pagenotes}}" aria-hidden="true"> {{pagenotes}} </span>
+        </button>
+        <p> {{notehovername}} </p>
+        <span id="ltnote-countdesc" class="sr-only visually-hidden">{{#pagenotes}}{{#str}}pagenotescount, ltool_note, {{pagenotes}}{{/str}}{{/pagenotes}}</span>
+    </div>
+{{/ltnote}}
