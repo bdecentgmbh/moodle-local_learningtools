@@ -1,0 +1,80 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template ltool_note/usernotes
+
+    The current user's notes on a page, newest first: in the drawer and in the "Take notes" dialog.
+    Notes of several days are grouped under day headings; older days are behind one "Show older" button.
+
+    Example context (json):
+    {
+        "usernotes": true,
+        "notelines": 4,
+        "grouped": true,
+        "hasolder": true,
+        "olderscount": 1,
+        "records": [
+            {"title": "Today", "count": 1, "older": false, "notes": [
+                {"note": "<p>Chlorophyll absorbs red and blue light.</p>", "time": "10:42",
+                 "actions": ""}
+            ]},
+            {"title": "Friday, 28 November 2026", "count": 1, "older": true, "notes": [
+                {"note": "<p>Ask about the Calvin cycle.</p>", "time": "16:03"}
+            ]}
+        ]
+    }
+}}
+{{#usernotes}}
+<div class="usernotes-mainbody lt-notes-timeline" data-region="lt-notes-timeline">
+    {{#records}}
+    <section class="lt-notes-day" {{#older}}hidden data-region="lt-notes-older"{{/older}}>
+        {{#grouped}}
+        <h3 class="lt-notes-daylabel">
+            <span>{{title}}</span>
+            <span class="lt-notes-daycount" aria-hidden="true">{{count}}</span>
+        </h3>
+        {{/grouped}}
+        {{#notes}}
+        <div class="card-body lt-note">
+            <div class="content-block">
+                <div class="desc-block lt-clamp" data-lines="{{notelines}}" style="--lt-clamp-lines: {{notelines}};">
+                    {{{note}}}
+                </div>
+                <div class="title-block">
+                    <span class="calendar-block text-muted small">{{time}}</span>
+                </div>
+                {{#actions}}
+                <div class="action-block">{{{actions}}}</div>
+                {{/actions}}
+            </div>
+        </div>
+        {{/notes}}
+    </section>
+    {{/records}}
+    {{#hasolder}}
+    <button type="button" class="btn btn-link lt-notes-showolder" data-action="lt-notes-showolder">
+        {{#str}}showoldernotes, ltool_note, {{olderscount}}{{/str}}
+    </button>
+    {{/hasolder}}
+</div>
+{{#js}}
+require(['ltool_note/timeline', 'local_learningtools/clamp'], function(Timeline, Clamp) {
+    Timeline.init();
+    Clamp.init();
+});
+{{/js}}
+{{/usernotes}}

@@ -1,0 +1,32 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template ltool_focus/exit
+
+    The button that ends focus mode. Only visible while focus mode is on (body.ltool-focusmode). Labelled
+    like the tools in the drawer (setting "Labels of the tools in the drawer"): icon and text, icon only or text only.
+
+    Example context (json):
+    {"labelstyle": "icontext", "icononly": false, "textonly": false}
+}}
+<div id="disable-focusmode" class="ltool-focus-exit ltool-focus-exit-{{labelstyle}}">
+    <button type="button" class="btn btn-primary" data-action="ltool-focus-exit"
+        {{#icononly}}title="{{#str}}exitfocusmode, ltool_focus{{/str}}" aria-label="{{#str}}exitfocusmode, ltool_focus{{/str}}"{{/icononly}}>
+        {{^textonly}}<i class="icon fa fa-compress fa-fw" aria-hidden="true"></i>{{/textonly}}
+        {{^icononly}}<span>{{#str}}exitfocusmode, ltool_focus{{/str}}</span>{{/icononly}}
+    </button>
+</div>
