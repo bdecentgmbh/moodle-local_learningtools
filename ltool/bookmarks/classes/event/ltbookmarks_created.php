@@ -24,6 +24,7 @@
  */
 
 namespace ltool_bookmarks\event;
+
 /**
  * Bookmarks tool create event.
  */
@@ -33,7 +34,7 @@ class ltbookmarks_created extends \core\event\base {
      */
     protected function init() {
         $this->data['objecttable'] = 'ltool_bookmarks_data';
-        $this->data['crud'] = 'r';
+        $this->data['crud'] = 'c';
         $this->data['edulevel'] = self::LEVEL_OTHER;
     }
 

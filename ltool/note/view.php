@@ -55,14 +55,20 @@ $PAGE->set_secondary_active_tab('learningtools');
 // Create the notes renderer.
 $output = $PAGE->get_renderer('local_learningtools');
 
-// Render the page.
-echo $OUTPUT->header();
-
-if ($action == 'hide' && (!empty($noteid))) {
-    $DB->set_field('ltool_note_data', 'printstatus', 1, ['id' => $noteid]);
-} else if ($action == 'show' && (!empty($noteid))) {
-    $DB->set_field('ltool_note_data', 'printstatus', 0, ['id' => $noteid]);
+// Hide or show one of the user's own notes of this course in the print view.
+if (($action == 'hide' || $action == 'show') && !empty($noteid)) {
+    require_sesskey();
+    require_capability('ltool/note:manageownnote', context_system::instance());
+    // Only the user's own note of this course is changed.
+    $conditions = ['id' => $noteid, 'userid' => $USER->id, 'course' => $course->id];
+    $DB->set_field('ltool_note_data', 'printstatus', ($action == 'hide') ? 1 : 0, $conditions);
+    redirect($pageurl);
 }
+
+// Render the page.
+// Edit a note in a dialog.
+$PAGE->requires->js_call_amd('ltool_note/editnote', 'init');
+echo $OUTPUT->header();
 
 $actionbar = new \local_learningtools\output\general_action_bar(
     $context,

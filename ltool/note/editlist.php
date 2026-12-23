@@ -37,36 +37,21 @@ $edit = optional_param('edit', 0, PARAM_INT);
 $courseid = optional_param('courseid', 0, PARAM_INT);
 $childid = optional_param('userid', 0, PARAM_INT);
 $teacher = optional_param('teacher', 0, PARAM_INT);
-$returnurl = optional_param('returnurl', '', PARAM_URL);
+$returnurl = optional_param('returnurl', '', PARAM_LOCALURL);
 $view = optional_param('view', 0, PARAM_INT);
 
-if ($edit) {
-    $editedrecord = $DB->get_record('ltool_note_data', ['id' => $edit]);
-    if (empty($editedrecord)) {
-        redirect(new moodle_url('/'));
-    }
+$editedrecord = $DB->get_record('ltool_note_data', ['id' => $edit]);
+if (!ltool_note_require_edit_access($editedrecord, $courseid, $childid, (bool) $teacher)) {
+    redirect(new moodle_url('/'));
 }
 $urlparams = [];
 if ($courseid && !$childid) {
     $urlparams['courseid'] = $courseid;
-    $coursecontext = context_course::instance($courseid);
-    require_capability('ltool/note:managenote', $coursecontext);
 } else if ($childid) {
     $urlparams['userid'] = $childid;
     if ($teacher) {
         $urlparams['courseid'] = $courseid;
         $urlparams['teacher'] = true;
-        $coursecontext = context_course::instance($courseid);
-        require_capability('ltool/note:managenote', $coursecontext);
-    } else {
-        $usercontext = context_user::instance($childid);
-        require_capability('ltool/note:managenote', $usercontext, $USER->id);
-    }
-} else {
-    if ($USER->id == $editedrecord->userid) {
-        require_capability('ltool/note:manageownnote', $context);
-    } else {
-        redirect(new moodle_url('/'));
     }
 }
 
@@ -94,38 +79,13 @@ if ($edit && confirm_sesskey()) {
     if ($editorform->is_cancelled()) {
         redirect($baseurl);
     } else if ($fromdata = $editorform->get_data()) {
-        $usernote = $fromdata->noteeditor['text'];
-        $exitnote = $DB->get_record('ltool_note_data', ['id' => $edit]);
-        if ($exitnote) {
-            if ($usernote != $exitnote->note) {
-                $DB->set_field('ltool_note_data', 'note', $usernote, ['id' => $edit]);
-                if ($DB->record_exists('ltool_note_data', ['id' => $edit])) {
-                    $DB->set_field('ltool_note_data', 'timemodified', time(), ['id' => $edit]);
-                }
-                $editeventcontext = context::instance_by_id($exitnote->contextid, MUST_EXIST);
-                $eventcourseid = local_learningtools_get_eventlevel_courseid($editeventcontext, $exitnote->course);
-                // Add event to user edit the note.
-                $editeventparams = [
-                    'objectid' => $exitnote->id,
-                    'courseid' => $eventcourseid,
-                    'context' => $editeventcontext,
-                    'other' => [
-                        'pagetype' => $exitnote->pagetype,
-                    ],
-                ];
-
-                if ($childid) {
-                    $editeventparams = array_merge($editeventparams, ['relateduserid' => $childid]);
-                }
-                $event = \ltool_note\event\ltnote_edited::create($editeventparams);
-                $event->trigger();
-                redirect(
-                    $baseurl,
-                    get_string('successeditnote', 'local_learningtools'),
-                    null,
-                    \core\output\notification::NOTIFY_SUCCESS
-                );
-            }
+        if (ltool_note_update_note($editedrecord, $fromdata->noteeditor['text'], $childid)) {
+            redirect(
+                $baseurl,
+                get_string('successeditnote', 'local_learningtools'),
+                null,
+                \core\output\notification::NOTIFY_SUCCESS
+            );
         }
         redirect($baseurl);
     } else {

@@ -42,7 +42,8 @@ class ltool_note_info extends moodleform {
         $returnurl = $this->_customdata['returnurl'];
 
         $note = $DB->get_record('ltool_note_data', ['id' => $noteid]);
-        $usernote = !empty($note->note) ? $note->note : '';
+        // Notes are stored as entered: clean them before loading them into the editor.
+        $usernote = !empty($note->note) ? clean_text($note->note, FORMAT_HTML) : '';
         $mform->addElement('editor', 'noteeditor', '')->setValue(['text' => $usernote]);
         $mform->addElement('hidden', 'edit');
         $mform->setType('edit', PARAM_INT);

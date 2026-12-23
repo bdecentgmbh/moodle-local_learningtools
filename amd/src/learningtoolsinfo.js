@@ -31,8 +31,14 @@
     function learningToolsActionHandler(loggedin) {
         // Add fab button.
         if (loggedin) {
-            var pagewrapper = document.querySelector("footer");
-            pagewrapper.insertAdjacentHTML("beforebegin", JSON.parse(fabbuttonhtml));
+            // Before the page footer of the theme, never inside page content: a <footer> in content (for
+            // example of a blockquote) must not receive the button, or editors save it with the content.
+            var pagefooter = document.getElementById("page-footer");
+            if (pagefooter) {
+                pagefooter.insertAdjacentHTML("beforebegin", JSON.parse(fabbuttonhtml));
+            } else {
+                document.body.insertAdjacentHTML("beforeend", JSON.parse(fabbuttonhtml));
+            }
             var listtools = document.querySelectorAll(".floating-button .list-learningtools")[0];
             var stickytools = document.querySelectorAll(".floating-button .sticky-tools-list")[0];
             var enablesticky = false;
@@ -61,39 +67,32 @@
             }
         }
         var toolaction = document.getElementById("tool-action-button");
-        if (toolaction !== null) {
+        var toollist = document.getElementById("learningtools-list");
+        if (toolaction !== null && toollist !== null) {
             toolaction.addEventListener("click", function() {
-                var list = document.getElementsByClassName("list-learningtools")[0];
-                if (list) {
-                    if (list.classList.contains('show')) {
-                        list.classList.remove('show');
-                    } else {
-                        list.classList.add('show');
-                    }
+                var open = !toollist.classList.contains('show');
+                toollist.classList.toggle('show', open);
+                toolaction.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+            // Turning focus mode on folds the list away (unless it is always open: one tool, no toggle).
+            document.addEventListener('ltool_focus:changed', function(e) {
+                if (e.detail && e.detail.enabled && toolaction.style.display !== 'none') {
+                    toollist.classList.remove('show');
+                    toolaction.setAttribute('aria-expanded', 'false');
                 }
             });
-        }
-        // Visible of learningtools.
-        var bodyid = document.querySelector("body").id;
-        if (bodyid) {
-            if (bodyid == 'page-admin-setting-local_learningtools' || bodyid == 'page-admin-setting-local_learningtools_settings') {
-                document.querySelectorAll("#admin-visiblecategories")[0].style.display = 'none';
-                document.querySelectorAll("#admin-fabbuttonvisible select")[0].addEventListener("change", function() {
-                    var val = this.value;
-                    if (val == 'specificcate') {
-                        document.querySelectorAll("#admin-visiblecategories")[0].style.display = 'flex';
-                    } else {
-                        document.querySelectorAll("#admin-visiblecategories")[0].style.display = 'none';
-                    }
-                });
-
-                var select = document.querySelectorAll("#admin-fabbuttonvisible select")[0];
-                var option = select.options[select.selectedIndex];
-                var optionval = option.value;
-                if (optionval == 'specificcate') {
-                    document.querySelectorAll("#admin-visiblecategories")[0].style.display = 'flex';
+            // Escape closes the list and returns to the toggle. Listening on the window lets the
+            // tools inside the list (e.g. the like flyout) handle Escape first and prevent this.
+            window.addEventListener("keydown", function(e) {
+                if (e.key !== 'Escape' || e.defaultPrevented || !toollist.classList.contains('show')
+                        || toolaction.style.display === 'none' || !e.target.closest
+                        || !e.target.closest('.floating-button')) {
+                    return;
                 }
-            }
+                toollist.classList.remove('show');
+                toolaction.setAttribute('aria-expanded', 'false');
+                toolaction.focus();
+            });
         }
     }
 

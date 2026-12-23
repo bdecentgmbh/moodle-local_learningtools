@@ -25,246 +25,104 @@
 require_once(dirname(__FILE__) . '/../../../../config.php');
 require_once($CFG->dirroot . '/local/learningtools/lib.php');
 require_once(dirname(__FILE__) . '/lib.php');
-require_once($CFG->dirroot . '/course/classes/list_element.php');
+
+use local_learningtools\overview;
+
 require_login();
 ltool_bookmarks_require_bookmarks_status();
 
-$selectcourse = optional_param('selectcourse', 0, PARAM_INT);
-$delete = optional_param('delete', 0, PARAM_INT);
-$confirm = optional_param('confirm', '', PARAM_ALPHANUM);
-$page = optional_param('page', 0, PARAM_INT);
-$perpage = optional_param('perpage', 10, PARAM_INT);
 $courseid = optional_param('courseid', 0, PARAM_INT);
 $childid = optional_param('userid', 0, PARAM_INT);
-$teacher = optional_param('teacher', 0, PARAM_INT);
-$sort = optional_param('sort', 'date', PARAM_ALPHA);
-$sorttype = optional_param('sorttype', 'asc', PARAM_ALPHA);
-$context = context_system::instance();
+$teacher = optional_param('teacher', 0, PARAM_BOOL);
+$delete = optional_param('delete', 0, PARAM_INT);
+$confirm = optional_param('confirm', '', PARAM_ALPHANUM);
+$filters = [
+    'search' => optional_param('search', '', PARAM_TEXT),
+    'courseid' => optional_param('selectcourse', 0, PARAM_INT),
+    'sort' => overview::get_remembered_option(
+        'bookmarks',
+        'sort',
+        overview::SORTS,
+        overview::get_default_sort('bookmarks')
+    ),
+    'page' => optional_param('page', 0, PARAM_INT),
+];
+
+$scope = overview::get_scope('bookmarks', $courseid, $childid, $teacher);
+$list = new \ltool_bookmarks\output\overview($scope, $filters);
+$title = \ltool_bookmarks\output\overview::get_title($scope);
+$pageurl = $list->get_url();
+overview::setup_page($scope, $pageurl, $title);
+
+// The learners' own page can be switched off; teachers and parents keep their views.
+if ($scope->own && !overview::page_enabled('bookmarks')) {
+    echo $OUTPUT->header();
+    echo $OUTPUT->heading($title, 2);
+    echo overview::disabled_notice(get_string('bookmarkspagedisabled', 'ltool_bookmarks'));
+    echo $OUTPUT->footer();
+    die;
+}
+
+overview::require_view($scope);
 
 if ($delete) {
     $deleterecord = $DB->get_record('ltool_bookmarks_data', ['id' => $delete]);
-    if (empty($deleterecord)) {
+    // The capability checks are in the course or user context of the list, so the bookmark must belong to it.
+    if (
+        empty($deleterecord) || !local_learningtools_record_in_list_scope(
+            $deleterecord,
+            $courseid,
+            $childid,
+            $teacher,
+            $scope->managecap
+        )
+    ) {
         redirect(new moodle_url('/'));
     }
-}
-
-$coursebase = false;
-$userbase = false;
-
-if ($courseid || $selectcourse) {
-    if ($courseid) {
-        $coursebase = $courseid;
-    } else if ($selectcourse) {
-        $coursebase = $selectcourse;
-    }
-
-    if ($childid) {
-        $userbase = $childid;
-    } else {
-        $userbase = $USER->id;
-    }
-}
-
-if ($courseid) {
-     $selectcourse = $courseid;
-}
-if ($coursebase) {
-    $title = get_string('coursebookmarks', 'local_learningtools');
-    $setcontext = context_course::instance($coursebase);
-    $courseelement = get_course($coursebase);
-    $courselistelement = new core_course_list_element($courseelement);
-    $PAGE->set_course($courseelement);
-    $PAGE->set_heading($courselistelement->get_formatted_name());
-} else if ($childid) {
-    $setcontext = context_user::instance($childid);
-    $title = get_string('bookmarks', 'local_learningtools');
-} else {
-    $setcontext = context_user::instance($USER->id);
-    $title = get_string('bookmarks', 'local_learningtools');
-}
-
-$PAGE->set_context($setcontext);
-$PAGE->set_url('/local/learningtools/ltool/bookmarks/list.php');
-$PAGE->set_title($title);
-
-// If user is logged in, then use profile navigation in breadcrumbs.
-if ($profilenode = $PAGE->settingsnav->find('myprofile', null)) {
-    $profilenode->make_active();
-}
-
-$PAGE->navbar->add($title);
-$urlparams = [];
-
-if ($courseid && !$childid) {
-    $urlparams['courseid'] = $courseid;
-    $coursecontext = context_course::instance($courseid);
-    require_capability('ltool/bookmarks:viewbookmarks', $coursecontext);
-    if ($delete) {
-        require_capability('ltool/bookmarks:managebookmarks', $coursecontext);
-    }
-} else if ($childid) {
-     $urlparams['courseid'] = $courseid;
-     $urlparams['userid'] = $childid;
-    if ($teacher) {
-        $urlparams['teacher'] = true;
-        $coursecontext = context_course::instance($courseid);
-        require_capability('ltool/bookmarks:viewbookmarks', $coursecontext);
-        if ($delete) {
-            require_capability('ltool/bookmarks:managebookmarks', $coursecontext);
-        }
-    } else {
-        if ($childid != $USER->id) {
-            $usercontext = context_user::instance($childid);
-            require_capability('ltool/bookmarks:viewbookmarks', $usercontext, $USER->id);
-            if ($delete) {
-                require_capability('ltool/bookmarks:managebookmarks', $usercontext, $USER->id);
-            }
-        } else {
-            require_capability('ltool/bookmarks:viewownbookmarks', $context);
-            if ($delete) {
-                if ($deleterecord->userid == $USER->id) {
-                    require_capability('ltool/bookmarks:manageownbookmarks', $context);
-                } else {
-                    require_capability('ltool/bookmarks:managebookmarks', $context);
-                }
-            }
-        }
-    }
-} else {
-    require_capability('ltool/bookmarks:viewownbookmarks', $context);
-    if ($delete) {
-        if ($deleterecord->userid == $USER->id) {
-            require_capability('ltool/bookmarks:manageownbookmarks', $context);
-        } else {
-            require_capability('ltool/bookmarks:managebookmarks', $context);
-        }
-    }
-}
-
-if ($selectcourse) {
-    $urlparams['selectcourse'] = $selectcourse;
-}
-
-if ($sort) {
-    $urlparams['sort'] = $sort;
-}
-
-if ($sorttype) {
-    $urlparams['sorttype'] = $sorttype;
-}
-
-$baseurl = new moodle_url('/local/learningtools/ltool/bookmarks/list.php', $urlparams);
-
-if ($delete && confirm_sesskey()) {
+    overview::require_manage($scope);
+    require_sesskey();
     if ($confirm != md5($delete)) {
         echo $OUTPUT->header();
-        echo $OUTPUT->heading(get_string('deletemessage', 'local_learningtools'));
-        $optionsyes = ['delete' => $delete, 'confirm' => md5($delete), 'sesskey' => sesskey()];
-        $optionsyes = array_merge($optionsyes, $urlparams);
-        $deleteurl = new moodle_url('/local/learningtools/ltool/bookmarks/list.php', $optionsyes);
-        $deletebutton = new single_button($deleteurl, get_string('delete'), 'post');
-
-        echo $OUTPUT->confirm(get_string('deletemsgcheckfullbookmarks', 'local_learningtools'), $deletebutton, $baseurl);
+        echo $OUTPUT->heading(get_string('deletemessage', 'local_learningtools'), 2);
+        $deleteurl = $list->get_url(['delete' => $delete, 'confirm' => md5($delete), 'sesskey' => sesskey()]);
+        $deletebutton = new single_button($deleteurl, get_string('delete'), 'post', single_button::BUTTON_DANGER);
+        echo $OUTPUT->confirm(get_string('deletemsgcheckfullbookmarks', 'local_learningtools'), $deletebutton, $pageurl);
         echo $OUTPUT->footer();
         die;
     } else if (data_submitted()) {
-        $deleterecord = $DB->get_record('ltool_bookmarks_data', ['id' => $delete]);
         $deleteeventcontext = context::instance_by_id($deleterecord->contextid, MUST_EXIST);
-        if ($DB->delete_records('ltool_bookmarks_data', ['id' => $delete])) {
-            $eventcourseid = local_learningtools_get_eventlevel_courseid($deleteeventcontext, $deleterecord->course);
-            $deleteeventparams = [
-                'objectid' => $deleterecord->id,
-                'courseid' => $eventcourseid,
-                'context' => $deleteeventcontext,
-                'other' => [
-                    'pagetype' => $deleterecord->pagetype,
-                ],
-            ];
-
-            if ($childid) {
-                $deleteeventparams = array_merge($deleteeventparams, ['relateduserid' => $childid]);
-            }
-            // Add event to user delete the bookmark.
-            $event = \ltool_bookmarks\event\ltbookmarks_deleted::create($deleteeventparams);
-
-            $event->trigger();
-            \core\session\manager::gc(); // Remove stale sessions.
-            redirect(
-                $baseurl,
-                get_string('successdeletemessage', 'local_learningtools'),
-                null,
-                \core\output\notification::NOTIFY_SUCCESS
-            );
-        } else {
-            \core\session\manager::gc(); // Remove stale sessions.
-            redirect(
-                $baseurl,
-                get_string('deletednotmessage', 'local_learningtools'),
-                null,
-                \core\output\notification::NOTIFY_ERROR
-            );
+        $DB->delete_records('ltool_bookmarks_data', ['id' => $delete]);
+        $deleteeventparams = [
+            'objectid' => $deleterecord->id,
+            'courseid' => local_learningtools_get_eventlevel_courseid($deleteeventcontext, $deleterecord->course),
+            'context' => $deleteeventcontext,
+            'other' => [
+                'pagetype' => $deleterecord->pagetype,
+            ],
+        ];
+        if ($childid) {
+            $deleteeventparams['relateduserid'] = $childid;
         }
+        \ltool_bookmarks\event\ltbookmarks_deleted::create($deleteeventparams)->trigger();
+        redirect(
+            $pageurl,
+            get_string('bookmarkdeleted', 'ltool_bookmarks'),
+            null,
+            \core\output\notification::NOTIFY_SUCCESS
+        );
     }
 }
 
 echo $OUTPUT->header();
-
-if ($userbase) {
-    $usercontext = context_user::instance($userbase);
-    $userinfo = $DB->get_record('user', ['id' => $userbase]);
-    $headerinfo = ['heading' => fullname($userinfo), 'user' => $userinfo, 'usercontext' => $usercontext];
-    echo $OUTPUT->context_header($headerinfo, 2);
-}
-
-echo $OUTPUT->heading($title);
-
-$sqlconditions = '';
-$sqlparams = [];
-$templatecontent = [];
-if (!empty($courseid) && !$childid) {
-    $students = local_learningtools_get_students_incourse($courseid);
-    if (!empty($students)) {
-        [$studentcondition, $sqlparams] = $DB->get_in_or_equal($students, SQL_PARAMS_NAMED);
-        $sqlconditions .= 'userid ' . $studentcondition;
-    }
-} else if ($childid) {
-    $sqlconditions .= 'userid = :childid';
-    $sqlparams['childid'] = $childid;
-} else {
-    $sqlconditions .= 'userid = :userid';
-    $sqlparams['userid'] = $USER->id;
-}
-
-$blockinstance = new \ltool_bookmarks\bookmarkstool_filter($USER->id, $courseid, $childid, $teacher, $urlparams, $baseurl);
-
-if (!$courseid) {
-    $templatecontent['coursefilter'] = $blockinstance->get_course_selector($selectcourse, $sqlconditions, $sqlparams);
-}
-
-if ($selectcourse) {
-    $courseconditions = ' AND course = :courseid';
-    $courseparams['courseid'] = $selectcourse;
-    $sqlconditions .= $courseconditions;
-    $sqlparams = array_merge($sqlparams, $courseparams);
-    $urlparams['selectcourse'] = $selectcourse;
-}
-
-$templatecontent['sortfilter'] = $blockinstance->get_sort_instance();
-$maindata = $blockinstance->get_main_body($sqlconditions, $sqlparams, $sort, $sorttype, $page, $perpage);
-$templatecontent['showbookmarks'] = true;
-$templatecontent = array_merge($templatecontent, $maindata);
-
-echo $OUTPUT->render_from_template('ltool_bookmarks/ltbookmarks', $templatecontent);
+$data = $list->export_for_template($OUTPUT);
+echo $OUTPUT->render_from_template('local_learningtools/overview', $data);
 echo $OUTPUT->footer();
 
 $createeventparams = [
-    'context' => $context,
+    'context' => context_system::instance(),
 ];
-
 if ($childid) {
-    $createeventparams = array_merge($createeventparams, ['relateduserid' => $childid]);
+    $createeventparams['relateduserid'] = $childid;
 }
 // Add event to user view the bookmark.
-$event = \ltool_bookmarks\event\ltbookmarks_viewed::create($createeventparams);
-
-$event->trigger();
+\ltool_bookmarks\event\ltbookmarks_viewed::create($createeventparams)->trigger();

@@ -26,57 +26,33 @@ defined('MOODLE_INTERNAL') || die;
 if ($hassiteconfig) {
     // Define icon background color.
     $name = "ltool_focus/focusiconbackcolor";
-    $title = get_string('iconbackcolor', 'local_learningtools', "focus");
+    $title = get_string('iconbackcolor', 'local_learningtools', get_string('pluginname', 'ltool_focus'));
     $focusinfo = new \ltool_focus\focus();
     $default = $focusinfo->get_tool_iconbackcolor();
-    $setting = new admin_setting_configcolourpicker($name, $title, '', $default);
+    $description = get_string('iconbackcolor_desc', 'local_learningtools');
+    $setting = new admin_setting_configcolourpicker($name, $title, $description, $default);
     $page->add($setting);
 
     // Define icon color.
     $name = "ltool_focus/focusiconcolor";
-    $title = get_string('iconcolor', 'local_learningtools', "focus");
+    $title = get_string('iconcolor', 'local_learningtools', get_string('pluginname', 'ltool_focus'));
     $default = '#fff';
-    $setting = new admin_setting_configcolourpicker($name, $title, '', $default);
+    $description = get_string('iconcolor_desc', 'local_learningtools');
+    $setting = new admin_setting_configcolourpicker($name, $title, $description, $default);
     $page->add($setting);
 
-    // Define the Focus mode css.
+    // Additional focus mode CSS. The focus mode styles themselves are in styles.css.
     $name = "ltool_focus/focusmodecss";
-    $title = get_string('focusmodecss', 'local_learningtools');
-    $default = '#page-footer, .navbar, #page.drawers {
-        display: none;
-    }
-    .header-maxwidth, .secondary-navigation {
-    max-width: none;
-    }
-    #page.drawers {
-        margin-top: 0;
-    }
-    .pagelayout-standard #page.drawers .main-inner, body.limitedwidth #page.drawers .main-inner {
-        max-width: none;
-    }
-    #page {
-        margin-top: 0px;
-        transition: margin-top .5s;
-    }
-    #region-main-settings-menu.has-blocks, #region-main.has-blocks {
-        width: 100%;
-        margin: auto;
-        transition: width .5s;
-    }
-    @media (min-width: 768px ) {
-        body.drawer-open-left {
-            transition: margin-left .5s;
-            margin-left: 0;
-        }
-    }';
-    $setting = new admin_setting_configtextarea($name, $title, '', $default);
-    $setting->set_updatedcallback('theme_reset_all_caches');
+    $title = get_string('focusmodecssextra', 'ltool_focus');
+    $description = get_string('focusmodecssextra_desc', 'ltool_focus');
+    $setting = new admin_setting_configtextarea($name, $title, $description, '');
     $page->add($setting);
 
     // Define Sticky.
     $name = "ltool_focus/sticky";
     $title = get_string('sticky', 'local_learningtools');
     $default = 0;
-    $setting = new admin_setting_configcheckbox($name, $title, '', $default);
+    $description = get_string('sticky_desc', 'local_learningtools');
+    $setting = new admin_setting_configcheckbox($name, $title, $description, $default);
     $page->add($setting);
 }

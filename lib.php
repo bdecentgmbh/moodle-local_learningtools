@@ -59,22 +59,35 @@ function local_learningtools_extend_settings_navigation($settingnav, $context) {
     global $PAGE, $CFG;
     $context = context_system::instance();
 
-    $ltoolsjs = [];
-    // Content of fab button html.
-    $learningtoolsinfo = local_learningtools_get_learningtools_info();
-    $fabbuttonhtml = !empty($learningtoolsinfo) ? json_encode($learningtoolsinfo) : false;
-    if ($fabbuttonhtml === false) {
-        return;
+    if (local_learningtools_is_drawer_mode()) {
+        // Drawer launcher: no floating button is injected, but the per-tool JS is still
+        // required so the drawer buttons and the lazy-loaded notes editor work.
+        if (!local_learningtools_drawer_should_show()) {
+            return;
+        }
+        // The tool JS (bookmarks, notes) reads window.ltools, so it must be present here too.
+        $PAGE->requires->data_for_js('ltools', [
+            'disappertimenotify' => get_config('local_learningtools', 'notificationdisapper'),
+        ]);
+    } else {
+        $ltoolsjs = [];
+        // Content of fab button html.
+        $learningtoolsinfo = local_learningtools_get_learningtools_info();
+        $fabbuttonhtml = !empty($learningtoolsinfo) ? json_encode($learningtoolsinfo) : false;
+        if ($fabbuttonhtml === false) {
+            return;
+        }
+        $ltoolsjs['disappertimenotify'] = get_config('local_learningtools', 'notificationdisapper');
+        $PAGE->requires->data_for_js('ltools', $ltoolsjs);
+        $PAGE->requires->data_for_js('fabbuttonhtml', $fabbuttonhtml, true);
+        $loggedin = false;
+        if (isloggedin() && !isguestuser()) {
+            $loggedin = true;
+        }
+        $viewcapability = ['loggedin' => $loggedin];
+        $PAGE->requires->js_call_amd('local_learningtools/learningtoolsinfo', 'init', $viewcapability);
     }
-    $ltoolsjs['disappertimenotify'] = get_config('local_learningtools', 'notificationdisapper');
-    $PAGE->requires->data_for_js('ltools', $ltoolsjs);
-    $PAGE->requires->data_for_js('fabbuttonhtml', $fabbuttonhtml, true);
-    $loggedin = false;
-    if (isloggedin() && !isguestuser()) {
-        $loggedin = true;
-    }
-    $viewcapability = ['loggedin' => $loggedin];
-    $PAGE->requires->js_call_amd('local_learningtools/learningtoolsinfo', 'init', $viewcapability);
+
     // List of subplugins.
     // Load available subplugins javascript.
     $subplugins = local_learningtools_get_subplugins();
@@ -87,35 +100,13 @@ function local_learningtools_extend_settings_navigation($settingnav, $context) {
             $plugin->required_load_data();
         }
     }
-}
 
-/**
- * Get the type of instance.
- * @param object $record list of the page info.
- * @return object instance object.
- */
-function local_learningtools_check_instanceof_block($record) {
-
-    $data = new stdClass();
-    if ($record->contextlevel == CONTEXT_SYSTEM) { // System level.
-        $data->instance = 'system';
-    } else if ($record->contextlevel == CONTEXT_USER) { // User level.
-        $data->instance = 'user';
-    } else if ($record->contextlevel == CONTEXT_COURSE) {  // Course level.
-        $data->instance = 'course';
-        $data->courseid = $record->course;
-        $data->contextid = $record->contextid;
-    } else if ($record->contextlevel == CONTEXT_MODULE) { // Mod level.
-        $data->instance = 'mod';
-        $data->courseid = $record->course;
-        $data->contextid = $record->contextid;
-        $data->coursemodule = local_learningtools_get_coursemodule_id($record);
-    } else if ($record->contextlevel == CONTEXT_BLOCK) { // Context blocklevel.
-        $data->instance = 'block';
-    } else {
-        $data->instance = '';
+    // Render the drawer now (while the page header can still receive header actions) so tools
+    // such as focus can register their <link> stylesheet in time. The hook outputs it later.
+    // A single available tool is shown directly in the navbar, so no drawer is needed then.
+    if (local_learningtools_is_drawer_mode() && count(local_learningtools_get_drawer_tools()) > 1) {
+        \local_learningtools\hook_callbacks::$drawerhtml = \local_learningtools\helper::render_drawer();
     }
-    return $data;
 }
 
 /**
@@ -146,48 +137,131 @@ function local_learningtools_get_coursemodule_id($record) {
     $contextinfo = $DB->get_record('context', ['id' => $record->contextid, 'contextlevel' => $record->contextlevel]);
     return isset($contextinfo->instanceid) ? $contextinfo->instanceid : 0;
 }
+
 /**
- * Get the courses name.
- * @param array $courses courseids
- * @param string $url page url
- * @param int $selectcourse selected course id
- * @param int $userid user id.
- * @param int $usercourseid  course id.
- * @return array list of the course info.
+ * Where a tool record belongs, derived from the page context.
+ *
+ * Save paths use this instead of the course, context level and course module the browser sends,
+ * so a record can only be stored against the context the user was validated in.
+ *
+ * @param context $context page context (already validated by the caller)
+ * @return stdClass course, contextlevel, contextid and coursemodule
  */
-function local_learningtools_get_courses_name($courses, $url = '', $selectcourse = 0, $userid = 0, $usercourseid = 0) {
-    $courseids = [];
-    $courseinfo = [];
-    $courseids = $courses;
-    if (!empty($courseids)) {
-        foreach ($courseids as $courseid) {
-            $course = get_course($courseid);
-            $course = new core_course_list_element($course);
-            if ($url) {
-                $list = [];
-                $list['id'] = $course->id;
-                $list['name'] = $course->get_formatted_name();
-                $urlparams = ['selectcourse' => $course->id];
-                if ($userid) {
-                    $urlparams['userid'] = $userid;
-                }
-                if ($usercourseid) {
-                    $urlparams['courseid'] = $usercourseid;
-                }
-                $url = new moodle_url($url, $urlparams);
-                $list['url'] = $url->out(false);
-                if ($course->id == $selectcourse) {
-                    $list['selected'] = "selected";
-                } else {
-                    $list['selected'] = "";
-                }
-                $courseinfo[] = $list;
-            } else {
-                $courseinfo[$course->id] = $course->get_formatted_name();
-            }
-        }
+function local_learningtools_get_context_location(context $context) {
+    $coursecontext = $context->get_course_context(false);
+    return (object) [
+        'course' => $coursecontext ? (int) $coursecontext->instanceid : SITEID,
+        'contextlevel' => (int) $context->contextlevel,
+        'contextid' => (int) $context->id,
+        'coursemodule' => ($context->contextlevel == CONTEXT_MODULE) ? (int) $context->instanceid : 0,
+    ];
+}
+
+/**
+ * Get the title of a content designer chapter, only when it belongs to the given course module.
+ *
+ * @param int $chapterid chapter id (the record's itemid)
+ * @param int $cmid course module id of the content designer activity
+ * @return string chapter title, '' when unknown or not part of that activity
+ */
+function local_learningtools_get_chapter_title($chapterid, $cmid) {
+    global $DB;
+    if (empty($chapterid) || empty($cmid)) {
+        return '';
     }
-    return $courseinfo;
+    // The chapter element of Content Designer is a separate plugin: only query its table when it is installed.
+    if (!core_component::get_component_directory('cdelement_chapter') || !get_config('cdelement_chapter', 'version')) {
+        return '';
+    }
+    $sql = "SELECT ch.title
+              FROM {cdelement_chapter} ch
+              JOIN {course_modules} cm ON cm.instance = ch.contentdesignerid
+              JOIN {modules} m ON m.id = cm.module AND m.name = :modname
+             WHERE ch.id = :chapterid AND cm.id = :cmid";
+    $params = ['modname' => 'contentdesigner', 'chapterid' => $chapterid, 'cmid' => $cmid];
+    return (string) $DB->get_field_sql($sql, $params);
+}
+
+/**
+ * Clean a page URL so only URLs on this site are kept.
+ *
+ * @param string|null $url page url
+ * @return string the url, or '' when it is not a local url (e.g. javascript: or another host)
+ */
+function local_learningtools_clean_pageurl($url) {
+    return clean_param((string) $url, PARAM_LOCALURL);
+}
+
+/**
+ * Clean a page URL that is about to be stored, rejecting anything that is not a local url.
+ *
+ * @param string|null $url page url
+ * @return string the cleaned url
+ * @throws moodle_exception when the url is empty or not local
+ */
+function local_learningtools_require_pageurl($url) {
+    $cleanurl = local_learningtools_clean_pageurl($url);
+    if ($cleanurl === '') {
+        throw new moodle_exception('invalidurl', 'error');
+    }
+    return $cleanurl;
+}
+
+/**
+ * Whether a tool record (note or bookmark) belongs to the list a delete/edit request came from.
+ *
+ * The list pages check capabilities in the course or child user context taken from the URL, so the
+ * record itself must belong to that course or user, otherwise any record id could be acted on.
+ *
+ * @param stdClass $record the tool record (needs userid and course)
+ * @param int $courseid course id of the list (0 when none)
+ * @param int $childid user id whose records are listed (0 for the current user)
+ * @param bool $teacher whether the list is the teacher's view of a student in the course
+ * @param string $capability the manage capability: in the course lists the record must then belong to a learner
+ *                           of the course, unless the user has it above the course (see local_learningtools_can_access_learner)
+ * @return bool
+ */
+function local_learningtools_record_in_list_scope($record, $courseid, $childid, $teacher, string $capability = '') {
+    global $USER;
+    if ($courseid && !$childid) {
+        if ($record->course != $courseid) {
+            return false;
+        }
+        return !$capability || local_learningtools_can_access_learner($capability, (int) $record->userid, (int) $courseid);
+    }
+    if ($childid) {
+        if ($teacher && $record->course != $courseid) {
+            return false;
+        }
+        if ($teacher && $capability && !local_learningtools_can_access_learner($capability, (int) $childid, (int) $courseid)) {
+            return false;
+        }
+        return $record->userid == $childid;
+    }
+    return $record->userid == $USER->id;
+}
+
+/**
+ * Whether the current user may access the notes or bookmarks of a user through a course.
+ *
+ * With the capability in the course only (teachers), the user must be a learner of the course
+ * (as in local_learningtools_get_students_incourse()). With the capability above the course
+ * (category or site: managers, admins), any user of the course.
+ *
+ * @param string $capability the view or manage capability of the tool
+ * @param int $userid the user whose records are accessed
+ * @param int $courseid the course
+ * @return bool
+ */
+function local_learningtools_can_access_learner(string $capability, int $userid, int $courseid): bool {
+    $coursecontext = context_course::instance($courseid);
+    if (!has_capability($capability, $coursecontext)) {
+        return false;
+    }
+    if (has_capability($capability, $coursecontext->get_parent_context())) {
+        return true;
+    }
+    return local_learningtools_is_student_incourse($userid, $courseid);
 }
 
 /**
@@ -204,13 +278,19 @@ function local_learningtools_get_course_name($courseid) {
 
 /**
  * Get the course category name.
+ *
+ * A course can be visible in a category the user may not see (a hidden category): then the name is
+ * empty instead of an exception (GitHub issue #34).
+ *
  * @param int $courseid course id.
- * @return string category name.
+ * @return string category name, or '' when the user may not see the category.
  */
 function local_learningtools_get_course_categoryname($courseid) {
-
     $course = get_course($courseid);
-    $category = \core_course_category::get($course->category);
+    $category = \core_course_category::get($course->category, IGNORE_MISSING, true);
+    if (!$category || !$category->is_uservisible()) {
+        return '';
+    }
     return $category->get_formatted_name();
 }
 
@@ -239,89 +319,225 @@ function local_learningtools_get_module_name($data, $mod = false) {
 }
 
 /**
- * Get the course module current section.
- * @param int $courseid course id
- * @param int $modid coursemodule id
- * @return string|bool section name.
- */
-function local_learningtools_get_mod_section($courseid, $modid) {
-    global $DB;
-
-    $sections = $DB->get_records('course_sections', ['course' => $courseid]);
-    $sectionname = [];
-    $sectionmod = [];
-    if (!empty($sections)) {
-        foreach ($sections as $key => $value) {
-            $sequence = '';
-            if (!empty($value->name)) {
-                $sectionname[$value->id] = $value->name;
-            } else {
-                if ($value->section == 0) {
-                    $sectionname[$value->id] = get_string('general', 'local_learningtools');
-                } else {
-                    $sectionname[$value->id] = get_string('topic', 'local_learningtools', $value->section);
-                }
-            }
-            if ($value->sequence) {
-                $sequence = explode(',', $value->sequence);
-            }
-            $sectionmod[$value->id] = isset($sequence) ? $sequence : '';
-        }
-    }
-    if ($sectionname && $sectionmod) {
-        foreach ($sectionmod as $key => $value) {
-            if (!empty($value)) {
-                if (is_numeric(array_search($modid, $value))) {
-                    return $sectionname[$key];
-                }
-            }
-        }
-    }
-    return '';
-}
-
-/**
  * Get list of available sub plugins.
  *
  * @return array $plugins List of available subplugins.
  */
 function local_learningtools_get_subplugins() {
-    global $DB, $PAGE, $SITE;
-    $learningtools = $DB->get_records('local_learningtools_products', ['status' => 1], 'sort');
-    if (!empty($learningtools)) {
-        foreach ($learningtools as $tool) {
-            $plugin = 'ltool_' . $tool->shortname;
-            $classname = "\\$plugin\\$tool->shortname";
-            if (class_exists($classname)) {
-                $plugins[$tool->shortname] = new $classname();
-            }
+    $plugins = [];
+    foreach (local_learningtools_get_enabled_tools() as $tool) {
+        $classname = "\\ltool_{$tool->shortname}\\{$tool->shortname}";
+        if (class_exists($classname)) {
+            $plugins[$tool->shortname] = new $classname();
         }
-        return isset($plugins) ? $plugins : [];
     }
-    return [];
+    return $plugins;
 }
 
 /**
- * Display fab button html.
- * @return string fab button html content.
+ * The enabled tools in their sort order, read once per request.
+ *
+ * @return stdClass[] records of local_learningtools_products
  */
-function local_learningtools_get_learningtools_info() {
-    global $PAGE, $SITE, $USER;
-    $content = '';
+function local_learningtools_get_enabled_tools(): array {
+    global $DB;
+    $cache = cache::make_from_params(cache_store::MODE_REQUEST, 'local_learningtools', 'enabledtools');
+    $tools = $cache->get('tools');
+    if ($tools === false) {
+        $tools = $DB->get_records('local_learningtools_products', ['status' => 1], 'sort');
+        $cache->set('tools', $tools);
+    }
+    return $tools;
+}
+
+/**
+ * Move a tool one place up or down in the order of the tools.
+ *
+ * Nothing happens when the tool is already the first (up) or the last (down) one.
+ *
+ * @param string $shortname tool short name
+ * @param string $direction 'up' or 'down'
+ * @return bool whether the tool was moved
+ */
+function local_learningtools_move_tool(string $shortname, string $direction): bool {
+    global $DB;
+    $tool = $DB->get_record('local_learningtools_products', ['shortname' => $shortname]);
+    if (!$tool || !in_array($direction, ['up', 'down'], true)) {
+        return false;
+    }
+    if ($direction === 'up') {
+        $select = 'sort < :sort';
+        $order = 'sort DESC';
+    } else {
+        $select = 'sort > :sort';
+        $order = 'sort ASC';
+    }
+    $others = $DB->get_records_select('local_learningtools_products', $select, ['sort' => $tool->sort], $order, '*', 0, 1);
+    $other = reset($others);
+    if (!$other) {
+        return false;
+    }
+    $DB->set_field('local_learningtools_products', 'sort', $other->sort, ['id' => $tool->id]);
+    $DB->set_field('local_learningtools_products', 'sort', $tool->sort, ['id' => $other->id]);
+    local_learningtools_reset_enabled_tools_cache();
+    return true;
+}
+
+/**
+ * Reset the per-request cache of the enabled tools (after enabling, disabling or reordering tools).
+ *
+ * @return void
+ */
+function local_learningtools_reset_enabled_tools_cache(): void {
+    cache::make_from_params(cache_store::MODE_REQUEST, 'local_learningtools', 'enabledtools')->purge();
+}
+
+/**
+ * The supported Learning Tools launcher positions.
+ *
+ * @return string[] List of valid position keys.
+ */
+function local_learningtools_get_button_positions() {
+    return ['bottomright', 'bottomleft', 'drawer'];
+}
+
+/**
+ * Get the configured Learning Tools launcher position.
+ *
+ * Falls back to the bottom-right floating button (the historical default) when the
+ * setting is unset or holds an unexpected value.
+ *
+ * @return string One of bottomright|bottomleft|drawer.
+ */
+function local_learningtools_get_button_position() {
+    $position = get_config('local_learningtools', 'buttonposition');
+    if (!in_array($position, local_learningtools_get_button_positions(), true)) {
+        return 'bottomright';
+    }
+    return $position;
+}
+
+/**
+ * Map a launcher position to the CSS modifier class on the floating button container.
+ *
+ * @param string $position One of bottomright|bottomleft|drawer.
+ * @return string The container modifier class ('' when no modifier is needed).
+ */
+function local_learningtools_get_fab_container_class($position) {
+    return ($position === 'bottomleft') ? 'floating-button-left' : '';
+}
+
+/**
+ * Whether the launcher is configured to use the navbar icon + drawer.
+ *
+ * @param string|null $position Position to test; reads the setting when null.
+ * @return bool True when the drawer launcher should be used.
+ */
+function local_learningtools_is_drawer_mode($position = null) {
+    if ($position === null) {
+        $position = local_learningtools_get_button_position();
+    }
+    return $position === 'drawer';
+}
+
+/**
+ * Whether the Learning Tools drawer should be shown to the current user on this page.
+ *
+ * The drawer obeys the same rules as the floating button: drawer mode must be selected, the
+ * user must be a logged-in non-guest, the tools must be visible on this page, and at least one
+ * tool must be usable by the user.
+ *
+ * @return bool True when the navbar icon + drawer should be rendered.
+ */
+function local_learningtools_drawer_should_show() {
+    if (!local_learningtools_is_drawer_mode()) {
+        return false;
+    }
+    if (!isloggedin() || isguestuser()) {
+        return false;
+    }
+    if (!local_learningtools_tools_visible_on_page()) {
+        return false;
+    }
+    return !empty(local_learningtools_get_drawer_tools());
+}
+
+/**
+ * Get the subplugin tools the current user may use, in their configured sort order.
+ *
+ * Applies the same per-tool capability gate as the floating button
+ * (ltool/<short>:create<short> against the system context for system-level tools).
+ *
+ * @return array Tool objects keyed by shortname.
+ */
+function local_learningtools_get_drawer_tools() {
+    $tools = [];
+    $context = context_system::instance();
+    foreach (local_learningtools_get_subplugins() as $shortname => $toolobj) {
+        $capability = 'ltool/' . $shortname . ':create' . $shortname;
+        if ($toolobj->contextlevel == 'system' && !has_capability($capability, $context)) {
+            continue;
+        }
+        if (!$toolobj->is_available()) {
+            continue;
+        }
+        $tools[$shortname] = $toolobj;
+    }
+    return $tools;
+}
+
+/**
+ * Render the Learning Tools navbar icon when the drawer launcher is enabled.
+ *
+ * Core calls this for every plugin via core_renderer::navbar_plugin_output().
+ *
+ * @param \renderer_base $renderer The core renderer.
+ * @return string The navbar icon HTML, or '' when the drawer is not in use.
+ */
+function local_learningtools_render_navbar_output(\renderer_base $renderer) {
+    if (!local_learningtools_drawer_should_show()) {
+        return '';
+    }
+    // When only one tool is available, show that tool directly (like the floating button does)
+    // instead of the generic drawer launcher - the drawer is not used.
+    $tools = local_learningtools_get_drawer_tools();
+    if (count($tools) === 1) {
+        $tool = reset($tools);
+        return $renderer->render_from_template('local_learningtools/navbar_single', [
+            'tool' => $tool->render_template(),
+            'toolstyle' => \local_learningtools\helper::get_tool_colour_style(key($tools), $tool),
+        ]);
+    }
+    return $renderer->render_from_template('local_learningtools/navbar_icon', [
+        'icon' => 'fa fa-magic',
+    ]);
+}
+
+/**
+ * Whether the Learning Tools launcher should be shown on the current page.
+ *
+ * Honors the admin visibility scope (everywhere / only courses / specific categories)
+ * and the "disable on these module types" setting. Shared by the floating button and
+ * the navbar drawer so both obey the same rules.
+ *
+ * @return bool True when the tools may be shown on this page.
+ */
+function local_learningtools_tools_visible_on_page() {
+    global $PAGE, $SITE;
     // Visiblity of learningtools.
     $fabvisiablestatus = get_config('local_learningtools', 'fabbuttonvisible');
     if ($fabvisiablestatus == 'allcourses') {
         if (empty($PAGE->course->id) || ($PAGE->course->id == $SITE->id)) {
-            return '';
+            return false;
         }
     } else if ($fabvisiablestatus == 'specificcate') {
         if (isset($PAGE->course->category) && !empty($PAGE->course->category)) {
             $visiblecategories = explode(",", get_config('local_learningtools', 'visiblecategories'));
             if (!in_array($PAGE->course->category, $visiblecategories)) {
-                return '';
+                return false;
             }
         } else {
-            return '';
+            return false;
         }
     }
 
@@ -331,10 +547,29 @@ function local_learningtools_get_learningtools_info() {
         if (isset($PAGE->cm->module) && !empty($PAGE->cm->module)) {
             $visiblemods = explode(",", get_config('local_learningtools', 'disablemod'));
             if (in_array($PAGE->cm->module, $visiblemods)) {
-                return '';
+                return false;
             }
         }
     }
+    return true;
+}
+
+/**
+ * Display fab button html.
+ * @return string fab button html content.
+ */
+function local_learningtools_get_learningtools_info() {
+    global $PAGE, $SITE, $USER;
+    $content = '';
+    // In drawer mode the launcher is a navbar icon + drawer, so no floating button is rendered.
+    if (local_learningtools_is_drawer_mode()) {
+        return '';
+    }
+    // Visibility of learningtools (scope + disabled modules).
+    if (!local_learningtools_tools_visible_on_page()) {
+        return '';
+    }
+
     $contentinner = '';
     // Get list of ltool sub plugins.
     $subplugins = local_learningtools_get_subplugins();
@@ -342,6 +577,9 @@ function local_learningtools_get_learningtools_info() {
     $stickytools = '';
     if (!empty($subplugins)) {
         foreach ($subplugins as $shortname => $toolobj) {
+            if (!$toolobj->is_available()) {
+                continue;
+            }
             $capability = 'ltool/' . $toolobj->shortname . ':create' . $toolobj->shortname;
             if ($toolobj->contextlevel == 'system') {
                 if (has_capability($capability, $context)) {
@@ -349,11 +587,14 @@ function local_learningtools_get_learningtools_info() {
                         $stickytools .= $toolobj->render_template();
                     } else if (get_config('local_learningtools', 'showactive')) {
                         if (method_exists($toolobj, 'tool_active_condition')) {
-                            if ($toolobj->tool_active_condition()) {
-                                $stickytools .= $toolobj->tool_active_condition();
+                            if ($activecondition = $toolobj->tool_active_condition()) {
+                                $stickytools .= $activecondition;
                             } else {
                                 $contentinner .= $toolobj->render_template();
                             }
+                        } else {
+                            // Tools without an active condition (e.g. Report) are always listed.
+                            $contentinner .= $toolobj->render_template();
                         }
                     } else {
                         $contentinner .= $toolobj->render_template();
@@ -365,8 +606,8 @@ function local_learningtools_get_learningtools_info() {
                 } else if (get_config('local_learningtools', 'showactive')) {
                     $activetool = $toolobj->render_template();
                     if (method_exists($toolobj, 'tool_active_condition')) {
-                        if ($toolobj->tool_active_condition()) {
-                            $stickytools .= $toolobj->tool_active_condition();
+                        if ($activecondition = $toolobj->tool_active_condition()) {
+                            $stickytools .= $activecondition;
                             $activetool = '';
                         }
                     }
@@ -386,14 +627,26 @@ function local_learningtools_get_learningtools_info() {
     }
     $fabbackiconcolor = get_config('local_learningtools', 'fabiconbackcolor');
     $fabiconcolor = get_config('local_learningtools', 'fabiconcolor');
-    $content .= html_writer::start_tag('div', ['class' => 'learningtools-action-info']);
+    $positionclass = local_learningtools_get_fab_container_class(local_learningtools_get_button_position());
+    $content .= html_writer::start_tag('div', ['class' => trim('learningtools-action-info ' . $positionclass)]);
     $content .= html_writer::start_tag('div', ['class' => "floating-button $stickyclass"]);
-    $content .= html_writer::start_tag('div', ['class' => 'list-learningtools']);
+    $content .= html_writer::start_tag('div', ['class' => 'list-learningtools', 'id' => 'learningtools-list']);
     $content .= $contentinner;
     $content .= html_writer::end_tag('div');
-            $content .= html_writer::start_tag('button', ["class" => "btn btn-primary",
-            'id' => 'tool-action-button', 'style' => "background:$fabbackiconcolor;"]);
-    $content .= html_writer::start_tag('i', ['class' => $fabiconclass, 'style' => "color:$fabiconcolor;"]);
+    $content .= html_writer::start_tag('button', [
+        'type' => 'button',
+        'class' => 'btn btn-primary',
+        'id' => 'tool-action-button',
+        'style' => "background:$fabbackiconcolor;",
+        'aria-label' => get_string('learningtools', 'local_learningtools'),
+        'aria-controls' => 'learningtools-list',
+        'aria-expanded' => 'false',
+    ]);
+    $content .= html_writer::start_tag('i', [
+        'class' => $fabiconclass,
+        'style' => "color:$fabiconcolor;",
+        'aria-hidden' => 'true',
+    ]);
     $content .= html_writer::end_tag('i');
     $content .= html_writer::end_tag("button");
         $content .= html_writer::start_tag('div', ['class' => 'sticky-tools-list']);
@@ -437,15 +690,37 @@ function local_learningtools_get_stickytool_status() {
 }
 
 /**
+ * SQL returning the ids of the learners (students) of a course: users enrolled with
+ * local/learningtools:studentcontroller.
+ *
+ * @param int $courseid course id
+ * @return array [sql selecting the column id, params]
+ */
+function local_learningtools_get_students_sql(int $courseid): array {
+    $coursecontext = context_course::instance($courseid);
+    return get_enrolled_sql($coursecontext, 'local/learningtools:studentcontroller');
+}
+
+/**
  * Get the students in course.
  * @param int $courseid course id
- * @return array students user ids.
+ * @return int[] students user ids.
  */
 function local_learningtools_get_students_incourse($courseid) {
     global $DB;
-    $coursecontext = context_course::instance($courseid);
-    $studentids = array_keys(get_enrolled_users($coursecontext, 'local/learningtools:studentcontroller'));
-    return $studentids;
+    [$sql, $params] = local_learningtools_get_students_sql((int) $courseid);
+    return array_map('intval', $DB->get_fieldset_sql($sql, $params));
+}
+
+/**
+ * Whether a user is a learner (student) of a course, as in local_learningtools_get_students_incourse().
+ *
+ * @param int $userid user id
+ * @param int $courseid course id
+ * @return bool
+ */
+function local_learningtools_is_student_incourse(int $userid, int $courseid): bool {
+    return is_enrolled(context_course::instance($courseid), $userid, 'local/learningtools:studentcontroller');
 }
 
 /**
@@ -484,30 +759,6 @@ function local_learningtools_has_viewtool_capability_role($assignedroles, string
 }
 
 /**
- * Get the tool instance view url.
- * @param object $row list of the tool record
- * @return string view html
- */
-function local_learningtools_get_instance_tool_view_url($row) {
-    global $OUTPUT;
-    $data = local_learningtools_check_instanceof_block($row);
-    if (!isset($data->instance)) {
-        return '';
-    }
-    if ($data->instance == 'course') {
-        $courseurl = new moodle_url('/course/view.php', ['id' => $data->courseid]);
-        $viewurl = $OUTPUT->single_button($courseurl, get_string('viewcourse', 'local_learningtools'), 'get');
-    } else if ($data->instance == 'mod') {
-        $pageurl = $row->pageurl;
-        $buttonstr = ($row->itemtype == 'chapter') ? 'viewchapter' : 'viewactivity';
-        $viewurl = $OUTPUT->single_button($pageurl, get_string($buttonstr, 'local_learningtools'), 'get');
-    } else {
-        $viewurl = $OUTPUT->single_button($row->pageurl, get_string('viewpage', 'local_learningtools'), 'get');
-    }
-    return $viewurl;
-}
-
-/**
  * Get the event level course id.
  * @param object $context context object
  * @param int $courseid related course id
@@ -541,6 +792,7 @@ function local_learningtools_add_learningtools_plugin($plugin) {
         $record->sort = $sortval;
         $record->timecreated = time();
         $DB->insert_record('local_learningtools_products', $record);
+        local_learningtools_reset_enabled_tools_cache();
     }
 }
 
@@ -553,6 +805,7 @@ function local_learningtools_delete_ltool_table($plugin) {
     global $DB;
     if ($DB->record_exists('local_learningtools_products', ['shortname' => $plugin])) {
         $DB->delete_records('local_learningtools_products', ['shortname' => $plugin]);
+        local_learningtools_reset_enabled_tools_cache();
     }
 }
 
@@ -568,37 +821,16 @@ function local_learningtools_clean_mod_assign_userlistid($pageurl, $cm) {
         $data->coursemodule = $cm->id;
         $modname = local_learningtools_get_module_name($data, true);
         if ($modname == 'assign') {
-            $parsed = parse_url($pageurl);
-            if (isset($parsed['query'])) {
-                $query = $parsed['query'];
-                parse_str($query, $params);
-                unset($params['useridlistid']);
-            };
-            $url = $parsed['scheme'] . "://" . $parsed['host'] . $parsed['path'];
-            $urlparams = isset($parsed['query']) ? '?' . http_build_query($params, '', '&') : '';
-            $url = $url . $urlparams;
-            return $url;
+            // Keep the port and path of the site url, which the page url must keep to stay a local url.
+            $url = new moodle_url($pageurl);
+            $url->remove_params('useridlistid');
+            return $url->out(false);
         } else {
             return $pageurl;
         }
     } else {
         return $pageurl;
     }
-}
-
-/**
- * Is the event visible?
- *
- * This is used to determine global visibility of an event in all places throughout Moodle.
- *
- * @param calendar_event $event
- * @param int $requestinguserid User id to use for all capability checks, etc. Set to 0 for current user (default).
- * @return bool Returns true if the event is visible to the current user, false otherwise.
- */
-function local_learningtools_core_calendar_is_event_visible($event, $requestinguserid) {
-    global $DB;
-    $userid = $DB->get_field('event', 'userid', ['id' => $event->id]);
-    return ($userid == $requestinguserid) ? true : false;
 }
 
 /**
@@ -636,4 +868,45 @@ function local_learningtools_extend_navigation_course($navigation, $course, $con
             new pix_icon('i/learningtools', get_string('learningtools', 'local_learningtools'))
         );
     }
+}
+
+/**
+ * The classes of a select menu: Bootstrap 4 (Moodle 4.x) needs custom-select, Moodle 5 flags it as deprecated.
+ *
+ * @param bool $small the small variant
+ * @return string
+ */
+function local_learningtools_select_class(bool $small = false): string {
+    global $CFG;
+    $classes = ($CFG->branch < 500) ? ['custom-select', 'form-select'] : ['form-select'];
+    if ($small) {
+        $classes = array_merge($classes, ($CFG->branch < 500) ? ['custom-select-sm', 'form-select-sm'] : ['form-select-sm']);
+    }
+    return implode(' ', $classes);
+}
+
+/**
+ * A short relative time, e.g. "3 days ago".
+ *
+ * @param int $timestamp the time
+ * @param int|null $now the current time (for tests)
+ * @return string
+ */
+function local_learningtools_relative_time(int $timestamp, ?int $now = null): string {
+    $diff = max(0, ($now ?? time()) - $timestamp);
+    $units = [
+        ['seconds' => YEARSECS, 'one' => 'yearago', 'many' => 'yearsago'],
+        ['seconds' => 30 * DAYSECS, 'one' => 'monthago', 'many' => 'monthsago'],
+        ['seconds' => WEEKSECS, 'one' => 'weekago', 'many' => 'weeksago'],
+        ['seconds' => DAYSECS, 'one' => 'dayago', 'many' => 'daysago'],
+        ['seconds' => HOURSECS, 'one' => 'hourago', 'many' => 'hoursago'],
+        ['seconds' => MINSECS, 'one' => 'minuteago', 'many' => 'minutesago'],
+    ];
+    foreach ($units as $unit) {
+        if ($diff >= $unit['seconds']) {
+            $count = (int) floor($diff / $unit['seconds']);
+            return get_string($count == 1 ? $unit['one'] : $unit['many'], 'local_learningtools', $count);
+        }
+    }
+    return get_string($diff == 1 ? 'secondago' : 'secondsago', 'local_learningtools', $diff);
 }

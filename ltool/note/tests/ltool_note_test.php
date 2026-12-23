@@ -21,6 +21,7 @@
  * @copyright bdecent GmbH 2021
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace ltool_note;
 
 /**
@@ -110,8 +111,74 @@ final class ltool_note_test extends \advanced_testcase {
         ];
         $count = ltool_note_get_userpage_countnotes($args);
         $this->assertEquals(2, $count);
-        $notes = local_learningtools_check_instanceof_block((object) $data);
-        $this->assertEquals('course', $notes->instance);
+    }
+
+    /**
+     * Notes are only grouped under day headings when they span more than one day.
+     * @covers ::ltool_note_get_contextuser_notes
+     * @return void
+     */
+    public function test_notes_grouped_only_across_multiple_days(): void {
+        global $DB, $PAGE;
+        $PAGE->set_url('/');
+
+        // Two notes created on the same day must render flat (no date heading).
+        $data = $this->create_note();
+        ltool_note_user_save_notes($this->context->id, $data);
+        ltool_note_user_save_notes($this->context->id, $data);
+        $args = [
+            'contextid' => $data['contextid'],
+            'pagetype' => $data['pagetype'],
+            'user' => $data['user'],
+            'pageurl' => $data['pageurl'],
+        ];
+        $this->assertStringNotContainsString('lt-notes-daylabel', ltool_note_get_contextuser_notes($args));
+
+        // Move one note to the previous day: the notes now span two days and must be grouped.
+        $first = $DB->get_records('ltool_note_data', ['contextid' => $this->context->id], 'id ASC', '*', 0, 1);
+        $first = reset($first);
+        $DB->set_field('ltool_note_data', 'timecreated', $first->timecreated - DAYSECS - 100, ['id' => $first->id]);
+        $html = ltool_note_get_contextuser_notes($args);
+        $this->assertStringContainsString('lt-notes-daylabel', $html);
+        $this->assertStringContainsString(get_string('today', 'calendar'), $html);
+        $this->assertStringContainsString(get_string('yesterday', 'calendar'), $html);
+    }
+
+    /**
+     * The newest two days of notes are open, or more days until five notes show; older days are hidden.
+     * @covers ::ltool_note_get_contextuser_notes
+     * @covers ::ltool_note_day_label
+     * @return void
+     */
+    public function test_older_days_are_hidden(): void {
+        global $DB, $PAGE;
+        $PAGE->set_url('/');
+        $data = $this->create_note();
+        $args = [
+            'contextid' => $data['contextid'],
+            'pagetype' => $data['pagetype'],
+            'pageurl' => $data['pageurl'],
+        ];
+        // One note on each of the last seven days.
+        for ($i = 0; $i < 7; $i++) {
+            ltool_note_user_save_notes($this->context->id, $data);
+        }
+        $ids = array_keys($DB->get_records('ltool_note_data', ['contextid' => $this->context->id], 'id ASC', 'id'));
+        foreach (array_values($ids) as $daysago => $id) {
+            $DB->set_field('ltool_note_data', 'timecreated', time() - $daysago * DAYSECS, ['id' => $id]);
+        }
+        $html = ltool_note_get_contextuser_notes($args);
+        // Five days (five notes) are open, the two oldest are behind the button.
+        $this->assertSame(2, substr_count($html, 'data-region="lt-notes-older"'));
+        $this->assertStringContainsString(get_string('showoldernotes', 'ltool_note', 2), $html);
+
+        // Labels: weekday within a week, then the date.
+        $today = usergetmidnight(time());
+        $this->assertSame(userdate($today - 3 * DAYSECS, '%A'), ltool_note_day_label($today - 3 * DAYSECS, $today));
+        $this->assertSame(
+            userdate($today - 8 * DAYSECS, get_string('strftimedaydate', 'langconfig')),
+            ltool_note_day_label($today - 8 * DAYSECS, $today)
+        );
     }
 
     /**
@@ -123,7 +190,7 @@ final class ltool_note_test extends \advanced_testcase {
     public function test_external_test(): void {
         global $CFG, $DB, $USER;
         $data = $this->create_note();
-        $data = str_replace('amp;', '', http_build_query($data));
+        $data = http_build_query($data, '', '&');
         // Redirect all events. Created event must trigger when the note saved.
         $sink = $this->redirectEvents();
         $notecount = \ltool_note\external::save_usernote($this->context->id, $data);
@@ -154,5 +221,33 @@ final class ltool_note_test extends \advanced_testcase {
         $data['user'] = $USER->id;
         $data['ltnote'] = true;
         return $data;
+    }
+
+    /**
+     * Loading the notes config must not need the page course.
+     *
+     * The user profile page sets no course on $PAGE. Asking the theme for its CSS URLs there made
+     * themes such as Boost Union read $PAGE->category, which throws "Attempt to get the course
+     * category for this page before the course was set".
+     *
+     * @covers ::ltool_note_load_js_config
+     */
+    public function test_load_js_config_without_page_course(): void {
+        global $CFG, $PAGE, $USER;
+        require_once($CFG->dirroot . '/local/learningtools/ltool/note/lib.php');
+
+        // Boost Union is the theme that reported the error; use it when it is installed.
+        if (\core_component::get_component_directory('theme_boost_union')) {
+            $CFG->theme = 'boost_union';
+        }
+
+        $PAGE = new \moodle_page();
+        $PAGE->set_context(\context_user::instance($USER->id));
+        $PAGE->set_url(new \moodle_url('/user/profile.php', ['id' => $USER->id]));
+        $PAGE->set_pagelayout('mypublic');
+
+        ltool_note_load_js_config();
+
+        $this->assertStringContainsString('ltool_note_config', $PAGE->requires->get_end_code());
     }
 }

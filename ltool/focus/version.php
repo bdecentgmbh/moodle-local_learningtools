@@ -25,5 +25,5 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'ltool_focus';
-$plugin->version = 2024120300;
-$plugin->requires = 2020061501;
+$plugin->version = 2026120700;
+$plugin->requires = 2024100700; // Moodle 4.5.

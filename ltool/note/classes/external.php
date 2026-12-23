@@ -22,15 +22,17 @@
  * @category  event
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace ltool_note;
 
-defined('MOODLE_INTERNAL') || die();
-require_once($CFG->libdir . '/externallib.php');
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_value;
 
 /**
  * Define external class.
  */
-class external extends \external_api {
+class external extends external_api {
     /**
      * Parameters defintion to get added user note.
      *
@@ -38,10 +40,10 @@ class external extends \external_api {
      */
     public static function save_usernote_parameters() {
 
-        return new \external_function_parameters(
+        return new external_function_parameters(
             [
-                'contextid' => new \external_value(PARAM_INT, 'The context id for the course'),
-                'formdata' => new \external_value(PARAM_RAW, 'The data from the user notes'),
+                'contextid' => new external_value(PARAM_INT, 'The context id for the course'),
+                'formdata' => new external_value(PARAM_RAW, 'The data from the user notes'),
             ]
         );
     }
@@ -53,26 +55,28 @@ class external extends \external_api {
      * @return int page user notes details.
      */
     public static function save_usernote($contextid, $formdata) {
-        global $CFG, $USER;
+        global $CFG;
         require_once($CFG->dirroot . '/local/learningtools/ltool/note/lib.php');
-        require_login();
         $validparams = self::validate_parameters(
             self::save_usernote_parameters(),
             ['contextid' => $contextid, 'formdata' => $formdata]
         );
-        $context = \context_system::instance();
-        require_capability("ltool/note:createnote", $context);
-        // Parse serialize form data.
-        parse_str($validparams['formdata'], $data);
-        if ($USER->id == $data['user']) {
-            return ltool_note_user_save_notes($validparams['contextid'], $data);
+        // The note is saved in the page context, so the user must have access to it.
+        $context = \context::instance_by_id($validparams['contextid']);
+        self::validate_context($context);
+        require_capability('ltool/note:createnote', $context);
+        if (!ltool_note_is_note_status()) {
+            throw new \moodle_exception('invalidaccess');
         }
+        // Parse serialize form data. The note is always saved for the current user.
+        parse_str($validparams['formdata'], $data);
+        return ltool_note_user_save_notes($context->id, $data);
     }
 
     /**
      * Return parameters define for save notes status.
      */
     public static function save_usernote_returns() {
-        return new \external_value(PARAM_INT, 'Count of Page user notes');
+        return new external_value(PARAM_INT, 'Count of Page user notes');
     }
 }

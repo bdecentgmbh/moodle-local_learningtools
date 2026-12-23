@@ -44,21 +44,35 @@ class ltool_schedule_editbox extends moodleform {
 
         $mform = $this->_form;
         // Title.
-        $mform->addElement('text', 'schedulename', get_string('eventname', 'calendar'), 'size="50"');
+        $mform->addElement('text', 'schedulename', get_string('schedulename', 'ltool_schedule'), 'size="50"');
         $mform->setDefault('schedulename', $pagetitle);
         $mform->addRule('schedulename', get_string('required'), 'required', null, 'client');
         $mform->setType('schedulename', PARAM_TEXT);
+        $mform->addHelpButton('schedulename', 'schedulename', 'ltool_schedule');
 
         // Event time start field.
-        $mform->addElement('date_time_selector', 'scheduletimestart', get_string('date'), ['defaulttime' => time()]);
+        $mform->addElement(
+            'date_time_selector',
+            'scheduletimestart',
+            get_string('scheduletimestart', 'ltool_schedule'),
+            ['defaulttime' => time()]
+        );
+        $mform->addHelpButton('scheduletimestart', 'scheduletimestart', 'ltool_schedule');
 
         // Description.
-        $mform->addElement('textarea', 'scheduledesc', get_string('description'), 'wrap="virtual" rows="8" cols="60"');
+        $mform->addElement(
+            'textarea',
+            'scheduledesc',
+            get_string('scheduledesc', 'ltool_schedule'),
+            'wrap="virtual" rows="8" cols="60"'
+        );
         $mform->setType('scheduledesc', PARAM_TEXT);
+        $mform->addHelpButton('scheduledesc', 'scheduledesc', 'ltool_schedule');
 
         // Duration.
-        $mform->addElement('text', 'scheduleduration', get_string('durationminutes', 'calendar'));
+        $mform->addElement('text', 'scheduleduration', get_string('scheduleduration', 'ltool_schedule'));
         $mform->setType('scheduleduration', PARAM_INT);
+        $mform->addHelpButton('scheduleduration', 'scheduleduration', 'ltool_schedule');
 
         $mform->addElement('hidden', 'user');
         $mform->setDefault('user', $user);
@@ -119,42 +133,69 @@ function ltool_schedule_output_fragment_get_schedule_form($args) {
 }
 
 /**
- * Implemente the calendar event for user event.
+ * Whether the schedule tool is enabled.
  *
- * @param array $args
- * @return void
+ * @return bool
  */
-function ltool_schedule_output_fragment_set_calendar_event($args) {
+function ltool_schedule_is_schedule_status() {
+    global $DB;
+    $record = $DB->get_record('local_learningtools_products', ['shortname' => 'schedule']);
+    return !empty($record->status);
+}
+
+/**
+ * Create a user calendar event from the submitted schedule form (web service ltool_schedule_create_event).
+ *
+ * @param context $context the page context, already validated by the caller
+ * @param string $formdata the serialised schedule form
+ * @return bool whether the event was created (false when the form is invalid)
+ */
+function ltool_schedule_create_event(context $context, string $formdata): bool {
     global $CFG, $USER;
     require_once($CFG->dirroot . '/calendar/lib.php');
-    parse_str($args['formdata'], $formdata);
-    if (!empty($formdata)) {
-        if ($formdata['schedulename']) {
-            // Create a calender event.
-            if (!empty($formdata['scheduledesc'])) {
-                $visitpage = html_writer::link($formdata['pageurl'], get_string('visitpage', 'local_learningtools'));
-                $scheduledesc = $formdata['scheduledesc'] . ' ' . $visitpage;
-            } else {
-                $scheduledesc = '';
-            }
-            $event = new stdClass();
-            $event->type = CALENDAR_EVENT_TYPE_STANDARD;
-            $event->name = $formdata['schedulename'];
-            $event->description = $scheduledesc;
-            $event->format = FORMAT_HTML;
-            $event->groupid = 0;
-            $event->userid = $USER->id;
-            $timestart = $formdata['scheduletimestart'];
-            $event->timestart = make_timestamp(
-                $timestart['year'],
-                $timestart['month'],
-                $timestart['day'],
-                $timestart['hour'],
-                $timestart['minute']
-            );
-            $event->timeduration = !empty($formdata['scheduleduration']) ? $formdata['scheduleduration'] * MINSECS : 0;
-            $event->visible = 1;
-            calendar_event::create($event);
+
+    // The schedule tool is a course tool: check it is enabled and allowed in the page's course.
+    $coursecontext = $context->get_course_context(false);
+    if (!ltool_schedule_is_schedule_status() || !$coursecontext || $coursecontext->instanceid == SITEID) {
+        throw new moodle_exception('invalidaccess');
+    }
+    require_capability('ltool/schedule:createschedule', $coursecontext);
+
+    // Read the data through the form, so its sesskey check and parameter cleaning apply.
+    parse_str($formdata, $formvalues);
+    $customdata = [
+        'user' => $USER->id,
+        'course' => $coursecontext->instanceid,
+        'pageurl' => '',
+        'pagetitle' => '',
+        'cm' => 0,
+    ];
+    $mform = new ltool_schedule_editbox(null, $customdata, 'post', '', null, true, $formvalues);
+    $data = $mform->get_data();
+    if (!$data || trim($data->schedulename) === '') {
+        return false;
+    }
+
+    $scheduledesc = '';
+    if (!empty($data->scheduledesc)) {
+        $scheduledesc = s($data->scheduledesc);
+        $pageurl = local_learningtools_clean_pageurl($data->pageurl ?? '');
+        if ($pageurl !== '') {
+            $scheduledesc .= ' ' . html_writer::link(new moodle_url($pageurl), get_string('visitpage', 'local_learningtools'));
         }
     }
+    $event = new stdClass();
+    $event->type = CALENDAR_EVENT_TYPE_STANDARD;
+    $event->eventtype = 'user';
+    $event->name = $data->schedulename;
+    $event->description = $scheduledesc;
+    $event->format = FORMAT_HTML;
+    $event->courseid = 0;
+    $event->groupid = 0;
+    $event->userid = $USER->id;
+    $event->timestart = $data->scheduletimestart;
+    $event->timeduration = !empty($data->scheduleduration) ? max(0, $data->scheduleduration) * MINSECS : 0;
+    $event->visible = 1;
+    calendar_event::create($event);
+    return true;
 }

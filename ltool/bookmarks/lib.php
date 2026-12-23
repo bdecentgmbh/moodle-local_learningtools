@@ -21,6 +21,7 @@
  * @copyright bdecent GmbH 2021
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 use core_user\output\myprofile\tree;
 
 defined('MOODLE_INTERNAL') || die();
@@ -44,6 +45,10 @@ function ltool_bookmarks_myprofile_navigation(tree $tree, $user, $iscurrentuser,
     $userid = optional_param('id', 0, PARAM_INT);
     if (ltool_bookmarks_is_bookmarks_status()) {
         if ($iscurrentuser) {
+            // The learners' own bookmarks page can be switched off.
+            if (!\local_learningtools\overview::page_enabled('bookmarks')) {
+                return true;
+            }
             if (!empty($course)) {
                 $coursecontext = context_course::instance($course->id);
                 $bookmarksurl = new moodle_url('/local/learningtools/ltool/bookmarks/list.php', ['courseid' => $course->id,
@@ -120,22 +125,23 @@ function ltool_bookmarks_user_save_bookmarks($contextid, $data) {
         }
     }
 
-    $itemtype = isset($data['itemtype']) ? $data['itemtype'] : '';
-    $itemid = isset($data['itemid']) ? $data['itemid'] : 0;
+    // Course, context level and course module come from the context, not from the client.
+    $location = local_learningtools_get_context_location($context);
+    $pageurl = local_learningtools_require_pageurl($data['pageurl'] ?? '');
+    $pagetype = clean_param($data['pagetype'] ?? '', PARAM_ALPHANUMEXT);
+    $itemtype = clean_param($data['itemtype'] ?? '', PARAM_ALPHANUMEXT);
+    $itemid = clean_param($data['itemid'] ?? 0, PARAM_INT);
 
     $sql = "SELECT *
         FROM {ltool_bookmarks_data}
         WHERE " . $DB->sql_compare_text('pageurl', 255) . " = " . $DB->sql_compare_text('?', 255) . "
         AND contextid = ?
         AND userid = ?";
-    $params = [$data['pageurl'], $contextid, $data['user']];
+    $params = [$pageurl, $context->id, $USER->id];
     if ($itemtype == 'chapter') {
         $sql .= " AND itemtype = ? AND itemid = ?";
         $params = array_merge($params, [$itemtype, $itemid]);
-        $chaptertitle = '';
-        if ($chapter = $DB->get_record('cdelement_chapter', ['id' => $itemid])) {
-            $chaptertitle = (!empty($chapter->title) ? $chapter->title : '');
-        }
+        $chaptertitle = local_learningtools_get_chapter_title($itemid, $location->coursemodule);
     } else {
         $sql .= " AND itemtype = ''";
         $chaptertitle = '';
@@ -145,45 +151,36 @@ function ltool_bookmarks_user_save_bookmarks($contextid, $data) {
     if (empty($bookrecord)) {
         $record = new stdclass();
         $record->userid = $USER->id;
-        $record->course = $data['course'];
-        $record->coursemodule = $data['coursemodule'];
-        $record->contextlevel = $data['contextlevel'];
-        $record->contextid = $contextid;
-        if ($record->contextlevel == CONTEXT_MODULE) {
-            $record->coursemodule = local_learningtools_get_coursemodule_id($record);
-        } else {
-            $record->coursemodule = 0;
-        }
-        $record->pagetype = $data['pagetype'];
-        $record->pagetitle = $data['pagetitle'] . " | " . $chaptertitle;
-        $record->pageurl = $data['pageurl'];
+        $record->course = $location->course;
+        $record->coursemodule = $location->coursemodule;
+        $record->contextlevel = $location->contextlevel;
+        $record->contextid = $context->id;
+        $record->pagetype = $pagetype;
+        $record->pagetitle = clean_param($data['pagetitle'] ?? '', PARAM_TEXT) . " | " . $chaptertitle;
+        $record->pageurl = $pageurl;
         $record->timecreated = time();
         $record->itemtype = $itemtype;
         $record->itemid = $itemid;
         $bookmarksrecord = $DB->insert_record('ltool_bookmarks_data', $record);
-        $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $data['course']);
+        $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $location->course);
         // Add event to user create the bookmark.
         $event = \ltool_bookmarks\event\ltbookmarks_created::create([
             'objectid' => $bookmarksrecord,
-            'userid' => $data['user'],
+            'userid' => $USER->id,
             'courseid' => $eventcourseid,
             'context' => $context,
             'other' => [
-                'pagetype' => $data['pagetype'],
+                'pagetype' => $pagetype,
             ],
         ]);
         $event->trigger();
-        if ($itemtype == 'chapter') {
-            $bookmarksmsg = get_string('successchapterbookmarkmessage', 'local_learningtools');
-        } else {
-            $bookmarksmsg = get_string('successbookmarkmessage', 'local_learningtools');
-        }
+        $bookmarksmsg = ltool_bookmarks_saved_message($itemtype == 'chapter', true);
         $bookmarksstatus = !empty($bookmarksrecord) ? true : false;
         $notificationtype = 'success';
     } else {
         $selectdelete = $DB->sql_compare_text('pageurl', 255) . " = " . $DB->sql_compare_text('?', 255) .
             " AND contextid = ? AND userid = ?";
-        $deletedparams = [$data['pageurl'], $contextid, $data['user']];
+        $deletedparams = [$pageurl, $context->id, $USER->id];
         if ($itemtype == 'chapter') {
             $selectdelete .= " AND itemtype = ? AND itemid = ?";
             $deletedparams = array_merge($deletedparams, [$itemtype, $itemid]);
@@ -194,25 +191,21 @@ function ltool_bookmarks_user_save_bookmarks($contextid, $data) {
 
         // Add event to user delete the bookmark.
         $relateduserid = ($bookrecord->userid != $USER->id) ? $USER->id : 0;
-        $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $data['course']);
+        $eventcourseid = local_learningtools_get_eventlevel_courseid($context, $location->course);
         $event = \ltool_bookmarks\event\ltbookmarks_deleted::create([
             'objectid' => $bookrecord->id,
-            'userid' => $data['user'],
+            'userid' => $USER->id,
             'courseid' => $eventcourseid,
             'context' => $context,
             'relateduserid' => $relateduserid,
             'other' => [
-                'pagetype' => $data['pagetype'],
+                'pagetype' => $pagetype,
             ],
         ]);
 
         $event->trigger();
         $bookmarksstatus = false;
-        if ($itemtype == 'chapter') {
-            $bookmarksmsg = get_string('removechapterbookmarkmessage', 'local_learningtools');
-        } else {
-            $bookmarksmsg = get_string('removebookmarkmessage', 'local_learningtools');
-        }
+        $bookmarksmsg = ltool_bookmarks_saved_message($itemtype == 'chapter', false);
         $notificationtype = 'info';
     }
     return ['bookmarksstatus' => $bookmarksstatus, 'bookmarksmsg' => $bookmarksmsg, 'notificationtype' => $notificationtype];
@@ -328,12 +321,22 @@ function ltool_bookmarks_delete_module_bookmarks($module) {
 }
 
 /**
- * Get the bookmarks course module include with section.
- * @param object $data instance of the page.
- * @return string instance of coursemodule name.
+ * The message after a bookmark is added or removed.
+ *
+ * It only points to the bookmarks page (Profile > Learning Tools > Bookmarks) when that page is enabled.
+ *
+ * @param bool $chapter whether a Content Designer chapter was bookmarked
+ * @param bool $added added or removed
+ * @return string
  */
-function ltool_bookmarks_get_bookmarks_module_coursesection($data) {
-    $coursename = local_learningtools_get_course_name($data->courseid);
-    $section = local_learningtools_get_mod_section($data->courseid, $data->coursemodule);
-    return $coursename . ' / ' . $section;
+function ltool_bookmarks_saved_message(bool $chapter, bool $added): string {
+    // Strings used: successbookmarkmessage, successchapterbookmarkmessage, removebookmarkmessage,
+    // removechapterbookmarkmessage (local_learningtools); bookmarkadded, bookmarkremoved, chapterbookmarkadded,
+    // chapterbookmarkremoved (ltool_bookmarks).
+    if (\local_learningtools\overview::page_enabled('bookmarks')) {
+        $identifier = ($added ? 'success' : 'remove') . ($chapter ? 'chapter' : '') . 'bookmarkmessage';
+        return get_string($identifier, 'local_learningtools');
+    }
+    $identifier = ($chapter ? 'chapterbookmark' : 'bookmark') . ($added ? 'added' : 'removed');
+    return get_string($identifier, 'ltool_bookmarks');
 }

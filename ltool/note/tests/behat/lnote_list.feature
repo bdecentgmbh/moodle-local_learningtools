@@ -28,49 +28,48 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I log in as "student1"
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Test note 1"
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
     And I am on the "Course 1" course page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Course Test note 1"
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
     And I am on the "Course 1 > Section 1" "course > section" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Section Test note 1"
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
     And I am on the "Course 1 > Section 2" "course > section" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Section Test note 2"
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
     And I am on the "PageName1" "page activity" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Module Test note 1"
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
 
   @javascript
   Scenario: Access Notes Listing from Learning Tools Navigation.
     Given I am on the "Course 1" course page logged in as student1
-    And I click on "More" "link" in the ".secondary-navigation" "css_element"
-    And I click on "Notes" "link" in the ".secondary-navigation" "css_element"
+    And I navigate to "Notes" in current page administration
     And I should see "Module Test note 1" in the ".note-card:nth-child(1) .note-content p" "css_element"
     And I should see "Module: Page" in the ".note-card:nth-child(1) .note-context span" "css_element"
     And I should see "PageName1" in the ".note-card:nth-child(1) .note-title span" "css_element"
@@ -82,25 +81,24 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
   Scenario: Notes Listing page actions.
     # Edit the notes on the listing page.
     Given I am on the "Course 1" course page logged in as student1
-    And I click on "More" "link" in the ".secondary-navigation" "css_element"
-    And I click on "Notes" "link" in the ".secondary-navigation" "css_element"
+    And I navigate to "Notes" in current page administration
     And I should see "Module Test note 1" in the ".note-card:nth-child(1) .note-content p" "css_element"
     And I should see "Module: Page" in the ".note-card:nth-child(1) .note-context span" "css_element"
     And I should see "PageName1" in the ".note-card:nth-child(1) .note-title span" "css_element"
     And I click on " .note-card:nth-child(1) .note-actions button" "css_element"
     And I click on "Edit" "link" in the ".note-card:nth-child(1) .note-actions .dropdown-menu" "css_element"
-    And I set the field "noteeditor[text]" to "Module Test note 1 is edited"
-    And I press "Save changes"
+    And I set the field "Note" to "Module Test note 1 is edited"
+    And I click on "Save changes" "button" in the "Edit note" "dialogue"
     And I should see "Module Test note 1 is edited" in the " .note-card:nth-child(1) .note-content p" "css_element"
     # Delete the notes on the listing page.
     And I click on " .note-card:nth-child(1) .note-actions button" "css_element"
     And I click on "Delete" "link" in the " .note-card:nth-child(1) .note-actions .dropdown-menu" "css_element"
     And "Confirm" "dialogue" should be visible
-    Then I should see "Are you absolutely sure you want to completely delete the Note, including their Note and data?"
+    Then I should see "Are you sure you want to permanently delete this note?"
     And "Delete" "button" should exist in the "Confirm" "dialogue"
     When I click on "Delete" "button" in the "Confirm" "dialogue"
     And I wait until the page is ready
-    Then I should see "Successfully deleted"
+    Then I should see "Note deleted"
     And I should not see "Module Test note 1 is edited"
     # View the notes on the listing page.
     And I click on ".note-card:nth-child(1) .note-actions button" "css_element"
@@ -108,7 +106,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I should see "New section"
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I should see "Section Test note 2" in the ".modal-body .card-body:nth-of-type(1)" "css_element"
 
@@ -118,20 +116,19 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I am on the "Course 1 > Section 1" "course > section" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Section Test note 3"
     And I press "Save changes"
     And I am on the "Course 1 > Section 3" "course > section" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Section Test note 4"
     And I press "Save changes"
     And I am on the "Course 1" course page
-    And I click on "More" "link" in the ".secondary-navigation" "css_element"
-    And I click on "Notes" "link" in the ".secondary-navigation" "css_element"
+    And I navigate to "Notes" in current page administration
     And I should see "Section" in the ".ltnote-sectionfilter label" "css_element"
     When I select "Section 3" from the "section-filter" singleselect
     And I should see "Section Test note 4" in the ".note-card:nth-child(1) .note-content p" "css_element"
@@ -148,22 +145,21 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I am on the "Quiz1" "quiz activity" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Quiz module Test note 1"
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
     When I am on the "Assign1" "assign activity" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Assignment module Test note 1"
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
     And I am on the "Course 1" course page
-    And I click on "More" "link" in the ".secondary-navigation" "css_element"
-    And I click on "Notes" "link" in the ".secondary-navigation" "css_element"
+    And I navigate to "Notes" in current page administration
     And I should see "Activity" in the ".ltnote-activityfilter label" "css_element"
     When I select "PageName1" from the "activity-filter" singleselect
     And I should see "Module Test note 1" in the ".note-card:nth-child(1) .note-content p" "css_element"
@@ -173,7 +169,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     When I select "Assign1" from the "activity-filter" singleselect
     And I should see "Assignment module Test note 1" in the ".note-card:nth-child(1) .note-content p" "css_element"
     And I should not see "Quiz module Test note 1"
-    When I select "All Activities" from the "activity-filter" singleselect
+    When I select "All activities" from the "activity-filter" singleselect
     And I should see "Assignment module Test note 1" in the ".note-card:nth-child(1) .note-content p" "css_element"
     And I should see "Quiz module Test note 1" in the ".note-card:nth-child(2) .note-content p" "css_element"
     And I should see "Module Test note 1" in the ".note-card:nth-child(3) .note-content p" "css_element"
@@ -182,8 +178,7 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
   @javascript
   Scenario: Notes search check.
     Given I am on the "Course 1" course page logged in as student1
-    And I click on "More" "link" in the ".secondary-navigation" "css_element"
-    And I click on "Notes" "link" in the ".secondary-navigation" "css_element"
+    And I navigate to "Notes" in current page administration
     # Activity type based search.
     When I set the field "Search my notes" to "page"
     And I should see "Module Test note 1" in the ".note-card:nth-child(1) .note-content p" "css_element"
@@ -192,13 +187,12 @@ Feature: Check the Note ltool listing and notes add/edit delete and list viewes.
     And I am on the "Quiz1" "quiz activity" page
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Quiz module Test note 1"
     And I press "Save changes"
     And I am on the "Course 1" course page
-    And I click on "More" "link" in the ".secondary-navigation" "css_element"
-    And I click on "Notes" "link" in the ".secondary-navigation" "css_element"
+    And I navigate to "Notes" in current page administration
     # Activity name based search.
     When I set the field "Search my notes" to "Quiz1"
     And I should see "Quiz module Test note 1" in the ".note-card:nth-child(1) .note-content p" "css_element"

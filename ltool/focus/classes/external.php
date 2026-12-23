@@ -22,16 +22,17 @@
  * @category  event
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace ltool_focus;
 
-defined('MOODLE_INTERNAL') || die();
-
-require_once($CFG->libdir . '/externallib.php');
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_value;
 
 /**
  * define external class.
  */
-class external extends \external_api {
+class external extends external_api {
     /**
      * Parameters defintion to preference of focus mode.
      *
@@ -39,9 +40,9 @@ class external extends \external_api {
      */
     public static function save_userfocusmode_parameters() {
 
-        return new \external_function_parameters(
+        return new external_function_parameters(
             [
-                'status' => new \external_value(PARAM_INT, 'The user focus mode status'),
+                'status' => new external_value(PARAM_INT, 'The user focus mode status'),
             ]
         );
     }
@@ -53,15 +54,15 @@ class external extends \external_api {
      */
     public static function save_userfocusmode($status) {
         global $SESSION;
-        require_login();
-        $context = \context_system::instance();
-        require_capability('ltool/focus:createfocus', $context);
         $params = self::validate_parameters(
             self::save_userfocusmode_parameters(),
             ['status' => $status]
         );
+        $context = \context_system::instance();
+        self::validate_context($context);
+        require_capability('ltool/focus:createfocus', $context);
         $SESSION->focusmode = $params['status'];
-        // Track the sesskey that enabled focus mode so ltool_focus_focusmode_actions() can tell a
+        // Track the sesskey that enabled focus mode so \ltool_focus\focus::is_active() can tell a
         // genuine in-session focus state from stale session data left over after a new login.
         if ($params['status']) {
             $SESSION->focussesskey = sesskey();
@@ -75,6 +76,6 @@ class external extends \external_api {
      * Return parameters define for preference of focus mode status.
      */
     public static function save_userfocusmode_returns() {
-        return new \external_value(PARAM_BOOL, 'save focus status');
+        return new external_value(PARAM_BOOL, 'save focus status');
     }
 }

@@ -21,6 +21,7 @@
  * @copyright bdecent GmbH 2021
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace local_learningtools;
 
 /**
@@ -89,25 +90,6 @@ final class local_learningtools_test extends \advanced_testcase {
         $this->assertEquals($this->mod->name, $modulename);
         $modulename = local_learningtools_get_module_name($params, true);
         $this->assertEquals('page', $modulename);
-    }
-
-    /**
-     * Test function local_learningtools_get_courses_name which returns list of course names from list of course ids.
-     * @covers ::local_learningtools_get_courses_name
-     * @return void
-     */
-    public function test_local_learningtools_get_courses_name(): void {
-        // Create multiple courses.
-        foreach (range(0, 3) as $count) {
-            $course  = $this->generator->create_course();
-            $courseids[] = $course->id;
-            $courses[$course->id] = $course;
-        }
-
-        $courseinfo = local_learningtools_get_courses_name($courseids);
-        foreach ($courseinfo as $courseid => $coursename) {
-            $this->assertEquals($courses[$courseid]->fullname, $coursename);
-        }
     }
 
     /**

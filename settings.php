@@ -44,6 +44,41 @@ if ($hassiteconfig) {
             0
         ));
 
+        // Position of the learning tools launcher (floating button or navbar drawer).
+        $name = "local_learningtools/buttonposition";
+        $title = get_string('buttonposition', 'local_learningtools');
+        $desc = get_string('buttonposition_desc', 'local_learningtools');
+        $choices = [
+            'bottomright' => get_string('buttonposition:bottomright', 'local_learningtools'),
+            'bottomleft' => get_string('buttonposition:bottomleft', 'local_learningtools'),
+            'drawer' => get_string('buttonposition:drawer', 'local_learningtools'),
+        ];
+        $setting = new admin_setting_configselect($name, $title, $desc, 'bottomright', $choices);
+        $page->add($setting);
+
+        // How the tools are labelled in the drawer.
+        $setting = new admin_setting_configselect(
+            'local_learningtools/drawerlabels',
+            get_string('drawerlabels', 'local_learningtools'),
+            get_string('drawerlabels_desc', 'local_learningtools'),
+            'icontext',
+            [
+                'icontext' => get_string('drawerlabels:icontext', 'local_learningtools'),
+                'icon' => get_string('drawerlabels:icon', 'local_learningtools'),
+                'text' => get_string('drawerlabels:text', 'local_learningtools'),
+            ]
+        );
+        $page->add($setting);
+
+        // Automatically save notes (drawer): no save button, saves on blur / drawer close.
+        $setting = new admin_setting_configcheckbox(
+            'local_learningtools/autosavenotes',
+            get_string('autosavenotes', 'local_learningtools'),
+            get_string('autosavenotes_desc', 'local_learningtools'),
+            0
+        );
+        $page->add($setting);
+
         // Visiability of fab button.
         $name = "local_learningtools/fabbuttonvisible";
         $title = get_string('visiblelearningtools', 'local_learningtools');
@@ -57,19 +92,14 @@ if ($hassiteconfig) {
         $setting = new admin_setting_configselect($name, $title, $desc, 'all', $choices);
         $page->add($setting);
 
-        // Define show when active.
-        $name = "local_learningtools/showactive";
-        $title = get_string('alwaysactive', 'local_learningtools');
-        $default = 0;
-        $setting = new admin_setting_configcheckbox($name, $title, '', $default);
-        $page->add($setting);
-
         // Select categories.
         $categories = \core_course_category::make_categories_list();
         $name = "local_learningtools/visiblecategories";
         $title = get_string('visiblecategories', 'local_learningtools');
-        $setting = new admin_setting_configmultiselect($name, $title, '', null, $categories);
+        $desc = get_string('visiblecategories_desc', 'local_learningtools');
+        $setting = new admin_setting_configmultiselect($name, $title, $desc, [], $categories);
         $page->add($setting);
+        $page->hide_if('local_learningtools/visiblecategories', 'local_learningtools/fabbuttonvisible', 'neq', 'specificcate');
 
         // Disable specific activity types.
         $modules = $DB->get_records_menu('modules', ['visible' => 1], '', 'id,name');
@@ -78,22 +108,33 @@ if ($hassiteconfig) {
         if (!empty($modules)) {
             $name = "local_learningtools/disablemod";
             $title = get_string('disablemodules', 'local_learningtools');
-            $setting = new admin_setting_configmultiselect($name, $title, '', null, $modules);
+            $desc = get_string('disablemodules_desc', 'local_learningtools');
+            $setting = new admin_setting_configmultiselect($name, $title, $desc, [], $modules);
             $page->add($setting);
         }
+
+        // Define show when active.
+        $name = "local_learningtools/showactive";
+        $title = get_string('alwaysactive', 'local_learningtools');
+        $desc = get_string('alwaysactive_desc', 'local_learningtools');
+        $default = 0;
+        $setting = new admin_setting_configcheckbox($name, $title, $desc, $default);
+        $page->add($setting);
 
         // Fab button icon background color.
         $name = "local_learningtools/fabiconbackcolor";
         $title = get_string('fabiconbackcolor', 'local_learningtools');
+        $desc = get_string('fabiconbackcolor_desc', 'local_learningtools');
         $default = "#0f6fc5";
-        $setting = new admin_setting_configcolourpicker($name, $title, '', $default);
+        $setting = new admin_setting_configcolourpicker($name, $title, $desc, $default);
         $page->add($setting);
 
         // Fab button icon color.
         $name = "local_learningtools/fabiconcolor";
         $title = get_string('fabiconcolor', 'local_learningtools');
+        $desc = get_string('fabiconcolor_desc', 'local_learningtools');
         $default = "#fff";
-        $setting = new admin_setting_configcolourpicker($name, $title, '', $default);
+        $setting = new admin_setting_configcolourpicker($name, $title, $desc, $default);
         $page->add($setting);
         $page->add(new admin_setting_heading(
             'learningtoolsusermenu',

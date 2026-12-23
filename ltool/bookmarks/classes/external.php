@@ -22,16 +22,18 @@
  * @category  event
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace ltool_bookmarks;
 
-defined('MOODLE_INTERNAL') || die();
-
-require_once($CFG->libdir . '/externallib.php');
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_single_structure;
+use core_external\external_value;
 
 /**
  * define external class.
  */
-class external extends \external_api {
+class external extends external_api {
     /**
      * Parameters defintion to get added user bookmarks.
      *
@@ -39,10 +41,10 @@ class external extends \external_api {
      */
     public static function save_userbookmarks_parameters() {
 
-        return new \external_function_parameters(
+        return new external_function_parameters(
             [
-                'contextid' => new \external_value(PARAM_INT, 'The context id for the course'),
-                'formdata' => new \external_value(PARAM_RAW, 'The data from the user bookmarks'),
+                'contextid' => new external_value(PARAM_INT, 'The context id for the course'),
+                'formdata' => new external_value(PARAM_RAW, 'The data from the user bookmarks'),
             ]
         );
     }
@@ -54,21 +56,22 @@ class external extends \external_api {
      * @return array Bookmarks save info details.
      */
     public static function save_userbookmarks($contextid, $formdata) {
-        global $CFG, $USER;
-        require_login();
+        global $CFG;
         require_once($CFG->dirroot . '/local/learningtools/ltool/bookmarks/lib.php');
-        $context = \context_system::instance();
-        require_capability('ltool/bookmarks:createbookmarks', $context);
         $params = self::validate_parameters(
             self::save_userbookmarks_parameters(),
             ['contextid' => $contextid, 'formdata' => $formdata]
         );
-        // Parse serialize form data.
-        $data = json_decode($params['formdata']);
-        $data = (array) $data;
-        if ($USER->id == $data['user']) {
-            return ltool_bookmarks_user_save_bookmarks($params['contextid'], $data);
+        // The bookmark is saved in the page context, so the user must have access to it.
+        $context = \context::instance_by_id($params['contextid']);
+        self::validate_context($context);
+        require_capability('ltool/bookmarks:createbookmarks', $context);
+        if (!ltool_bookmarks_is_bookmarks_status()) {
+            throw new \moodle_exception('invalidaccess');
         }
+        // Parse serialize form data. The bookmark is always saved for the current user.
+        $data = (array) json_decode($params['formdata']);
+        return ltool_bookmarks_user_save_bookmarks($context->id, $data);
     }
 
     /**
@@ -76,11 +79,11 @@ class external extends \external_api {
      */
     public static function save_userbookmarks_returns() {
 
-        return new \external_single_structure(
+        return new external_single_structure(
             [
-                'bookmarksstatus' => new \external_value(PARAM_BOOL, 'save bookmarks status'),
-                'bookmarksmsg' => new \external_value(PARAM_TEXT, 'bookmarks message'),
-                'notificationtype' => new \external_value(PARAM_TEXT, 'Notification type'),
+                'bookmarksstatus' => new external_value(PARAM_BOOL, 'save bookmarks status'),
+                'bookmarksmsg' => new external_value(PARAM_TEXT, 'bookmarks message'),
+                'notificationtype' => new external_value(PARAM_TEXT, 'Notification type'),
             ]
         );
     }

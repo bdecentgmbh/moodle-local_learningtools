@@ -119,6 +119,7 @@ class general_action_bar {
             'viewpageurl' => $viewpageurl->out(false),
             'sections' => !empty($sections) ? $sections : [],
             'activities' => !empty($activities) ? $activities : [],
+            'selectclass' => local_learningtools_select_class(true),
         ];
 
         return [
@@ -176,28 +177,27 @@ class general_action_bar {
         }
 
         $selectmenu = new select_menu('learningtoolsselect', $menus, $this->activeurl->out(false));
-        $selectmenu->set_label(get_string('learningtools', 'local_learningtools'), ['class' => 'sr-only']);
+        $selectmenu->set_label(get_string('learningtools', 'local_learningtools'), ['class' => 'sr-only visually-hidden']);
 
         return $selectmenu;
     }
 
     /**
-     * Get the related sections.
+     * Get the sections the user has notes on, limited to sections visible to the user.
      *
      * @return array
      */
     public function get_sections() {
         global $USER, $DB;
         $course = get_course($this->courseid);
+        $modinfo = get_fast_modinfo($course);
         $data = [];
 
-        $sql = "SELECT n.*, cm.id as cmid, m.name as modulename
-                FROM {ltool_note_data} n
-                LEFT JOIN {course_modules} cm ON cm.id = n.coursemodule
-                LEFT JOIN {modules} m ON m.id = cm.module
-                WHERE n.course = :courseid AND n.pagetype = :pagetype
-                AND n.userid = :userid
-                ORDER BY n.timecreated DESC";
+        $sql = "SELECT n.id, n.pageurl
+                  FROM {ltool_note_data} n
+                 WHERE n.course = :courseid AND n.pagetype = :pagetype
+                       AND n.userid = :userid
+              ORDER BY n.timecreated DESC";
         $params = [
             'courseid' => $this->courseid,
             'userid' => $USER->id,
@@ -207,79 +207,61 @@ class general_action_bar {
         $notes = $DB->get_records_sql($sql, $params);
 
         foreach ($notes as $note) {
-            $sectionurl = new \moodle_url($note->pageurl);
-            $sectionid = $sectionurl->get_param('id');
-
-            if (!isset($data[$sectionid])) {
-                $section = $DB->get_record('course_sections', ['course' => $this->courseid, 'id' => $sectionid]);
-                if ($section) {
-                    $sectionname = $section->name ?: (
-                        $section->section == 0
-                            ? get_string('general')
-                            : get_string('section', 'local_learningtools') . ' ' . $section->section
-                    );
-
-                    $filterurl = new \moodle_url('/local/learningtools/ltool/note/view.php', [
-                        'id' => $this->courseid,
-                        'sectionid' => $section->id,
-                        'filter' => 'section',
-                    ]);
-
-                    $data[$sectionid] = [
-                        'sectionname' => $sectionname,
-                        'sectionid' => $section->id,
-                        'filterurl' => $filterurl->out(false),
-                        'selected' => ($section->id == $this->sectionid) ? "selected" : "",
-                    ];
-                }
+            $sectionid = (int) (new \moodle_url($note->pageurl))->get_param('id');
+            if (!$sectionid || isset($data[$sectionid])) {
+                continue;
             }
+            $section = $modinfo->get_section_info_by_id($sectionid);
+            if (!$section || !$section->uservisible) {
+                continue;
+            }
+            $filterurl = new \moodle_url('/local/learningtools/ltool/note/view.php', [
+                'id' => $this->courseid,
+                'sectionid' => $section->id,
+                'filter' => 'section',
+            ]);
+            // Unnamed sections are numbered: the course format calls all of them "New section", which can't be told apart.
+            if ((string) $section->name === '' && $section->section) {
+                $sectionname = get_string('section', 'local_learningtools') . ' ' . $section->section;
+            } else {
+                $sectionname = get_section_name($course, $section);
+            }
+            $data[$sectionid] = [
+                'sectionname' => $sectionname,
+                'sectionid' => $section->id,
+                'filterurl' => $filterurl->out(false),
+                'selected' => ($section->id == $this->sectionid) ? "selected" : "",
+            ];
         }
 
         return array_values($data); // Re-index to return a clean list.
     }
 
     /**
-     * Gets the activity selected record.
+     * Gets the activities of the course for the activity filter, limited to activities visible to the user.
+     *
      * @return array course activity selector records.
      */
     public function get_activities() {
-        global $DB, $USER;
-
-        $sql = "SELECT cm.id as coursemodule, cm.course, m.name as modname
-            FROM {course_modules} cm
-            JOIN {modules} m ON m.id = cm.module
-            WHERE cm.deletioninprogress = 0 AND cm.course = :course";
-
-        $params = [
-            'course' => $this->courseid,
-            'userid' => $USER->id,
-        ];
-
-        if (!empty($this->sectionid)) {
-            $sql .= " AND cm.section = :sectionid";
-            $params['sectionid'] = $this->sectionid;
-        }
-
-        $sql .= " ORDER BY cm.id, cm.course";
-
-        $records = $DB->get_records_sql($sql, $params);
+        $modinfo = get_fast_modinfo($this->courseid);
         $data = [];
-
-        if (!empty($records)) {
-            foreach ($records as $record) {
-                $record->courseid = $record->course;
-                $list['mod'] = local_learningtools_get_module_name($record);
-                $filterurl = new moodle_url('/local/learningtools/ltool/note/view.php', ['id' => $this->courseid,
-                        'activity' => $record->coursemodule,
-                        'filter' => 'activity']);
-                $list['filterurl'] = $filterurl->out(false);
-                if ($record->coursemodule == $this->activity) {
-                    $list['selected'] = "selected";
-                } else {
-                    $list['selected'] = "";
-                }
-                $data[] = $list;
+        foreach ($modinfo->get_cms() as $cm) {
+            if (!$cm->uservisible || $cm->deletioninprogress) {
+                continue;
             }
+            if (!empty($this->sectionid) && $cm->section != $this->sectionid) {
+                continue;
+            }
+            $filterurl = new moodle_url('/local/learningtools/ltool/note/view.php', [
+                'id' => $this->courseid,
+                'activity' => $cm->id,
+                'filter' => 'activity',
+            ]);
+            $data[] = [
+                'mod' => $cm->get_formatted_name(),
+                'filterurl' => $filterurl->out(false),
+                'selected' => ($cm->id == $this->activity) ? "selected" : "",
+            ];
         }
         return $data;
     }

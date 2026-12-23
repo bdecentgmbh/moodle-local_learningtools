@@ -24,6 +24,7 @@
  */
 
 namespace ltool_note\event;
+
 /**
  * Notes tool call to create the notes event.
  */
@@ -33,7 +34,7 @@ class ltnote_created extends \core\event\base {
      */
     protected function init() {
         $this->data['objecttable'] = 'ltool_note_data';
-        $this->data['crud'] = 'r';
+        $this->data['crud'] = 'c';
         $this->data['edulevel'] = self::LEVEL_OTHER;
     }
 

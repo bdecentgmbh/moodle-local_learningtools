@@ -23,19 +23,19 @@ Feature: Check the Note ltool add/edit delete and list viewes.
     Given I log in as "student1"
     And I click on FAB button
     And I click on "#ltnoteinfo" "css_element"
-    And ".modal-title" "css_element" should be visible
+    And the notes dialog is ready
     And I should see "Take notes" in the ".modal-title" "css_element"
     And I set the field "ltnoteeditor" to "Test note 1"
     # And I set the following fields to these values:
     # | ltnoteeditor | Test note 1 |
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
     And I should see "1" in the "#ltnote-action" "css_element"
     Then I click on "#ltnoteinfo" "css_element"
     And I should see "Test note 1" in the ".list-context-existnotes" "css_element"
     And I set the field "ltnoteeditor" to "Test note 1"
     And I press "Save changes"
-    Then I should see "Notes added successfully"
+    Then I should see "Note added."
     And I should see "2" in the "#ltnote-action" "css_element"
     Then I click on "#ltnoteinfo" "css_element"
 
@@ -53,8 +53,11 @@ Feature: Check the Note ltool add/edit delete and list viewes.
     And I set the field "ltnoteeditor" to "Test note 2"
     And I press "Save changes"
     Then I follow "Profile" in the user menu
-    And I click on "Notes" "link"
-    # Then I click on "#notessorttype" "css_element"
-    Then I should see "Test note 1"
+    And I click on "Notes" "link" in the "//section[contains(@class, 'node_category')][.//h3[contains(., 'Learning Tools')]]" "xpath_element"
+    Then I should see "My notes" in the "#page-header" "css_element"
+    And I should see "Test note 1"
     And I should see "Test note 2"
-    When I click on "#notessorttype" "css_element"
+    And I should see "2 notes"
+    And "Test note 2" "text" should appear before "Test note 1" "text"
+    When I set the field "Sort by" to "Oldest first"
+    Then "Test note 1" "text" should appear before "Test note 2" "text"

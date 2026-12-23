@@ -21,8 +21,9 @@
  * @copyright bdecent GmbH 2021
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'ltool_note';
-$plugin->version = 2025061801;
-$plugin->requires = 2020061501;
+$plugin->version = 2026120700;
+$plugin->requires = 2024100700; // Moodle 4.5.

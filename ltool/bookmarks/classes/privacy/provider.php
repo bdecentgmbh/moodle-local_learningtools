@@ -21,6 +21,7 @@
  * @copyright bdecent GmbH 2021
  * @license   http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
 namespace ltool_bookmarks\privacy;
 
 use context;
@@ -32,13 +33,15 @@ use core_privacy\local\request\approved_contextlist;
 use core_privacy\local\request\helper;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\writer;
+
 /**
  * The ltool_note modules data export and deletion options.
  */
 class provider implements
     \core_privacy\local\metadata\provider,
     \core_privacy\local\request\core_userlist_provider,
-    \core_privacy\local\request\plugin\provider {
+    \core_privacy\local\request\plugin\provider,
+    \core_privacy\local\request\user_preference_provider {
     /**
      * List of summary for the stored data.
      *
@@ -57,9 +60,11 @@ class provider implements
             'pageurl' => 'privacy:metadata:bookmarks:pageurl',
             'itemtype' => 'privacy:metadata:bookmarks:itemtype',
             'itemid' => 'privacy:metadata:bookmarks:itemid',
+            'timecreated' => 'privacy:metadata:bookmarks:timecreated',
             'timemodified' => 'privacy:metadata:bookmarks:timemodified',
         ];
         $collection->add_database_table('ltool_bookmarks_data', $bookmarksmetadata, 'privacy:metadata:bookmarksmetadata');
+        $collection->add_user_preference('ltool_bookmarks_sort', 'privacy:metadata:preference:sort');
 
         return $collection;
     }
@@ -220,6 +225,25 @@ class provider implements
                 [get_string('privacybookmarks', 'ltool_bookmarks') . ' ' . $user->id],
                 $contextdata
             );
+        }
+    }
+
+    /**
+     * Export the user's choice of sort order on the bookmarks page.
+     *
+     * @param int $userid
+     */
+    public static function export_user_preferences(int $userid) {
+        foreach (['sort'] as $name) {
+            $value = get_user_preferences('ltool_bookmarks_' . $name, null, $userid);
+            if ($value !== null) {
+                writer::export_user_preference(
+                    'ltool_bookmarks',
+                    'ltool_bookmarks_' . $name,
+                    $value,
+                    get_string('privacy:metadata:preference:' . $name, 'ltool_bookmarks')
+                );
+            }
         }
     }
 }

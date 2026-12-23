@@ -21,52 +21,52 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-define(['jquery'], ($) => {
+define([], () => {
   /**
    * Initialize print functionality
    */
   function init() {
     // Print button functionality
-    const printBtn = document.getElementById("print-notes-btn")
+    const printBtn = document.getElementById("print-notes-btn");
     if (printBtn) {
       printBtn.addEventListener("click", (e) => {
-        e.preventDefault()
-        window.print()
-      })
+        e.preventDefault();
+        window.print();
+      });
     }
 
     // Return button functionality
-    const returnBtn = document.getElementById("return-notes-btn")
+    const returnBtn = document.getElementById("return-notes-btn");
     if (returnBtn) {
       returnBtn.addEventListener("click", (e) => {
-        e.preventDefault()
-        window.close()
-      })
+        e.preventDefault();
+        window.close();
+      });
     }
 
     // Keyboard shortcuts
     document.addEventListener("keydown", (e) => {
       // Ctrl+P for print
       if (e.ctrlKey && e.key === "p") {
-        e.preventDefault()
-        window.print()
+        e.preventDefault();
+        window.print();
       }
       // Escape to close
       if (e.key === "Escape") {
-        e.preventDefault()
-        window.close()
+        e.preventDefault();
+        window.close();
       }
-    })
+    });
 
     // Auto-expand all accordions for print
-    const collapseElements = document.querySelectorAll(".collapse")
+    const collapseElements = document.querySelectorAll(".collapse");
     collapseElements.forEach((element) => {
-      element.classList.add("show")
-    })
+      element.classList.add("show");
+    });
 
   }
 
   return {
     init: init,
-  }
-})
+  };
+});

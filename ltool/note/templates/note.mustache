@@ -22,6 +22,7 @@
         "reactionurl_dislike" : "http://moodleurl/local/learningtools/ltool/note/lib.php",
         "ltnote" : 1,
         "notehovername" : "Note",
+        "icon" : "fa fa-pencil",
         "pagenotes" : 2,
         "iconbackcolor" : "black",
         "iconcolor": "red"
@@ -30,11 +31,13 @@
 {{! Note list info block }}
 {{#ltnote}}
     <div class="ltnoteinfo" id="ltnoteinfo">
-        <button type="submit" id="ltnote-action" data-hovercolor="{{iconbackcolor}}"
-        data-fontcolor="{{iconcolor}}" style="background:{{iconbackcolor}};">
-            <i class="{{icon}}" style="color:{{iconcolor}}"></i>
-                <span  class="{{#pagenotes}}ticked{{/pagenotes}}"> {{pagenotes}} </span>
+        <button type="button" id="ltnote-action" data-hovercolor="{{iconbackcolor}}"
+        data-fontcolor="{{iconcolor}}" style="background:{{iconbackcolor}};"
+        aria-label="{{notehovername}}" aria-describedby="ltnote-countdesc">
+            <i class="{{icon}}" style="color:{{iconcolor}}" aria-hidden="true"></i>
+            <span class="{{#pagenotes}}ticked{{/pagenotes}}" aria-hidden="true"> {{pagenotes}} </span>
         </button>
         <p> {{notehovername}} </p>
+        <span id="ltnote-countdesc" class="sr-only visually-hidden">{{#pagenotes}}{{#str}}pagenotescount, ltool_note, {{pagenotes}}{{/str}}{{/pagenotes}}</span>
     </div>
 {{/ltnote}}

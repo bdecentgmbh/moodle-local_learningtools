@@ -28,8 +28,6 @@ require_once(dirname(__FILE__) . '/lib.php');
 require_login();
 ltool_note_require_note_status();
 require_sesskey();
-$context = context_system::instance();
-require_capability('ltool/note:createnote', $context);
 $contextid = optional_param('contextid', 0, PARAM_INT);
 $courseid = optional_param('course', 0, PARAM_INT);
 $user = optional_param('user', 0, PARAM_INT);
@@ -57,6 +55,8 @@ if (is_array($jsonurlparams)) {
 } else {
     $pageurl = $urlparams;
 }
+// Only urls on this site may be stored and redirected to.
+$pageurl = local_learningtools_clean_pageurl($pageurl);
 
 $params = [];
 $params['contextid'] = $contextid;
@@ -70,7 +70,13 @@ $params['pageheading'] = $pageheading;
 $params['itemtype'] = $itemtype;
 $params['itemid'] = $itemid;
 
+// The note is saved in this context, so the user must be able to access it.
 [$context, $course, $cm] = get_context_info_array($contextid);
+if (!$context) {
+    throw new moodle_exception('invalidcontext', 'error');
+}
+require_login($course, false, $cm);
+require_capability('ltool/note:createnote', $context);
 $url = new moodle_url('/local/learningtools/ltool/note/pop_out.php');
 $pagetitle = !empty($pagetitle) ? $pagetitle : $SITE->shortname;
 $pageheading = !empty($pageheading) ? $pageheading : $SITE->fullname;

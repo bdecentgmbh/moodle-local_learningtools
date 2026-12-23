@@ -22,15 +22,16 @@
         "reactionurl_dislike" : "http://moodleurl/local/learningtools//schedule/lib.php",
         "ltoolschedule" : 1,
         "schedulehovername" : "Schedule",
+        "icon" : "fa fa-calendar",
         "iconbackcolor" : "black",
         "iconcolor": "red"
     }
 }}
 {{#ltoolschedule}}
     <div class="ltoolschedule-info" id="ltoolschedule-info" data-tool="schedule">
-        <button type="submit" id="ltoolschedule-action" data-hovercolor="{{iconbackcolor}}"
-        data-fontcolor="{{iconcolor}}" style="background:{{iconbackcolor}};">
-             <i class="{{icon}}" style="color:{{iconcolor}}"></i>
+        <button type="button" id="ltoolschedule-action" data-hovercolor="{{iconbackcolor}}"
+        data-fontcolor="{{iconcolor}}" style="background:{{iconbackcolor}};" aria-label="{{schedulehovername}}">
+            <i class="{{icon}}" style="color:{{iconcolor}}" aria-hidden="true"></i>
         </button>
         <p>{{schedulehovername}} </p>
     </div>

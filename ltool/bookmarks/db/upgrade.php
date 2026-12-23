@@ -27,7 +27,8 @@
  * @return bool
  */
 function xmldb_ltool_bookmarks_upgrade($oldversion) {
-    global $DB;
+    global $CFG, $DB;
+    require_once($CFG->dirroot . '/local/learningtools/ltool/bookmarks/db/upgradelib.php');
     $dbman = $DB->get_manager();
     if ($oldversion < 2021102700) {
         $table = new xmldb_table('learningtools_bookmarks');
@@ -91,6 +92,14 @@ function xmldb_ltool_bookmarks_upgrade($oldversion) {
         }
         // Savepoint reached.
         upgrade_plugin_savepoint(true, 2025041700, 'ltool', 'bookmarks');
+    }
+
+    if ($oldversion < 2026120300) {
+        // Match install.xml (itemtype char(255) nullable) and use '' for normal pages instead of 'page'.
+        ltool_bookmarks_upgrade_fix_itemtype_schema();
+        ltool_bookmarks_upgrade_fix_page_itemtype();
+        ltool_bookmarks_upgrade_remove_duplicates();
+        upgrade_plugin_savepoint(true, 2026120300, 'ltool', 'bookmarks');
     }
 
     return true;

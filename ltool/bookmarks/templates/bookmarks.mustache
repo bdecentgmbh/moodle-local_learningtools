@@ -21,7 +21,11 @@
     {
         "reactionurl_dislike" : "http://moodleurl/local/learningtools/ltool/bookmarks/lib.php",
         "ltbookmark" : 1,
-        "bookmarkhovername" : "Bookmarks",
+        "bookmarkhovername" : "Add bookmark",
+        "bookmarkedname" : "Bookmarked",
+        "bookmarkthispage" : "Bookmark this page",
+        "pagebookmarks" : true,
+        "icon" : "fa fa-bookmark",
         "iconbackcolor" : "black",
         "iconcolor": "red"
     }
@@ -29,11 +33,15 @@
 
 {{#ltbookmark}}
 <div class="ltbookmarksinfo" id="ltbookmarksinfo" data-tool="bookmarks">
-    <button type="submit" id="ltbookmarks-action" data-hovercolor="{{iconbackcolor}}"
-    data-fontcolor="{{iconcolor}}" style="background:{{iconbackcolor}};">
-        <i class="{{icon}}" id="bookmarks-marked" style="color:{{iconcolor}}"></i>
-        <span class="fa fa-check"></span>
+    <button type="button" id="ltbookmarks-action" data-hovercolor="{{iconbackcolor}}"
+    data-fontcolor="{{iconcolor}}" style="background:{{iconbackcolor}};" aria-label="{{bookmarkthispage}}"
+    aria-pressed="{{#pagebookmarks}}true{{/pagebookmarks}}{{^pagebookmarks}}false{{/pagebookmarks}}">
+        <i class="{{icon}}" id="bookmarks-marked" style="color:{{iconcolor}}" aria-hidden="true"></i>
+        <span class="fa fa-check" aria-hidden="true"></span>
     </button>
-    <p> {{bookmarkhovername}} </p>
+    <p>
+        <span class="ltbookmarks-label-add">{{bookmarkhovername}}</span>
+        <span class="ltbookmarks-label-on">{{bookmarkedname}}</span>
+    </p>
 </div>
 {{/ltbookmark}}
